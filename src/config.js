@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.63';
+const VERSION_JUEGO = '0.64';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -1302,6 +1302,7 @@ const CONFIG = {
   // ---------------------------------------------------------------
   CURAO: {
     ACTIVO: true,               // false = nunca aparece
+    MAPAS: ['plaza', 'feria'],  // v0.64: en la Terminal el peligro de vehículos son los buses. Sin esta clave = en todos, como antes.
     // Qué tan seguido viene en cada fase de la noche (mismo orden que NOCHE.FASES):
     // 0 = no viene, 1 = normal, 2 = el doble de seguido
     // (también se multiplica por DIFICULTAD.EVENTOS del mapa y por MULTIPLICADOR_GLOBAL)
@@ -1359,6 +1360,61 @@ const CONFIG = {
     EMPUJE_MS: 220,             // ...y cuánto dura el empujón
     INVULNERABLE_MS: 900,       // tiempo sin recibir daño después
     ESPERA_TRAS_CURAO_MS: 4000  // si hay un curao en camino, la jauría espera este rato (para no venir encima)
+  },
+
+  // ---------------------------------------------------------------
+  //  BUSES EN MOVIMIENTO DE LA TERMINAL (nuevo en v0.64, src/terminal_buses.js):
+  //  los buses entran, se estacionan, salen en reversa y se van. Solo andan por
+  //  la zona de vehículos (arriba del andén, y < 1560). Si te pillan te hacen
+  //  mucho daño y te empujan; a los enemigos también los atropellan.
+  //  Sin cartel grande (son constantes): faros, bocina, "pi pi pi" y flecha.
+  //  Los recorridos usan los puntos de TM_PLANO (src/terminal_generar.js).
+  //  Tecla de prueba: B (un bus loco por el carril más cercano)
+  // ---------------------------------------------------------------
+  TERMINAL_BUSES: {
+    ACTIVO: true,               // false = los buses se quedan estacionados (como en v0.63)
+    LLEGADA_MIN_MS: 7000,       // nuevo: los buses son ambiente constante (el curao viene cada 20–35 s)...
+    LLEGADA_MAX_MS: 12000,      // ...llega uno cada 7 a 12 s (si hay andén libre)
+    PRIMERA_LLEGADA_MS: 2000,   // el primero llega a los 2 s: el mapa está vivo desde el segundo 0 (el curao espera DESDE_SEGUNDOS 90)
+    MAX_EN_MOVIMIENTO: 3,       // nunca más de 3 moviéndose a la vez (sin contar el de la tecla B). También vale para las salidas
+    PARADO_MIN_MS: 12000,       // un bus estacionado sale después de 12...
+    PARADO_MAX_MS: 25000,       // ...a 25 s
+    SALIDA_INICIAL_CADA_MS: 7000, // los buses que ya estaban al empezar salen escalonados: este rato más cada uno (igual que LLEGADA_MIN_MS)
+    VELOCIDAD: 380,             // entre el sprint del Galgo (290) y la jauría (620)
+    VELOCIDAD_LOCO: 560,        // el curao va a 1000; la jauría a 620
+    VELOCIDAD_REVERSA: 140,     // la mitad del perro (≈ 280): se alcanza a esquivar
+    GIRO_GRADOS_S: 140,         // qué tan rápido gira en las curvas (grados por segundo)
+    GIRO_VELOCIDAD_MIN: 0.25,   // en una curva cerrada frena hasta este 25% de su velocidad (así no se sale del carril)
+    PROB_LOCO: 0.2,             // de los que llegan, el 20% no para: cruza todo el carril
+    ZIGZAG_AMPLITUD: 30,        // el loco zigzaguea: curao 45...
+    ZIGZAG_CADA_MS: 700,        // ...y 600
+    BUS_ANCHO: 90,              // tm_bus 30 x 80 x ESCALA_PIXEL 3 (igual que el sólido del andén)
+    BUS_LARGO: 240,
+    DANO: 32,                   // curao 45 (más rápido y sin carril fijo), jauría 30. Se multiplica por MULTIPLICADOR_GLOBAL
+    EMPUJE: 700,                // curao 750...
+    EMPUJE_MS: 260,             // ...y 280
+    INVULNERABLE_MS: 1000,      // igual que el curao
+    DANO_ENEMIGOS: 99999,       // igual que el curao: los mata (también a los élites)
+    DANO_GRANDES: 200,          // igual que CURAO.DANO_JEFE (Rey, Tripa Seca y mini jefes)
+    AVISO_ATROPELLADOS: 3,      // si un bus se lleva a 3 o más, sale el aviso (el curao avisa desde 2)
+    BOCINA_DISTANCIA: 520,      // toca la bocina si viene hacia ti a menos de esto...
+    BOCINA_CADA_MS: 2500,       // ...como máximo una vez cada esto, por bus
+    VIENE_ANCHO: 170,           // "viene hacia ti": pasas a menos de esto de su línea (medio bus 120 + el radio del perro y un margen)
+    FLECHA_DISTANCIA: 1800,     // flecha en el borde por los buses que vienen hacia ti a menos de esto (≈ 1,5 pantallas)
+    FRENO_MS: 600,              // al estacionarse: cuadro de freno este rato y después quieto
+    INTERMITENTE_ANTES_MS: 1200, // antes de salir prende las intermitentes este rato (todavía es pared, no daña)
+    INTERMITENTE_CADA_MS: 350,  // parpadeo de las intermitentes (como el aviso del curao, que prende cada ~250-400)
+    PIPIPI_CADA_MS: 900,        // en reversa: "pi pi pi" sobre el bus cada esto
+    PIPIPI_MS: 800,             // lo que dura cada "pi pi pi" en pantalla (como un textoFlotante corto, 1200)
+    AVISO_PRUEBA_MS: 1500,      // tecla B: la flecha avisa este rato antes de que entre (el curao avisa 2000)
+    SALIDA_FUERA: 300,          // se va por el borde derecho y desaparece a esta distancia afuera del mapa
+    FAROS_DELANTE: [70, 200],   // los 2 puntos de luz de los faros, a esta distancia delante de la trompa (los faros del curao alumbran 200)
+    MARGEN_ANIMAR: 200,         // solo cambia cuadros (luces, pi pi pi) de los que están en pantalla + esto (como plaza_vida)
+    VUELAN_POOL: 6,             // enemigos volando a la vez (el curao crea uno por atropellado; aquí es un pool fijo)
+    PIPIPI_POOL: 4,             // textos "pi pi pi" a la vez (pool fijo)
+    ESPERA_DISTANCIA: 300,      // si hay otro bus delante (a menos de esto), espera...
+    ESPERA_MAX_MS: 2500,        // ...hasta este rato; después pasa igual ("no respetan nada")
+    MAPAS: ['terminal']
   },
 
   // ---------------------------------------------------------------

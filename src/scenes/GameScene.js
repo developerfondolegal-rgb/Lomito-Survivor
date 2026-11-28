@@ -147,6 +147,7 @@ class GameScene extends Phaser.Scene {
     this.plaza = crearPlaza(this, this.mapaId); // suelo y obstáculos del mapa (src/mapa.js y src/mapas.js)
     if (typeof iniciarVidaPlaza === 'function') iniciarVidaPlaza(this, this.plaza); // FASE 3 (solo hace algo en la plaza)
     if (typeof iniciarVidaTerminal === 'function') iniciarVidaTerminal(this, this.plaza); // v0.63: Terminal viva (solo hace algo en la terminal)
+    if (typeof iniciarBusesTerminal === 'function') iniciarBusesTerminal(this); // v0.64: buses en movimiento (solo en la terminal)
 
     // El perro (dibujo de su raza; el choque usa el RADIO de config.js)
     const inicio = this.plaza.buscarLibre(this.plaza.inicio.x, this.plaza.inicio.y, this.base.RADIO + 10);
@@ -204,6 +205,7 @@ class GameScene extends Phaser.Scene {
     this.teclaC = this.input.keyboard.addKey('C'); // modo de prueba: un ultra raro coleccionable
     this.teclaV = this.input.keyboard.addKey('V'); // modo de prueba: viene el curao al volante
     this.teclaE = this.input.keyboard.addKey('E'); // modo de prueba: viene la jauría (estampida)
+    this.teclaB = this.input.keyboard.addKey('B'); // v0.64: modo de prueba: un bus loco (solo en la Terminal)
     this.teclaP = this.input.keyboard.addKey('P');   // menú de pausa
     this.teclaEsc = this.input.keyboard.addKey('ESC'); // menú de pausa
     this.teclasCartas = [
@@ -341,8 +343,17 @@ class GameScene extends Phaser.Scene {
     }
     // Modo de prueba: el curao al volante viene al tiro (src/ataques.js)
     if (Phaser.Input.Keyboard.JustDown(this.teclaV) && !this.amaneciendo) {
-      this.partidaDePrueba = true;
+      if (curaoDelMapa(this)) this.partidaDePrueba = true; // v0.64: en la Terminal solo sale el aviso
       pruebaCurao(this);
+    }
+    // v0.64: modo de prueba: un bus loco por el carril más cercano (src/terminal_buses.js)
+    if (Phaser.Input.Keyboard.JustDown(this.teclaB)) {
+      if (this.busesTerminal) {
+        this.partidaDePrueba = true;
+        pruebaBusTerminal(this);
+      } else {
+        this.textoFlotante('Solo en la Terminal', '#b3e5fc');
+      }
     }
     // Modo de prueba: la jauría viene al tiro (src/ataques.js)
     if (Phaser.Input.Keyboard.JustDown(this.teclaE) && !this.amaneciendo) {
@@ -390,6 +401,8 @@ class GameScene extends Phaser.Scene {
     actualizarCurao(this, delta);
     if (this.gameOver) return;
     actualizarJauria(this, delta);
+    if (this.gameOver) return;
+    if (typeof actualizarBusesTerminal === 'function') actualizarBusesTerminal(this, delta); // v0.64: buses de la Terminal
     if (this.gameOver) return;
     actualizarTripaSeca(this, delta); // v0.33: llega una vez por noche (src/tripaseca.js)
     actualizarMiniJefes(this, delta); // v0.59: mini jefes del motor, como el Care Sapo (src/minijefes.js)
@@ -452,6 +465,10 @@ class GameScene extends Phaser.Scene {
     // La oscuridad baja al acercarse el amanecer; el jefe lleva su propia luz
     // (en celular se redibuja cada MOVIL.OSCURIDAD_CADA_CUADROS cuadros, para ir más fluido)
     const luces = this.jefeVivo() ? [this.jefe] : [];
+    if (typeof lucesBusesTerminal === 'function') { // v0.64: los faros de los buses abren la oscuridad
+      const faros = lucesBusesTerminal(this);
+      for (let i = 0; i < faros.length; i++) luces.push(faros[i]);
+    }
     const cada = modoTactil() ? Math.max(1, CONFIG.MOVIL.OSCURIDAD_CADA_CUADROS) : 1;
     if (this.cuadro++ % cada === 0) {
       if (this.coop) actualizarOscuridadCoop(this, this.oscuridad, this.plaza, this.nivelOscuridad(), luces);

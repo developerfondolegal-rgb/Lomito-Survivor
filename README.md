@@ -92,6 +92,7 @@ Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión tácti
 | Modo de prueba: un ultra raro coleccionable al azar cerca del perro | **C** |
 | Modo de prueba: viene el curao al volante al tiro | **V** |
 | Modo de prueba: viene la jauría al tiro | **E** |
+| Modo de prueba: un bus loco (solo en la Terminal) | **B** |
 | Modo de prueba: desbloquear todos los mapas (pantalla de mapas) | **U** |
 
 No hay botón para atacar: el perro muerde solo.
@@ -107,7 +108,8 @@ No hay botón para atacar: el perro muerde solo.
 - **Z**: aparecen **4 zonas especiales** alrededor del perro, una de cada tipo (miedo, peligrosa, barro y segura). Nunca encima del perro ni de la pileta. Camina a cada una para ver su aviso y su efecto. Duran lo normal (25 segundos).
 - **X**: empieza **un desafío al azar** (Búsqueda, Aguanta, Cacería o Sin morder). Si ya había uno, se cancela sin contar como fallido y empieza otro. Presiona X varias veces hasta que salga el que quieres probar.
 - **C**: aparece **un ultra raro coleccionable al azar** cerca del perro, con brillo arcoíris. Pasa encima para recogerlo: sale el aviso grande y **se guarda de verdad** en tu colección (cuenta como una copia más). Si quieres volver a empezar tu colección, usa **Borrar progreso** en el Álbum.
-- **V**: viene **el curao al volante** al tiro (con su aviso de 2 segundos). Sirve para probar el atropello, el empujón y el esquive del Galgo. Vienen los autos de la fase actual (1 al principio; 2 o 3 Antes del alba). Si ya hay un auto en camino, no pasa nada.
+- **V**: viene **el curao al volante** al tiro (con su aviso de 2 segundos). Sirve para probar el atropello, el empujón y el esquive del Galgo. Vienen los autos de la fase actual (1 al principio; 2 o 3 Antes del alba). Si ya hay un auto en camino, no pasa nada. En la Terminal no hace nada (sale el aviso "El curao no pasa por la Terminal"): ahí no hay curao desde v0.64.
+- **B** (solo en la Terminal): viene **un bus loco** por el carril más cercano al perro (el de maniobra o el de salida), con 1,5 s de flecha de aviso. En otro mapa sale "Solo en la Terminal".
 - **E**: viene **la jauría** al tiro (con su aviso). Los perros y carriles son los de la fase actual. Si ya hay una en camino, no pasa nada.
 - **U en la pantalla de mapas**: **desbloquea todos los mapas** (se guarda en el navegador). Las partidas en un mapa abierto así **no van al ranking**, igual que con las otras teclas de prueba. Para volver a bloquearlos, borra `lomitoSurvivor_mapas` del almacenamiento del navegador (F12 → Application → Local Storage).
 
@@ -156,7 +158,7 @@ Después de elegir la raza aparece la pantalla **Elige el mapa** (flechas ← �
 
 **Desbloqueo:** al principio solo está **La plaza**. La **Terminal de buses** se desbloquea al **sobrevivir 1 noche en la plaza**, y la **Feria libre** al **sobrevivir 1 noche en la terminal** (las partidas con teclas de prueba no cuentan). Los mapas bloqueados se ven oscuros, con **candado**, y dicen qué hay que hacer. Se guarda en el navegador.
 
-**Dificultad por mapa:** cada mapa es más difícil que el anterior. Multiplica la vida, el daño y la cantidad de enemigos y qué tan seguido llegan el curao y la jauría: plaza **×1**, terminal **×1,35**, feria **×1,7** (`src/config.js`, `MAPAS.<mapa>.DIFICULTAD`). El jefe también tiene más vida y pega más fuerte. Cada mapa tiene además su **enemigo propio**: **Palomas** en la plaza, **Cuidador de autos** en la terminal y **Quiltro bravo** en la feria.
+**Dificultad por mapa:** cada mapa es más difícil que el anterior. Multiplica la vida, el daño y la cantidad de enemigos y qué tan seguido llegan el curao (solo Plaza y Feria) y la jauría: plaza **×1**, terminal **×1,35**, feria **×1,7** (`src/config.js`, `MAPAS.<mapa>.DIFICULTAD`). El jefe también tiene más vida y pega más fuerte. Cada mapa tiene además su **enemigo propio**: **Palomas** en la plaza, **Cuidador de autos** en la terminal y **Quiltro bravo** en la feria.
 
 | Mapa | Tamaño | Obstáculos | Ultra raros propios |
 |---|---|---|---|
@@ -168,6 +170,8 @@ Después de elegir la raza aparece la pantalla **Elige el mapa** (flechas ← �
 El suelo está sucio de verdad: mugre en los bordes, orín seco, líquido que escurre de la sala de basura y aceite en las descargas y los carriles. Los **contenedores sueltan comida más seguido** (hay comida, pero en la basura). El plano está en `src/terminal_generar.js` (`TM_PLANO`), los dibujos en `src/terminal_arte.js` y las cantidades en `MAPAS.terminal` de `src/config.js`. Por ahora nada se mueve: la gente, los buses y los eventos vienen después.
 
 **La Terminal viva (v0.63):** ahora hay gente sentada en los asientos, el comedor y las bancas, pasajeros esperando en el andén con sus maletas, gente caminando y otros corriendo a alcanzar su bus, vendedores pregonando, alguien durmiendo en una banca, moscas en la basura, papeles volando, humo de los buses, goteras, vapor del comedor, fluorescentes que parpadean, escaleras mecánicas que se mueven y anuncios del altavoz. Todo es decorado: no choca ni hace daño (src/terminal_vida.js).
+
+**Buses en movimiento (v0.64):** los buses de la Terminal entran (por el norte o por la izquierda), se estacionan en un andén libre, después de 12 a 25 s prenden las intermitentes, salen **en reversa** ("pi pi pi") y se van por la derecha. Uno de cada cinco es un **bus loco** que no para y cruza todo el carril zigzagueando. Solo andan por el patio de buses (nunca pasan al andén ni al hall). **No frenan:** si te pillan, **32 de daño** (× el multiplicador global) y un empujón; a los enemigos los matan (al Rey, al Tripa Seca y a los mini jefes les hacen 200). Un bus estacionado es una pared y no daña; uno en reversa sí. Avisan sin cartel: los **faros** abren la oscuridad, tocan la **bocina** si vienen hacia ti y, si estás en el patio, una **flecha** en el borde marca los que vienen y todavía no se ven. El curao al volante ya no pasa por la Terminal. Números en `CONFIG.TERMINAL_BUSES` (src/terminal_buses.js). Tecla de prueba: **B**.
 
 **Fumones:** en la Terminal, la mayoría de los Drogadictos entra por las escaleras mecánicas o los accesos poniente y oriente, echando humo de cigarro.
 
@@ -289,7 +293,7 @@ En la pausa, la fila **Ataques** de **Stats** dice cuánto falta para la evoluci
 
 ### El curao al volante
 
-Seguido un **auto cruza la plaza a toda velocidad** (desde el minuto 1:30, cada 20 a 35 segundos en la Medianoche; más seguido en la Madrugada y aún más Antes del alba, y más seguido en la terminal y la feria). En la Madrugada pueden venir **2 autos** y Antes del alba **2 o 3 a la vez**, cada uno desde un lado distinto (el texto dice cuántos vienen). Antes avisa durante **2 segundos**: el borde de la pantalla parpadea en rojo (más grueso por el lado por donde entra), suena una **bocina**, aparece el texto **"¡Viene un curao al volante!"**, una **flecha** marca por dónde entra y una **franja roja** muestra por dónde va a pasar. Apunta a donde estabas al sonar la bocina, así que **si te mueves, lo esquivas**. A veces va zigzagueando.
+Seguido un **auto cruza la plaza a toda velocidad** (desde el minuto 1:30, cada 20 a 35 segundos en la Medianoche; más seguido en la Madrugada y aún más Antes del alba, y más seguido en la feria). **Solo pasa por la Plaza y la Feria:** desde v0.64 en la Terminal ya no aparece (ahí el peligro de vehículos son los buses, ver más abajo; `CURAO.MAPAS`). En la Madrugada pueden venir **2 autos** y Antes del alba **2 o 3 a la vez**, cada uno desde un lado distinto (el texto dice cuántos vienen). Antes avisa durante **2 segundos**: el borde de la pantalla parpadea en rojo (más grueso por el lado por donde entra), suena una **bocina**, aparece el texto **"¡Viene un curao al volante!"**, una **flecha** marca por dónde entra y una **franja roja** muestra por dónde va a pasar. Apunta a donde estabas al sonar la bocina, así que **si te mueves, lo esquivas**. A veces va zigzagueando.
 
 - Si te pega: **45 de daño** (se reduce igual que un golpe normal: Collar viejo, Cuero de calle, árbol…) y te empuja lejos. La Zona segura y el Antifaz también te protegen.
 - **Atropella a los enemigos** que estén en su camino (incluidos los élites): ¡úsalo a tu favor! Al **Jefe** le hace 200 de daño, pero no lo mata.
@@ -798,7 +802,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `ATAQUES.EVOLUCIONES`: una por raza. `RAZA`, `INSTINTO` (debe estar en nivel 5) y `OBJETO` / `OBJETO_NIVEL` dicen qué pide; el resto son sus números (los `DANO` que dicen "× mordida" se multiplican por tu daño de mordida). Los nombres y frases están al principio de `src/ataques.js`.
 - `DIFICULTAD.MULTIPLICADOR_GLOBAL`: un solo número para afinar todo (1 = normal, 1.2 = 20% más difícil). Multiplica la vida, el daño y la cantidad de enemigos y del jefe, el daño de los eventos y qué tan seguido llegan.
 - `JAURIA`: frecuencia por fase, perros y carriles por fase, ancho del carril, velocidad, daño, empujón y aviso.
-- `CURAO`: `ACTIVO` (false = nunca viene), `AUTOS_POR_FASE` (cuántos autos juntos), `DESDE_SEGUNDOS`, `FRECUENCIA_POR_FASE` (0 = no viene en esa fase, 2 = el doble de seguido), `ESPERA_MIN_MS` / `ESPERA_MAX_MS`, `AVISO_MS`, `VELOCIDAD`, `DESVIO_MAX` (qué tan cerca de ti pasa), zigzag, `DANO` / `EMPUJE` al perro, `DANO_ENEMIGOS` y `DANO_JEFE`, lo del Galgo (`GALGO_MARGEN`, `GALGO_SPRINT_LISTO`) y `BOCINA_VOLUMEN` (0 = sin sonido).
+- `CURAO`: `ACTIVO` (false = nunca viene), `MAPAS` (v0.64: `['plaza', 'feria']`; sin la clave = en todos), `AUTOS_POR_FASE` (cuántos autos juntos), `DESDE_SEGUNDOS`, `FRECUENCIA_POR_FASE` (0 = no viene en esa fase, 2 = el doble de seguido), `ESPERA_MIN_MS` / `ESPERA_MAX_MS`, `AVISO_MS`, `VELOCIDAD`, `DESVIO_MAX` (qué tan cerca de ti pasa), zigzag, `DANO` / `EMPUJE` al perro, `DANO_ENEMIGOS` y `DANO_JEFE`, lo del Galgo (`GALGO_MARGEN`, `GALGO_SPRINT_LISTO`) y `BOCINA_VOLUMEN` (0 = sin sonido).
 
 ### Nombres, dibujos y parejas de fusión (`src/objetos.js`)
 

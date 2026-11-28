@@ -166,11 +166,11 @@ function iniciarVidaTerminal(escena, plaza) {
   v.papeles = pool(V.PAPELES, 'tm_papel').map((img, i) => ({ img, vivo: false, y0: 0, fase: i * 2.1 }));
   v.humos = pool(V.HUMO_POOL, 'tm_humo').map((img) => ({ img, t0: 0, activo: false, x: 0, y: 0 }));
   (plaza.andenesBus || []).forEach((a) => {
-    if (a.ocupado && tmVidaHash(a.n, 31, 7) < V.HUMO_BUSES) v.buses.push({ x: a.x + V.HUMO_DX, y: a.y + V.HUMO_DY, prox: rnd.between(0, V.HUMO_CADA_MS[1]) });
+    if (a.ocupado && tmVidaHash(a.n, 31, 7) < V.HUMO_BUSES) v.buses.push({ n: a.n, x: a.x + V.HUMO_DX, y: a.y + V.HUMO_DY, prox: rnd.between(0, V.HUMO_CADA_MS[1]) }); // v0.64: n = andén (src/terminal_buses.js)
   });
   if (!v.buses.length) {
     const a = (plaza.andenesBus || []).find((q) => q.ocupado);
-    if (a) v.buses.push({ x: a.x + V.HUMO_DX, y: a.y + V.HUMO_DY, prox: 0 });
+    if (a) v.buses.push({ n: a.n, x: a.x + V.HUMO_DX, y: a.y + V.HUMO_DY, prox: 0 });
   }
   const anden = P.ZONAS.anden;
   v.gotas = pool(V.GOTERAS, 'tm_gota').map((img) => {
@@ -470,7 +470,7 @@ function actualizarVidaTerminal(escena, delta) {
   const nh = mitad(v.humos.length);
   for (let i = 0; i < v.buses.length; i++) {
     const b = v.buses[i];
-    if (t < b.prox) continue;
+    if (b.apagado || t < b.prox) continue; // v0.64: apagado = su bus se fue (src/terminal_buses.js); si se mueve, x, y lo siguen
     b.prox = t + Phaser.Math.Between(V.HUMO_CADA_MS[0], V.HUMO_CADA_MS[1]);
     if (!enVista(b.x, b.y)) continue;
     let puestas = 0;

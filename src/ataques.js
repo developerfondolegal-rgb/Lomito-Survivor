@@ -691,10 +691,21 @@ function quitarTextoEvento(escena, clave) {
 //  EL CURAO AL VOLANTE
 // ---------------------------------------------------------------
 
+// v0.64: ¿el curao pasa por este mapa? (CONFIG.CURAO.MAPAS; sin la clave = en todos, como antes)
+// En la Terminal no: ahí el peligro de vehículos son los buses (src/terminal_buses.js)
+function curaoDelMapa(escena) {
+  const mapas = (CONFIG.CURAO || {}).MAPAS;
+  return !mapas || mapas.includes(escena.mapaId);
+}
+
 // Lo llama GameScene.update en cada cuadro
 function actualizarCurao(escena, delta) {
   const C = CONFIG.CURAO;
   if (!C || C.ACTIVO === false) return;
+  if (!curaoDelMapa(escena)) { // v0.64: no programa uno nuevo
+    if (curaoEnCamino(escena)) terminarCurao(escena); // (no debería pasar)
+    return;
+  }
   if (curaoEnCamino(escena)) {
     avanzarCuraos(escena, delta);
     return;
@@ -717,6 +728,10 @@ function actualizarCurao(escena, delta) {
 
 // Modo de prueba (tecla V): los autos vienen al tiro (los de la fase actual)
 function pruebaCurao(escena) {
+  if (!curaoDelMapa(escena)) { // v0.64: en la Terminal no pasa (ahí están los buses)
+    escena.textoFlotante('El curao no pasa por la Terminal', '#b3e5fc');
+    return;
+  }
   if (curaoEnCamino(escena) || escena.amaneciendo) return;
   iniciarCuraos(escena);
 }

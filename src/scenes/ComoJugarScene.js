@@ -98,7 +98,8 @@ function cartasComoJugar(t) {
       iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla'], // v0.61: los mini jefes pasan a su carta
       lineas: [
         ['La noche se pone más difícil por fases: ' + fases + '.', blanco],
-        ['El curao al volante (aviso rojo) y la jauría (carril amarillo): ¡sal del camino!', rojo],
+        ['El curao al volante (aviso rojo; Plaza y Feria) y la jauría (carril amarillo): ¡sal del camino!', rojo],
+        ['En la Terminal, los buses no frenan: atropellan a todos, a ti y a los enemigos.', rojo], // v0.64
         ['El Personal de la Perrera tira una red que te deja quieto y llama a la manada con el silbato.', amarillo],
         ['El Borracho tira botellas de lejos y pega botellazos de cerca: muévete cuando levante la botella.', rojo],
         ['Después llegan otros: el Limpiavidrios y su perro te mojan y te dejan lento (Plaza y Terminal); ' +
