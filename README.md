@@ -156,12 +156,12 @@ Después de elegir la raza aparece la pantalla **Elige el mapa** (flechas ← �
 
 **Desbloqueo:** al principio solo está **La plaza**. La **Terminal de buses** se desbloquea al **sobrevivir 1 noche en la plaza**, y la **Feria libre** al **sobrevivir 1 noche en la terminal** (las partidas con teclas de prueba no cuentan). Los mapas bloqueados se ven oscuros, con **candado**, y dicen qué hay que hacer. Se guarda en el navegador.
 
-**Dificultad por mapa:** cada mapa es más difícil que el anterior. Multiplica la vida, el daño y la cantidad de enemigos y qué tan seguido llegan el curao y la jauría: plaza **×1**, terminal **×1,35**, feria **×1,7** (`src/config.js`, `MAPAS.<mapa>.DIFICULTAD`). El jefe también tiene más vida y pega más fuerte. Cada mapa tiene además su **enemigo propio**: **Palomas** en la plaza, **Auxiliar de micro** en la terminal y **Quiltro bravo** en la feria.
+**Dificultad por mapa:** cada mapa es más difícil que el anterior. Multiplica la vida, el daño y la cantidad de enemigos y qué tan seguido llegan el curao y la jauría: plaza **×1**, terminal **×1,35**, feria **×1,7** (`src/config.js`, `MAPAS.<mapa>.DIFICULTAD`). El jefe también tiene más vida y pega más fuerte. Cada mapa tiene además su **enemigo propio**: **Palomas** en la plaza, **Cuidador de autos** en la terminal y **Quiltro bravo** en la feria.
 
 | Mapa | Tamaño | Obstáculos | Ultra raros propios |
 |---|---|---|---|
 | **La plaza** | 6000 × 6000 (el doble que antes) | árboles, bancas, basureros, autos, pileta | los 12 de siempre |
-| **Terminal de buses** | 5400 × 4200 | buses estacionados, bancas, basureros (sobre andenes) | Boleto de micro, Jockey del auxiliar |
+| **Terminal de buses** | 5400 × 4200 | buses estacionados, bancas, basureros (sobre andenes) | Boleto de micro, Jockey del cuidador |
 | **Feria libre** | 4800 × 4800 | puestos, toldos, cajones (los cajones sueltan comida) | La yapa, Carro de feria |
 
 Cada ultra raro **solo cae en su mapa**. El Álbum tiene una página por mapa (← → o los botones ◀ ▶). Solo la plaza tiene pileta para tomar agua.
@@ -197,7 +197,7 @@ Al inicio solo hay perros rivales. Los demás se van sumando con el tiempo:
 | **Drogadicto** | persona encorvada con polerón verde pálido | Se acerca, se queda quieto parpadeando con una **línea verde** que avisa hacia dónde va, y embiste muy rápido en línea recta. ¡Sal de la línea! | 2:30 | 3 |
 | **Perrera** | persona con uniforme azul, gorra y un palo con lazo | No hace daño, pero si te toca te deja **atrapado 1,5 segundos** (aparece una jaula azul). Después se ve transparente un rato y no puede volver a atraparte. Aparece poco (máximo 2 a la vez) | 3:30 | 5 |
 | **Palomas** (solo plaza) | palomas grises con cuello verde que aletean | Bandadas de 4 a 6 que revolotean en zigzag. Débiles, pero molestan | 1:15 | 1 |
-| **Auxiliar de micro** (solo terminal) | jockey rojo y chaleco amarillo reflectante | Como el Drogadicto, pero embiste más lejos, más rápido y más fuerte | 1:40 | 3 |
+| **Cuidador de autos** (solo terminal) | jockey azul y chaleco amarillo reflectante | Como el Drogadicto, pero embiste más lejos, más rápido y más fuerte | 1:40 | 3 |
 | **Quiltro bravo** (solo feria) | perro café oscuro con collar de púas | Un perro rival más rápido, con más vida y más daño | 0:40 | 2 |
 
 **v0.19: los enemigos se ponen más duros durante la noche.** En el Anochecer (0:00 a 2:30) son como antes; después tienen más vida y pegan más: Antes del alba, **+60% de daño y +40% de vida** comparado con v0.18. En la 2ª mitad de la noche llegan **40% más enemigos**.

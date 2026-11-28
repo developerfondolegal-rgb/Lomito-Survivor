@@ -6,7 +6,8 @@
 //  (v0.39) sprites_drogadicto.js, (v0.41) sprites_pitbullPandilla.js, (v0.43) sprites_gatoJefe.js
 //  (v0.45) sprites_rival.js y sprites_manada.js, (v0.52) sprites_jefe_plaza.js
 //  (El Rey Completo, el jefe final; lo usa src/jefe.js, con su animación 'aullido')
-//  y (v0.53) sprites_quiltro_bravo.js (Quiltro bravo; también corre en la Jauría).
+//  (v0.53) sprites_quiltro_bravo.js (Quiltro bravo; también corre en la Jauría)
+//  y (v0.56) sprites_auxiliar.js (Cuidador de autos, enemigo de la Terminal; id interno 'auxiliar').
 //  Formato de cada uno: { size (32 o 48), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
@@ -40,6 +41,7 @@ const SPRITES_NUEVOS = {
   nuevo_cuchilla_perro: { nombre: 'Perro del Malandra', datos: () => (typeof CUCHILLA_PERRO_SPRITE !== 'undefined' ? CUCHILLA_PERRO_SPRITE : null) },
   nuevo_tipoR: { nombre: 'Borracho', datos: () => (typeof TIPOR_SPRITE !== 'undefined' ? TIPOR_SPRITE : null) },
   nuevo_drogadicto: { nombre: 'Drogadicto', datos: () => (typeof DROGADICTO_SPRITE !== 'undefined' ? DROGADICTO_SPRITE : null) },
+  nuevo_auxiliar: { nombre: 'Cuidador de autos', datos: () => (typeof AUXILIAR_SPRITE !== 'undefined' ? AUXILIAR_SPRITE : null) }, // v0.56
   nuevo_pitbullPandilla: { nombre: 'Pitbull de pandilla', datos: () => (typeof PITBULL_PANDILLA_SPRITE !== 'undefined' ? PITBULL_PANDILLA_SPRITE : null) },
   nuevo_gatoJefe: { nombre: 'Gato callejero', datos: () => (typeof GATO_JEFE_SPRITE !== 'undefined' ? GATO_JEFE_SPRITE : null) }, // v0.43: enemigo normal
   nuevo_rival: { nombre: 'Perro rival', datos: () => (typeof RIVAL_SPRITE !== 'undefined' ? RIVAL_SPRITE : null) }, // v0.45

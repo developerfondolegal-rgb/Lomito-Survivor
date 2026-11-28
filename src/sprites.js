@@ -504,6 +504,7 @@ const SPRITES = {
     ]
   },
 
+  // ANTIGUO: se borra en la limpieza final. (v0.56: ya no se usa; el auxiliar usa 'nuevo_auxiliar')
   // Auxiliar de micro (terminal): jockey rojo, chaleco amarillo con franja reflectante
   // H = jockey, S = piel, Y = chaleco, y = sombra, w = franja reflectante, P = pantalón
   auxiliar: {

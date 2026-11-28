@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.55';
+const VERSION_JUEGO = '0.56';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -470,8 +470,10 @@ const CONFIG = {
       MAPAS: ['plaza']
     },
 
-    // Auxiliar de micro (solo en la terminal): embiste más fuerte y más lejos que el Drogadicto
+    // Cuidador de autos (solo en la terminal; id interno 'auxiliar'): embiste más fuerte y más lejos que el Drogadicto
     auxiliar: {
+      SPRITE: 'nuevo_auxiliar', // v0.56: 32x32 a escala 2 (64 px), igual que el Drogadicto
+      ANIM_ATAQUE_MS: 300,      // al pegarte por contacto juega 'ataque' este rato (solo se ve), como el Drogadicto
       COLOR: 0xf9a825,          // chaleco amarillo
       RADIO: 18,
       VIDA: 55,
@@ -1297,7 +1299,7 @@ const CONFIG = {
     // --- Solo en la Terminal de buses ---
     // Boleto de micro: el curao al volante te hace menos daño (0.1 = 10% menos por nivel)
     boleto: { MENOS_DANO_CURAO: 0.1 },
-    // Jockey del auxiliar: los huesos vuelan más rápido hacia ti (0.1 = 10% más rápido por nivel)
+    // Jockey del cuidador: los huesos vuelan más rápido hacia ti (0.1 = 10% más rápido por nivel)
     jockey: { IMAN_RAPIDEZ: 0.1 },
 
     // --- Solo en la Feria libre ---

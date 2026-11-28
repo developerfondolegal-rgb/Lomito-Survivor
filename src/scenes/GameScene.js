@@ -2059,7 +2059,7 @@ class GameScene extends Phaser.Scene {
     if (this.efectoZona.segura) return;
     const iman = this.radioIman();
     const distanciaRecoger = this.base.RADIO + CONFIG.HUESO_TAMANO;
-    const paso = CONFIG.IMAN_VELOCIDAD * (1 + bonusArbol(this, 'IMAN_RAPIDEZ') + bonusColeccion('jockey', 'IMAN_RAPIDEZ')) * (delta / 1000); // Árbol: Nariz fina; Jockey del auxiliar
+    const paso = CONFIG.IMAN_VELOCIDAD * (1 + bonusArbol(this, 'IMAN_RAPIDEZ') + bonusColeccion('jockey', 'IMAN_RAPIDEZ')) * (delta / 1000); // Árbol: Nariz fina; Jockey del cuidador
 
     this.huesos.getChildren().slice().forEach((hueso) => {
       const d = Phaser.Math.Distance.Between(this.perro.x, this.perro.y, hueso.x, hueso.y);

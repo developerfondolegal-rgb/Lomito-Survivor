@@ -74,7 +74,7 @@ const COLECCIONABLES = [
   { id: 'boleto', nombre: 'Boleto de micro',
     frase: '«Válido pa\' un viaje... y pa\' que no te pasen a llevar.»',
     bonus: (c, n) => 'El curao al volante te hace −' + porcentajeCol(Math.min(1, c.MENOS_DANO_CURAO * n)) + ' de daño' },
-  { id: 'jockey', nombre: 'Jockey del auxiliar',
+  { id: 'jockey', nombre: 'Jockey del cuidador',
     frase: '«"¡Súbanse, que atrás hay espacio!" Y los huesos le hacen caso.»',
     bonus: (c, n) => 'Los huesos vuelan ' + porcentajeCol(c.IMAN_RAPIDEZ * n) + ' más rápido hacia ti' },
 
@@ -392,7 +392,7 @@ const SPRITES_COLECCIONABLES = {
     ]]
   },
 
-  // Jockey del auxiliar: gorra azul con insignia amarilla
+  // Jockey del cuidador: gorra azul con insignia amarilla
   jockey: {
     colores: { J: 0x2e5aa8, j: 0x1d3c72, Y: 0xffd54f },
     cuadros: [[
