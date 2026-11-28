@@ -851,6 +851,7 @@ class GameScene extends Phaser.Scene {
         ahora < enemigo.huyendoHasta)) { // v0.59: mini jefes del motor (src/minijefes.js)
         if (cfg.COMPORTAMIENTO === 'careSapo') cortarAtaqueCareSapo(this, enemigo);
         else if (cfg.COMPORTAMIENTO === 'jefeBorracho') cortarAtaqueJefeBorracho(this, enemigo); // v0.60
+        else if (cfg.COMPORTAMIENTO === 'gatoCapo') cortarAtaqueGatoCapo(this, enemigo); // v0.61
       }
       if (ahora < enemigo.empujadoHasta) {
         // Lo empujó un ladrido: lo dejamos volar un momento
@@ -881,6 +882,8 @@ class GameScene extends Phaser.Scene {
         avisando = moverCareSapo(this, enemigo, ahora); // v0.59 (src/caresapo.js)
       } else if (cfg.COMPORTAMIENTO === 'jefeBorracho') {
         avisando = moverJefeBorracho(this, enemigo, ahora); // v0.60 (src/jefeborracho.js; sin BOTELLAS: no entra por 'zigzag')
+      } else if (cfg.COMPORTAMIENTO === 'gatoCapo') {
+        avisando = moverGatoCapo(this, enemigo, ahora); // v0.61 (src/gatocapo.js)
       } else if (cfg.COMPORTAMIENTO === 'acompanante') {
         this.moverAcompanante(enemigo, ahora); // v0.30 (perro del limpiavidrios y, v0.31, del Malandra)
       } else if (cfg.COMPORTAMIENTO === 'pandilla') {
@@ -909,6 +912,8 @@ class GameScene extends Phaser.Scene {
           // v0.59: el Care Sapo avisa y pega con el cuadro de cada ataque (src/caresapo.js)
         } else if (animarJefeBorracho(this, enemigo, ahora)) {
           // v0.60: el Jefe borracho, igual (src/jefeborracho.js)
+        } else if (animarGatoCapo(this, enemigo, ahora)) {
+          // v0.61: el Gato capo, igual (src/gatocapo.js)
         } else if (enemigo.estado === 'silbar' && !dano && this.anims.exists(enemigo.texture.key + '_silbato')) {
           // v0.32: Personal de la Perrera tocando el silbato
           const clave = enemigo.texture.key + '_silbato';
@@ -1737,8 +1742,10 @@ class GameScene extends Phaser.Scene {
     // (v0.30: el perro del limpiavidrios sale con su dueño, no suelto)
     const tipos = Object.keys(CONFIG.ENEMIGOS).filter((id) => this.enemigoDelMapa(id) &&
       !CONFIG.ENEMIGOS[id].SOLO_CON_DUENO && !CONFIG.ENEMIGOS[id].SOLO_EVENTO);
-    pruebaTripaSeca(this); // v0.33: el Tripa Seca llega con su aviso (src/tripaseca.js)
+    // v0.61: los mini jefes de prueba llegan en fila, nunca dos a la vez: primero los del motor
+    // (src/minijefes.js) y el Tripa Seca (src/tripaseca.js) apenas muere el último
     pruebaMiniJefes(this); // v0.59: los mini jefes del mapa llegan con su aviso (src/minijefes.js)
+    pruebaTripaSeca(this); // v0.33: el Tripa Seca llega con su aviso (src/tripaseca.js)
     tipos.forEach((tipo, i) => {
       const angulo = (i / tipos.length) * Math.PI * 2;
       const x = Phaser.Math.Clamp(this.perro.x + Math.cos(angulo) * 220, 20, CONFIG.MAPA_ANCHO - 20);

@@ -12,7 +12,10 @@
 //  y (v0.59) sprites_careSapo.js (Care Sapo, mini jefe de la Feria: src/caresapo.js; anims
 //  ataque_patada, ataque_porra, ataque_silbato y ataque_eructo además de 'ataque' = bofetada)
 //  y (v0.60) sprites_jefeBorracho.js (Jefe borracho, mini jefe de la Terminal: src/jefeborracho.js;
-//  el primer dibujo de 64x64, con ataque_especial y ataque_especial2).
+//  el primer dibujo de 64x64, con ataque_especial y ataque_especial2)
+//  y (v0.61) sprites_gatoCapo.js (Gato capo, mini jefe de los 3 mapas: src/gatocapo.js; 64x64,
+//  con ataque_especial = llamado y ataque_especial2 = panzazo; no choca con las del Gato callejero
+//  porque las animaciones llevan el prefijo de la textura: nuevo_gatoCapo_... / nuevo_gatoJefe_...).
 //  Formato de cada uno: { size (32, 48 o, v0.60, 64), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
@@ -60,6 +63,7 @@ const SPRITES_NUEVOS = {
   nuevo_quiltroBravo: { nombre: 'Quiltro bravo', datos: () => (typeof QUILTRO_BRAVO_SPRITE !== 'undefined' ? QUILTRO_BRAVO_SPRITE : null) }, // v0.53
   nuevo_manada: { nombre: 'Manada', datos: () => (typeof MANADA_SPRITE !== 'undefined' ? MANADA_SPRITE : null) }, // v0.45
   nuevo_jefePlaza: { nombre: 'Jefe de la Plaza', datos: () => (typeof JEFE_PLAZA_SPRITE !== 'undefined' ? JEFE_PLAZA_SPRITE : null) }, // v0.52: El Rey Completo
+  nuevo_gatoCapo: { nombre: 'Gato capo', datos: () => (typeof GATO_CAPO_SPRITE !== 'undefined' ? GATO_CAPO_SPRITE : null) }, // v0.61
   nuevo_jefeBorracho: { nombre: 'Jefe borracho', datos: () => (typeof JEFE_BORRACHO_SPRITE !== 'undefined' ? JEFE_BORRACHO_SPRITE : null) }, // v0.60
   nuevo_careSapo: { nombre: 'Care Sapo', datos: () => (typeof CARE_SAPO_SPRITE !== 'undefined' ? CARE_SAPO_SPRITE : null) }, // v0.59
   nuevo_tripa_seca: { nombre: 'Tripa seca', datos: () => (typeof TRIPA_SECA_SPRITE !== 'undefined' ? TRIPA_SECA_SPRITE : null) },

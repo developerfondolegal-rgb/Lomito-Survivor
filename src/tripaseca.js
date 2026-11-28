@@ -60,8 +60,9 @@ function actualizarTripaSeca(escena, delta) {
   if (escena.tripaAvisoHasta === null && !escena.amaneciendo && tripaSecaDelMapa(escena) &&
       escena.tripaLlegadas < (C.VECES_POR_NOCHE === undefined ? 1 : C.VECES_POR_NOCHE) &&
       ahora >= escena.tripaProxima && !tripaSecaViva(escena)) {
-    if (curaoEnCamino(escena) || jauriaEnCamino(escena)) {
-      escena.tripaProxima = ahora + 2500; // no llega encima de otro evento
+    if (curaoEnCamino(escena) || jauriaEnCamino(escena) ||
+        (typeof miniJefeMotorActivo === 'function' && miniJefeMotorActivo(escena))) { // v0.61: + mini jefes del motor (src/minijefes.js)
+      escena.tripaProxima = ahora + 2500; // no llega encima de otro evento (ni de otro mini jefe; sin tope: llega igual después)
     } else {
       escena.tripaLlegadas++;
       avisarTripaSeca(escena);
@@ -75,6 +76,8 @@ function actualizarTripaSeca(escena, delta) {
 function pruebaTripaSeca(escena) {
   if (!CONFIG.TRIPA_SECA || CONFIG.TRIPA_SECA.ACTIVO === false) return;
   if (escena.amaneciendo || escena.tripaAvisoHasta !== null || tripaSecaViva(escena)) return;
+  // v0.61: si hay un mini jefe del motor (o en fila de la tecla T), espera su turno (src/minijefes.js)
+  if (typeof encolarPruebaMiniJefe === 'function' && encolarPruebaMiniJefe(escena, 'tripaseca')) return;
   avisarTripaSeca(escena);
 }
 

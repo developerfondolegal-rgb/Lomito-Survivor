@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.60';
+const VERSION_JUEGO = '0.61';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -46,7 +46,7 @@ const CONFIG = {
     PROBABILIDAD_DROP: 1.0,     // probabilidad de que un enemigo común suelte sus huesos (1 = siempre, como antes de v0.21;
                                 // en v0.21 era 0.35). Después se aplica la de la raza (HUESO_PROBABILIDAD) a cada hueso.
                                 // Los jefes, los élites y los TIPOS_SIEMPRE sueltan siempre.
-    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca', 'careSapo', 'jefeBorracho'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera; v0.59: + Care Sapo; v0.60: + Jefe borracho // enemigos especiales que siempre sueltan sus huesos
+    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca', 'careSapo', 'jefeBorracho', 'gatoCapo'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera; v0.59: + Care Sapo; v0.60: + Jefe borracho; v0.61: + Gato capo // enemigos especiales que siempre sueltan sus huesos
     XP_MULT: 0.65               // v0.22: la experiencia de cada hueso se multiplica por esto (HUESO_XP × XP_MULT).
                                 // 0.65 = cada hueso da 35% menos experiencia que en v0.20. 1 = como antes
   },
@@ -897,6 +897,44 @@ const CONFIG = {
       ATAQUE_MS: 300,           // queda quieto mostrando el golpe
       // Furia: bajo la mitad de la vida, más rápido y con esperas más cortas
       FURIA_EN: 0.5, FURIA_VELOCIDAD_MULT: 1.25, FURIA_ESPERA_MULT: 0.7, FURIA_TINTE: 0xff8a80
+    },
+
+    // --- v0.61: Gato capo, segundo mini jefe de la noche en los 3 mapas ---
+    // El jefe de los gatos: zarpazo, llama a su pandilla de gatos callejeros (ENEMIGOS.gatoCallejero,
+    // sin cambios) y un panzazo con onda de choque. Llega como evento: MINIJEFES.gatoCapo, más abajo;
+    // código en src/gatocapo.js. Números tomados del Tripa Seca (VIDA 180, VEL 100, DANO 22, brazo 16,
+    // estirón 22), del Jefe borracho (VIDA 150) y del Gato callejero (VIDA 14, VEL 150, DANO 4).
+    // Llevan los multiplicadores de siempre al aparecer (fase de la noche x mapa (Plaza x1,
+    // Terminal x1.35, Feria x1.7) x 1.3 de mobs comunes en el daño): aquí van sin multiplicar.
+    gatoCapo: {
+      COLOR: 0xe07020,          // no se usa: tiene dibujo propio (naranjo como el Gato callejero)
+      SPRITE: 'nuevo_gatoCapo', // 64x64 (src/sprites_gatoCapo.js)
+      ESCALA: 1.75,             // 112 px, como el Jefe borracho
+      RADIO: 34,                // área opaca ~2618 px (Tripa 795 px, RADIO 20); el dibujo es ancho y panzón
+      VIDA: 240,                // Tripa 180, Jefe borracho 150: es el más duro de los mini jefes (a las 7:00 la fase da x1.9: Plaza ~456, Terminal ~616, Feria ~775 efectivos)
+      VELOCIDAD: 95,            // Tripa 100
+      DANO: 18,                 // Tripa 22
+      HUESOS: 12,               // Tripa 10 (siempre los suelta: TIPOS_SIEMPRE)
+      PESO: 0,                  // no sale con los enemigos comunes (solo como evento)
+      MAXIMO: 1,                // nunca más de uno a la vez
+      SOLO_EVENTO: true,        // tampoco como élite ni en el círculo de la tecla T (la T lo trae con su aviso)
+      MINIJEFE: true,           // motor src/minijefes.js; Chow chow / Gran danés lo tratan como grande
+      COMPORTAMIENTO: 'gatoCapo',
+      MASA: 25,                 // más pesado que el Tripa (20): casi no lo mueven al chocar
+      MAPAS: ['plaza', 'terminal', 'feria'],
+      // Zarpazo (cerca): arco en la dirección fijada al avisar (golpeArco). Brazo del Tripa 16
+      ZARPAZO_DISTANCIA: 80, ZARPAZO_AVISO_MS: 350, ZARPAZO_ALCANCE: 85, ZARPAZO_ANGULO: 100, ZARPAZO_DANO: 16, ZARPAZO_ESPERA_MS: 1000,
+      // Llamado: gatos callejeros alrededor de él (como el silbato de la Perrera); no si ya hay LLAMADO_MAX_VIVOS
+      LLAMADO_CADA_MS: 14000, LLAMADO_PRIMERO_MS: 4000, LLAMADO_AVISO_MS: 700, LLAMADO_TIPO: 'gatoCallejero',
+      LLAMADO_CANTIDAD: 3, FURIA_LLAMADO_CANTIDAD: 5, LLAMADO_DISTANCIA: 130, LLAMADO_MAX_VIVOS: 8,
+      // Panzazo (cerca-medio): círculo rojo de aviso del tamaño de la onda (su RADIO + PANZAZO_RADIO);
+      // daña y empuja hacia afuera. Se esquiva saliendo del círculo o con el sprint. Estirón del Tripa 22
+      PANZAZO_CADA_MS: 7500, PANZAZO_DISTANCIA_MAX: 200, PANZAZO_AVISO_MS: 800, PANZAZO_RADIO: 150, PANZAZO_DANO: 20,
+      PANZAZO_EMPUJE_VELOCIDAD: 480, PANZAZO_EMPUJE_MS: 220,
+      ESPERA_ENTRE_ATAQUES_MS: 900, // después de cualquier ataque espera esto antes del siguiente
+      ATAQUE_MS: 300,           // queda quieto mostrando el golpe
+      // Furia: bajo la mitad de la vida, más rápido, esperas más cortas y llama más gatos
+      FURIA_EN: 0.5, FURIA_VELOCIDAD_MULT: 1.25, FURIA_ESPERA_MULT: 0.7, FURIA_TINTE: 0xff8a80
     }
   },
 
@@ -1237,6 +1275,18 @@ const CONFIG = {
       TEXTO_AVISO: 'Viene tambaleándose el Jefe borracho...',
       COLOR: '#c5e1a5',
       MAPAS: ['terminal']
+    },
+    gatoCapo: {               // v0.61 (src/gatocapo.js)
+      DESDE_SEGUNDOS: 420,    // desde las 7:00...
+      VARIACION_SEGUNDOS: 20, // ...hasta las 7:20, al azar (después del Tripa Seca, que llega 5:00-5:20;
+                              // si él o cualquier otro mini jefe sigue vivo, el motor espera)
+      HASTA_SEGUNDOS: 510,    // si no pudo llegar antes de las 8:30, ya no viene (para no cruzarse con El Rey Completo del minuto 9)
+      VECES_POR_NOCHE: 1,
+      AVISO_MS: 2500,
+      NOMBRE: 'Gato capo',
+      TEXTO_AVISO: 'Se oye un maullido muy gordo...',
+      COLOR: '#ffb74d',
+      MAPAS: ['plaza', 'terminal', 'feria']
     }
   },
 

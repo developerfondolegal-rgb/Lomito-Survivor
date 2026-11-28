@@ -1,5 +1,5 @@
 // ===============================================================
-//  CÓMO JUGAR (v0.34): 8 cartas, una a la vez, para los jugadores nuevos.
+//  CÓMO JUGAR (v0.34): cartas, una a la vez, para los jugadores nuevos (v0.61: 9, con "Mini jefes").
 //  Sale sola la primera vez (portada -> Cómo jugar -> menú). Al terminarlas
 //  o saltarlas se guarda TUTORIAL_CLAVE = '1' y ya no sale sola.
 //  Desde el menú se abre con el botón "Cómo jugar" (o la tecla I en PC).
@@ -23,7 +23,7 @@ function horaJefeTutorial() {
   return horaDeLaNoche(Math.min(CONFIG.JEFE.MINUTO * 60000, duracionNocheMs()));
 }
 
-// Las 8 cartas. t = true en celular. Cada carta: { titulo, iconos, lineas: [[texto, color]] }
+// Las cartas (v0.61: 9; el contador usa this.cartas.length). t = true en celular. Cada carta: { titulo, iconos, lineas: [[texto, color]] }
 // iconos: claves de dibujos (perros: 'raza:<id>'); si alguno no existe, no se dibuja.
 function cartasComoJugar(t) {
   const blanco = '#ffffff';
@@ -35,6 +35,10 @@ function cartasComoJugar(t) {
   const hora = (h) => String(h).padStart(2, '0') + ':00';
   const fases = N.FASES.map((f) => f.NOMBRE).join(' → ');
   const coopTecla = CONFIG.COOP.TECLA_MENU;
+  // v0.61: minuto de partida en que llega un mini jefe (por ejemplo "5:00"), desde su config
+  const minuto = (seg) => Math.floor(seg / 60) + ':' + String(Math.round(seg % 60)).padStart(2, '0');
+  const MJ = CONFIG.MINIJEFES || {};
+  const desdeMJ = (id) => minuto((MJ[id] && MJ[id].DESDE_SEGUNDOS) || 0);
   return [
     {
       titulo: 'La noche',
@@ -91,7 +95,7 @@ function cartasComoJugar(t) {
     },
     {
       titulo: 'Peligros de la noche',
-      iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla', 'nuevo_tripa_seca', 'nuevo_careSapo', 'nuevo_jefeBorracho'], // v0.59: + Care Sapo; v0.60: + Jefe borracho
+      iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla'], // v0.61: los mini jefes pasan a su carta
       lineas: [
         ['La noche se pone más difícil por fases: ' + fases + '.', blanco],
         ['El curao al volante (aviso rojo) y la jauría (carril amarillo): ¡sal del camino!', rojo],
@@ -100,8 +104,20 @@ function cartasComoJugar(t) {
         ['Después llegan otros: el Limpiavidrios y su perro te mojan y te dejan lento (Plaza y Terminal); ' +
           'El Malandra corta con su cuchilla, aléjate cuando brille el filo (Feria); ' +
           'la Señora da carterazos y su perrito te embiste (Plaza). ' +
-          // v0.59: Care Sapo; v0.60: Jefe borracho
-          'Mini jefes: El Tripa Seca, el Care Sapo (Feria) y el Jefe borracho (Terminal).', amarillo]
+          'Y los mini jefes, como El Tripa Seca (en la carta siguiente).', amarillo] // v0.61
+      ]
+    },
+    {
+      // v0.61: los mini jefes (src/minijefes.js y src/tripaseca.js), uno a la vez y con barra de vida
+      titulo: 'Mini jefes',
+      iconos: ['nuevo_tripa_seca', 'nuevo_careSapo', 'nuevo_jefeBorracho', 'nuevo_gatoCapo'],
+      lineas: [
+        ['Llegan con un aviso grande y su barra de vida arriba. Nunca vienen dos a la vez.', blanco],
+        ['El Tripa Seca (todos los mapas, ' + minuto((CONFIG.TRIPA_SECA || {}).DESDE_SEGUNDOS || 0) +
+          '): te agarra con el brazo largo o cruza estirándose.', amarillo],
+        ['El Care Sapo (Feria, ~' + desdeMJ('careSapo') + '): bofetada, patada y porra; su silbato te asusta.', verde],
+        ['El Jefe borracho (Terminal, ~' + desdeMJ('jefeBorracho') + '): botellazos, botellas y un eructo de nube verde.', celeste],
+        ['El Gato capo (todos los mapas, ~' + desdeMJ('gatoCapo') + '): llama a su pandilla y da un panzazo: ¡sal del círculo rojo!', rojo]
       ]
     },
     {

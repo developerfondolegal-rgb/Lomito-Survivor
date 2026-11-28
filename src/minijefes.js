@@ -5,11 +5,14 @@
 //  de vida arriba al centro.
 //  Cada mini jefe es una clave de CONFIG.MINIJEFES (el evento: cuándo,
 //  en qué mapas, aviso) con el mismo id en CONFIG.ENEMIGOS (la pelea,
-//  con MINIJEFE: true). Hoy: careSapo (Feria, src/caresapo.js). Los de
-//  v0.60 (Jefe borracho) y v0.61 (Gato capo) se suman igual.
+//  con MINIJEFE: true). Hoy: careSapo (Feria, src/caresapo.js), jefeBorracho
+//  (Terminal, v0.60, src/jefeborracho.js) y gatoCapo (los 3 mapas, v0.61,
+//  src/gatocapo.js).
 //  El Tripa Seca NO usa este motor (sigue en src/tripaseca.js), pero los
 //  dos conviven: nunca llegan dos mini jefes a la vez, ni encima del
-//  Jefe, del curao al volante o de la jauría.
+//  Jefe, del curao al volante o de la jauría. (v0.61: el Tripa también
+//  espera a los del motor, con miniJefeMotorActivo, y la tecla T los trae
+//  en fila: colaPruebaMiniJefes.)
 //
 //  También tiene ayudas que comparten los mini jefes:
 //   - ponerCuadroAnim: deja quieto un cuadro de una animación (aviso / golpe).
@@ -41,6 +44,7 @@ function iniciarMiniJefes(escena) {
     };
   });
   escena.nubesGas = [];
+  escena.colaPruebaMiniJefes = []; // v0.61: tecla T, mini jefes que esperan su turno (ids; 'tripaseca' = El Tripa Seca)
 }
 
 function claveTextoMiniJefe(id) {
@@ -58,6 +62,14 @@ function hayMiniJefe(escena) {
   if (escena.tripaAvisoHasta !== undefined && escena.tripaAvisoHasta !== null) return true;
   const estados = escena.miniJefes || {};
   return Object.keys(estados).some((id) => estados[id].avisoHasta !== null || !!miniJefeVivo(escena, id));
+}
+
+// v0.61: ¿hay algún mini jefe DEL MOTOR vivo (cualquier enemigo con cfg.MINIJEFE) o avisando?
+// Lo usa src/tripaseca.js para que El Tripa Seca no llegue encima de ellos.
+function miniJefeMotorActivo(escena) {
+  const estados = escena.miniJefes || {};
+  if (Object.keys(estados).some((id) => estados[id].avisoHasta !== null)) return true;
+  return escena.enemigos.getChildren().some((e) => e.active && !e.espantado && e.cfg && e.cfg.MINIJEFE);
 }
 
 function miniJefeDelMapa(escena, id) {
@@ -104,6 +116,7 @@ function actualizarMiniJefes(escena, delta) {
     avisarMiniJefe(escena, id);
   });
 
+  procesarColaPruebaMiniJefes(escena); // v0.61
   dibujarBarrasMiniJefes(escena);
 }
 
@@ -115,13 +128,42 @@ function avisarMiniJefe(escena, id) {
 
 // Modo de prueba (tecla T): trae, con su aviso, los mini jefes del mapa actual que no estén
 // ya vivos ni avisando (no cuentan para la vez de la noche)
+// (v0.61: en fila, nunca dos a la vez: llega el primero y los demás esperan a que no quede ninguno)
 function pruebaMiniJefes(escena) {
   if (!CONFIG.MINIJEFES || CONFIG.MINIJEFES.ACTIVO === false || !escena.miniJefes || escena.amaneciendo) return;
   idsMiniJefes().forEach((id) => {
     const est = escena.miniJefes[id];
     if (!est || est.avisoHasta !== null || miniJefeVivo(escena, id) || !miniJefeDelMapa(escena, id)) return;
-    avisarMiniJefe(escena, id);
+    encolarPruebaMiniJefe(escena, id, true);
   });
+  procesarColaPruebaMiniJefes(escena);
+}
+
+// v0.61: pone un mini jefe de prueba en la fila. Devuelve true si quedó esperando (hay otro mini jefe
+// vivo, avisando o antes en la fila). siempre = true lo pone en la fila aunque no haya nadie.
+// id 'tripaseca' es El Tripa Seca (lo llama pruebaTripaSeca, src/tripaseca.js).
+function encolarPruebaMiniJefe(escena, id, siempre) {
+  if (!escena.colaPruebaMiniJefes) escena.colaPruebaMiniJefes = [];
+  const cola = escena.colaPruebaMiniJefes;
+  if (cola.includes(id)) return true;
+  const ocupado = cola.length > 0 || (id === 'tripaseca' ? miniJefeMotorActivo(escena) : hayMiniJefe(escena));
+  if (!siempre && !ocupado) return false;
+  cola.push(id);
+  return true;
+}
+
+// v0.61: si no queda ningún mini jefe vivo ni avisando, avisa el siguiente de la fila
+function procesarColaPruebaMiniJefes(escena) {
+  const cola = escena.colaPruebaMiniJefes;
+  if (!cola || cola.length === 0) return;
+  if (escena.amaneciendo || escena.gameOver) { cola.length = 0; return; }
+  if (hayMiniJefe(escena)) return;
+  const id = cola.shift();
+  if (id === 'tripaseca') {
+    if (typeof avisarTripaSeca === 'function' && CONFIG.TRIPA_SECA && CONFIG.TRIPA_SECA.ACTIVO !== false) avisarTripaSeca(escena);
+  } else if (escena.miniJefes[id]) {
+    avisarMiniJefe(escena, id);
+  }
 }
 
 // Aparece fuera de la pantalla, como un enemigo más (crearEnemigo le pone vida y daño
@@ -198,6 +240,7 @@ function limpiarMiniJefes(escena) {
   });
   (escena.nubesGas || []).forEach((n) => n.g.destroy());
   escena.nubesGas = [];
+  escena.colaPruebaMiniJefes = [];
 }
 
 // ---------------- Ayudas compartidas ----------------

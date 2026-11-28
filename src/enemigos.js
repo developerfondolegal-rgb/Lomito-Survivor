@@ -42,6 +42,8 @@ const ENEMIGOS = [
   { id: 'careSapo', nombre: 'Care Sapo', descripcion: 'Mini jefe de la Feria. Bofetea, patea y pega con la porra; su silbato asusta a los perros (no pueden morder ni ladrar) y su eructo deja una nube verde.' },
   // v0.60: mini jefe de la Terminal, evento en src/minijefes.js
   { id: 'jefeBorracho', nombre: 'Jefe borracho', descripcion: 'Mini jefe de la Terminal. Botellazo de cerca, botellas de lejos y un eructo que deja una nube verde. Se enfurece a la mitad de su vida.' },
+  // v0.61: mini jefe de las últimas horas (los 3 mapas), evento en src/minijefes.js
+  { id: 'gatoCapo', nombre: 'Gato capo', descripcion: 'Mini jefe de las últimas horas. Zarpazo de cerca, llama a su pandilla de gatos y da un panzazo con onda de choque: sal del círculo rojo.' },
   // v0.57
   { id: 'senora', nombre: 'Señora', descripcion: 'Va con su perrito. Se acerca y te da un carterazo en arco: aléjate o hazte a un lado. Solo en la Plaza.' },
   { id: 'perroSenora', nombre: 'Perrito de la señora', descripcion: 'Perrito negro que acompaña a la señora. Te embiste cuando ella pega. Sin su dueña se enoja.' }
