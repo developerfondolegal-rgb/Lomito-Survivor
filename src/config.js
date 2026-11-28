@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.64';
+const VERSION_JUEGO = '0.65';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -1414,6 +1414,46 @@ const CONFIG = {
     PIPIPI_POOL: 4,             // textos "pi pi pi" a la vez (pool fijo)
     ESPERA_DISTANCIA: 300,      // si hay otro bus delante (a menos de esto), espera...
     ESPERA_MAX_MS: 2500,        // ...hasta este rato; después pasa igual ("no respetan nada")
+    MAPAS: ['terminal']
+  },
+
+  // ---------------------------------------------------------------
+  //  MULTITUDES DE LA TERMINAL (nuevo en v0.65, src/terminal_gente.js):
+  //  cuando un bus se estaciona, a veces se baja una avalancha de pasajeros que
+  //  corre en grupo por un pasillo del hall hacia una salida (o sube gente desde
+  //  las escaleras hacia el andén). Te pasan por encima: daño y empujón.
+  //  SOLO dañan al perro: los enemigos no reciben nada y la gente los atraviesa.
+  //  El modelo es la jauría (JAURIA). Caminos: TM_PLANO.CORREDORES.
+  //  Tecla de prueba: H (una multitud por el pasillo más cercano al perro)
+  // ---------------------------------------------------------------
+  TERMINAL_GENTE: {
+    ACTIVO: true,               // false = nunca hay multitudes
+    DESDE_SEGUNDOS: 60,         // jauría 120: la gente es parte del mapa, llega antes
+    FRECUENCIA_POR_FASE: [0.7, 1, 1.3, 1.6],   // jauría [0.7, 1, 1.4, 1.8]. Se multiplica por DIFICULTAD.EVENTOS del mapa
+    ESPERA_MIN_MS: 22000,       // jauría 30000–50000: más seguido, pero pega menos...
+    ESPERA_MAX_MS: 38000,
+    ESPERA_BUS_MS: 6000,        // cuando toca, espera que se estacione un bus; si no llega en este rato, sube gente desde las escaleras
+    REINTENTO_MS: 2500,         // si hay un curao o una jauría avisando (o ya hay MAX_A_LA_VEZ), reintenta en este rato (jauría ESPERA_TRAS_CURAO_MS 4000)
+    MAX_A_LA_VEZ: 2,            // jauría CARRILES_POR_FASE máx. 2
+    AVISO_MS: 1500,             // jauría 1800
+    PERSONAS_POR_FASE: [8, 10, 13, 16],        // jauría PERROS_POR_FASE [7, 9, 11, 14]
+    PERSONAS_LIMITADO: 0.6,     // en celular (efectosLimitados) sale este tanto de gente (el óvalo que pega es el mismo; vida usa la mitad de partículas)
+    ANCHO: 170,                 // jauría ANCHO_CARRIL 120 (la gente es más ancha); = TM_CORREDOR_ANCHO, con el que se revisó el plano
+    LARGO_GRUPO: 260,           // largo del óvalo de gente (≈ 6 jaurieros con SEPARACION 46)
+    VELOCIDAD: 150,             // la raza más lenta corre 165: se puede escapar (jauría 620)
+    VAIVEN_PX: 8,               // cada persona se mece hacia los lados (como ESQUIVAR_PX de la vida, pero menos)...
+    VAIVEN_MS: 520,             // ...con esta vuelta (≈ un ciclo de la anim correr de 4 cuadros)
+    ANIM_RAPIDO: 1.7,           // el abuelo no corre: camina rápido (la anim caminar a este tanto de velocidad)
+    DESVANECER_PX: 70,          // al llegar al destino se desvanecen en estos px (y aparecen igual al salir del bus)
+    DANO: 12,                   // jauría 30: es más lenta y más seguida. Se multiplica por MULTIPLICADOR_GLOBAL
+    EMPUJE: 380,                // jauría 520...
+    EMPUJE_MS: 220,             // ...y 220
+    INVULNERABLE_MS: 800,       // jauría 900
+    MAX_SPRITES: 34,            // pool fijo de personas (2 multitudes × 16 + 2 de holgura)
+    MARGEN_ANIMAR: 200,         // solo anima a la gente en pantalla + esto (como TERMINAL_BUSES.MARGEN_ANIMAR)
+    TEXTO_Y: 300,               // Y del texto de aviso: no pisa curao 178, Tripa 214, jauría 218, mini jefes 250 ni policía 286
+    COLOR_AVISO: 0xffb300,      // franja ámbar (la jauría usa COLOR_JAURIA 0xffa000)
+    PROFUNDIDAD: 11,            // encima del perro (10), como los buses en movimiento
     MAPAS: ['terminal']
   },
 

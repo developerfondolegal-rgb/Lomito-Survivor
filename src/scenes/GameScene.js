@@ -148,6 +148,7 @@ class GameScene extends Phaser.Scene {
     if (typeof iniciarVidaPlaza === 'function') iniciarVidaPlaza(this, this.plaza); // FASE 3 (solo hace algo en la plaza)
     if (typeof iniciarVidaTerminal === 'function') iniciarVidaTerminal(this, this.plaza); // v0.63: Terminal viva (solo hace algo en la terminal)
     if (typeof iniciarBusesTerminal === 'function') iniciarBusesTerminal(this); // v0.64: buses en movimiento (solo en la terminal)
+    if (typeof iniciarGenteTerminal === 'function') iniciarGenteTerminal(this); // v0.65: multitudes (solo en la terminal)
 
     // El perro (dibujo de su raza; el choque usa el RADIO de config.js)
     const inicio = this.plaza.buscarLibre(this.plaza.inicio.x, this.plaza.inicio.y, this.base.RADIO + 10);
@@ -206,6 +207,7 @@ class GameScene extends Phaser.Scene {
     this.teclaV = this.input.keyboard.addKey('V'); // modo de prueba: viene el curao al volante
     this.teclaE = this.input.keyboard.addKey('E'); // modo de prueba: viene la jauría (estampida)
     this.teclaB = this.input.keyboard.addKey('B'); // v0.64: modo de prueba: un bus loco (solo en la Terminal)
+    this.teclaH = this.input.keyboard.addKey('H'); // v0.65: modo de prueba: una multitud (solo en la Terminal)
     this.teclaP = this.input.keyboard.addKey('P');   // menú de pausa
     this.teclaEsc = this.input.keyboard.addKey('ESC'); // menú de pausa
     this.teclasCartas = [
@@ -355,6 +357,15 @@ class GameScene extends Phaser.Scene {
         this.textoFlotante('Solo en la Terminal', '#b3e5fc');
       }
     }
+    // v0.65: modo de prueba: una multitud por el pasillo más cercano (src/terminal_gente.js)
+    if (Phaser.Input.Keyboard.JustDown(this.teclaH)) {
+      if (this.genteTerminal) {
+        this.partidaDePrueba = true;
+        pruebaGenteTerminal(this);
+      } else {
+        this.textoFlotante('Solo en la Terminal', '#b3e5fc');
+      }
+    }
     // Modo de prueba: la jauría viene al tiro (src/ataques.js)
     if (Phaser.Input.Keyboard.JustDown(this.teclaE) && !this.amaneciendo) {
       this.partidaDePrueba = true;
@@ -403,6 +414,8 @@ class GameScene extends Phaser.Scene {
     actualizarJauria(this, delta);
     if (this.gameOver) return;
     if (typeof actualizarBusesTerminal === 'function') actualizarBusesTerminal(this, delta); // v0.64: buses de la Terminal
+    if (this.gameOver) return;
+    if (typeof actualizarGenteTerminal === 'function') actualizarGenteTerminal(this, delta); // v0.65: multitudes de la Terminal
     if (this.gameOver) return;
     actualizarTripaSeca(this, delta); // v0.33: llega una vez por noche (src/tripaseca.js)
     actualizarMiniJefes(this, delta); // v0.59: mini jefes del motor, como el Care Sapo (src/minijefes.js)
@@ -2884,6 +2897,7 @@ class GameScene extends Phaser.Scene {
     limpiarZonas(this);
     ocultarDesafio(this);
     limpiarAtaques(this);         // auto del curao, terrones, miras (src/ataques.js)
+    if (typeof limpiarGenteTerminal === 'function') limpiarGenteTerminal(this); // v0.65: multitudes y su aviso
     (this.aguasJabon || []).forEach((a) => a.g.destroy()); // v0.30: agua del limpiavidrios
     this.aguasJabon = [];
     (this.redes || []).forEach((r) => r.g.destroy()); // v0.32: redes del Personal de la Perrera

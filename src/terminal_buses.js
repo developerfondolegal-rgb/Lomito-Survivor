@@ -558,6 +558,8 @@ function tmBusEstacionar(escena, bt, bus) {
     h.x = an.a.x + V.HUMO_DX;
     h.y = an.a.y + V.HUMO_DY;
   }
+  // v0.65: si toca una multitud, se baja la gente de este andén (src/terminal_gente.js)
+  if (typeof avisarBusEstacionadoGente === 'function') avisarBusEstacionadoGente(escena, an.a);
 }
 
 // Se fue por el borde: la imagen vuelve al pool
