@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.65';
+const VERSION_JUEGO = '0.66';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -1253,7 +1253,7 @@ const CONFIG = {
 
     // EVOLUCIONES: cuando el INSTINTO está en su nivel máximo y tienes el
     // OBJETO en OBJETO_NIVEL (o más), al subir de nivel aparece una carta
-    // dorada "EVOLUCIÓN" que transforma el ataque de esa RAZA.
+    // violeta "EVOLUCIÓN" (v0.66; antes dorada) que transforma el ataque de esa RAZA.
     //  RAZA: id de RAZAS   INSTINTO: id de src/instintos.js   OBJETO: id de OBJETOS
     // Los "DANO" que dicen "× mordida" se multiplican por tu daño de mordida.
     EVOLUCIONES: {
@@ -2191,6 +2191,36 @@ const CONFIG = {
     LIMITAR_EFECTOS_DESDE: 45,  // con más enemigos que esto se omiten efectos chicos (dientes, sombras del sprint)
     EFECTOS_UNO_DE_CADA: 3,     // cuando se limitan, solo se muestra 1 de cada 3 dientes de mordida
     OSCURIDAD_CADA_CUADROS: 2   // la oscuridad de la noche se redibuja cada 2 cuadros (1 = siempre, más fluido pero más pesado)
+  },
+
+  // ---------------------------------------------------------------
+  //  CARTAS DE NIVEL v2 (v0.66, src/cartas_v2.js): diseño "Arcade retro hilarante".
+  //  Los colores de cada tipo, onomatopeyas, caras y fondos están en src/cartas_v2_datos.js
+  //  (generado: no se edita a mano). Las medidas salen de la maqueta aprobada (escena_v2.py,
+  //  960x540 = la pantalla del juego). Solo cambia cómo se ven las cartas, no qué hacen.
+  // ---------------------------------------------------------------
+  CARTAS_V2: {
+    ACTIVO: true,                      // false = vuelve al dibujo viejo de las cartas
+    ANCHO: 220, ALTO: 290,             // cuerpo de la carta (antes 240x260; maqueta CW, CH)
+    FILA_X: [-248, 0, 248], FILA_Y: [300, 284, 300], FILA_GIRO: [-6, 0, 6], // abanico de 3 cartas (antes 270 de separación, cy 320, sin giro; maqueta POS)
+    DOS_CARTAS_X: 124, DOS_CARTAS_Y: 292, DOS_CARTAS_GIRO: 3, // 2 cartas: x = centro ± 124 (media separación de 248), giro ∓3° (la mitad del de 3 cartas)
+    UNA_CARTA_Y: 284,                  // 1 carta: al centro, a la altura de la del medio
+    VENTANA_ALTO: 132, VENTANA_SOBRESALE: 34, // ventana del ícono (ancho = cuerpo - 20) y cuánto rompe el marco por arriba (maqueta)
+    HOVER_SUBE: 14, HOVER_ESCALA: 1.14, HOVER_GIRO: 3, HOVER_TIEMBLA: 2.5, HOVER_MS: 350, // carta con el mouse (maqueta NOTAS_v2: HOVER)
+    OTRAS_OSCURAS: 0.62,               // las cartas que no tienen el mouse (velo negro de la maqueta)
+    BRILLO_CADA_MS: 800,               // barrido de brillo diagonal en hover (maqueta: 800 ms)
+    APARECER_MS: 220, APARECER_ENTRE_MS: 60, APARECER_SUBE: 20, // fundido simple (v0.67 pone la intro con caída)
+    FONDO_ALPHA: 0.94,                 // el fondo barrio neón deja ver un poco el juego congelado
+    VELO_ALPHA: 0.35,                  // velo negro sobre el juego, debajo del fondo (antes era un velo de 0.65 y nada más)
+    CHISPAS: 70, CHISPAS_LIMITADO: 24, // chispas del fondo (maqueta: 70); en celular con muchos enemigos (efectosLimitados)
+    EQUIPO_MAX: 6, EQUIPO_CASILLERO: 122, EQUIPO_PASO: 128, // franja "Tu equipo": la de la maqueta (5 de 134 px, paso 141) adaptada a 6
+    MAX_EFECTOS_POR_CARTA: 8,          // pool de partículas del efecto de cada carta (lineas, gotas, moscas...)
+    ICONO_ESCALA: 9, ICONO_FUSION_ESCALA: 6, OBJETO_ESCALA: 5, // íconos pre-ampliados con escala entera (12x12 x9 = 108 px; objetos 16x16 x5 = 80 px)
+    CUADROS_POR_SEGUNDO: 12,           // la rejilla de la ventana (8 cuadros pre-dibujados) y los rayos de fusión/evolución
+    COLOR_TIPO: { ataque: 0xff2e54, mejora: 0x2e9bff, fusion: 0xffd400, evolucion: 0xff3df2 }, // iguales a CARTAS_V2_TIPOS (la evolución pasa de dorada a violeta)
+    GLOBO_COLORES: { ataque: ['#ffe14d', '#d62828'], mejora: ['#ffffff', '#1f6fd6'], fusion: ['#ffffff', '#d62828'], evolucion: ['#ffffff', '#a01fd6'] }, // [relleno, letra] del globo (maqueta cartas_catalogo.py)
+    GLOBO_GIRO: { ataque: -12, mejora: 10, fusion: 10, evolucion: -12 }, // grados (Phaser: + = horario); maqueta: ¡GUAU! 12° antihorario, ¡TOING! 10° horario
+    FUENTES: { titulo: 'Press Start 2P', numeros: 'VT323', nombre: 'Pixelify Sans' } // assets/fuentes (licencia SIL OFL). Si no cargan, se usa FUENTE
   },
 
   // ---------------------------------------------------------------

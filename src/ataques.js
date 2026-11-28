@@ -12,7 +12,7 @@
 // ===============================================================
 
 // Evoluciones: transforman el ataque de una raza. Aparecen como carta
-// dorada cuando el INSTINTO de ataque está en su nivel máximo y tienes
+// violeta (v0.66; antes dorada) cuando el INSTINTO de ataque está en su nivel máximo y tienes
 // el OBJETO pedido (en config.js).
 const EVOLUCIONES = [
   { id: 'rebote',    nombre: 'Mordida callejera',  frase: 'Cada mordida rebota y muerde a otros enemigos cercanos.' },
@@ -54,7 +54,7 @@ function iniciarAtaques(escena) {
   escena.capaJauriaPantalla = escena.add.graphics().setScrollFactor(0).setDepth(1549);
   escena.textoJauria = null;
 
-  // Dibujos (solo la primera vez). Los íconos de instintos los usa la carta dorada de evolución
+  // Dibujos (solo la primera vez). Los íconos de instintos los usa la carta violeta de evolución
   crearTexturasInstintos(escena);
   if (!escena.textures.exists('auto_curao')) {
     // v0.51: dibujo nuevo del cacharro (src/items_nuevos.js). DIBUJO_AUTO lo siguen usando los autos de la Terminal
@@ -146,7 +146,7 @@ function estadoEvolucion(escena, evo) {
   return { listo: nInst >= max && nObj >= pide, requisito, progreso };
 }
 
-// Las que se pueden elegir ahora (salen como carta dorada)
+// Las que se pueden elegir ahora (salen como carta violeta)
 function evolucionesDisponibles(escena) {
   return evolucionesDeRaza(escena.razaId).filter((e) => !tieneEvolucion(escena, e.id) && estadoEvolucion(escena, e).listo);
 }
@@ -162,7 +162,8 @@ function aplicarEvolucion(escena, id) {
   escena.actualizarInventario();
 }
 
-// Carta dorada de evolución (la usa GameScene.mostrarCartas)
+// ANTIGUO: se borra en la limpieza final (carta dorada de evolución antes de v0.66; la usa
+// GameScene.mostrarCartasPerroAntiguo con CONFIG.CARTAS_V2.ACTIVO = false; la nueva es violeta, src/cartas_v2.js)
 function dibujarCartaEvolucion(escena, evo, i, cx, cy, anchoCarta, altoCarta) {
   const c = cfgEvolucion(evo.id);
   const fondo = escena.add.rectangle(cx, cy, anchoCarta, altoCarta, 0x5a3608)

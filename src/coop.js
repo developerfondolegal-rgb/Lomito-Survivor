@@ -745,9 +745,25 @@ function leerPadCartas() {
   return { izq: ahora.izq && !antes.izq, der: ahora.der && !antes.der, a: ahora.a && !antes.a };
 }
 
-// Al abrir las cartas: olvida teclas y botones apretados antes, y dibuja el
-// "Elige: Jugador N" y el marco de la carta seleccionada (lo llama GameScene.mostrarCartas)
-function prepararCartasCoop(escena, capa, posiciones, cy, anchoCarta, altoCarta) {
+// Al abrir las cartas (v0.66, src/cartas_v2.js): olvida teclas y botones apretados antes, pone
+// "ELIGE: JUGADOR N" en el título con el color del jugador y un halo grueso de ese color alrededor
+// de la carta seleccionada (se mueve con moverSeleccionCartasV2). Lo llama GameScene.mostrarCartasPerro.
+function prepararCartasCoop(escena, posiciones) {
+  const n = escena.eligeJ2 ? 2 : 1;
+  const color = n === 2 ? CONFIG.COOP.COLOR_J2 : CONFIG.COOP.COLOR_J1;
+  [escena.wasd.A, escena.wasd.D, escena.teclaEspacio, escena.cursors.left, escena.cursors.right, escena.teclaSprintJ2]
+    .forEach((t) => Phaser.Input.Keyboard.JustDown(t));
+  leerPadCartas();
+  const d = escena.datosCartasV2 || {};
+  tituloCoopCartasV2(escena, 'ELIGE: JUGADOR ' + n, colorTextoJugador(n), (d.titulo ? d.titulo + ' ' : '') + (d.subtitulo || ''));
+  escena.cartaSeleccion = 0;
+  escena.posCartas = posiciones;
+  escena.marcoCarta = crearHaloCoopV2(escena, color); // el "marco" de antes ahora es el halo
+  moverSeleccionCartasV2(escena, 0);
+}
+
+// ANTIGUO: se borra en la limpieza final (marco que se movía con las cartas de antes de v0.66)
+function prepararCartasCoopAntiguo(escena, capa, posiciones, cy, anchoCarta, altoCarta) {
   const n = escena.eligeJ2 ? 2 : 1;
   const color = n === 2 ? CONFIG.COOP.COLOR_J2 : CONFIG.COOP.COLOR_J1;
   [escena.wasd.A, escena.wasd.D, escena.teclaEspacio, escena.cursors.left, escena.cursors.right, escena.teclaSprintJ2]
@@ -801,7 +817,8 @@ function elegirCartaCoop(escena) {
   }
   if (mover !== 0) {
     escena.cartaSeleccion = (escena.cartaSeleccion + mover + total) % total;
-    if (escena.marcoCarta) escena.marcoCarta.setX(escena.posCartas[escena.cartaSeleccion]);
+    if (escena.capaCartasV2) moverSeleccionCartasV2(escena, escena.cartaSeleccion); // v0.66: halo + hover (src/cartas_v2.js)
+    else if (escena.marcoCarta) escena.marcoCarta.setX(escena.posCartas[escena.cartaSeleccion]); // ANTIGUO
   }
   if (elegir) escena.elegirCarta(escena.cartaSeleccion);
 }

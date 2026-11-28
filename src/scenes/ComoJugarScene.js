@@ -81,6 +81,7 @@ function cartasComoJugar(t) {
       lineas: [
         ['Los enemigos sueltan huesos que llenan la barra celeste.', celeste],
         ['Al subir de nivel eliges 1 de 3 cartas (' + (t ? 'tócala' : 'clic o teclas 1, 2, 3') + ').', amarillo],
+        ['Cartas rojas = ataque, azules = mejora, doradas = fusión y violetas = evolución de tu raza.', blanco], // v0.66
         ['A veces cae un objeto al suelo: pásale por encima para tomarlo.', verde]
       ]
     },

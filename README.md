@@ -128,7 +128,7 @@ No hay botón para atacar: el perro muerde solo.
 **Cómo forzar una evolución rápido** (por ejemplo la del Quiltro, *Mordida callejera*):
 1. Juega con el **Quiltro**, presiona **U** y elige **Colmillos** en cada ronda hasta que llegue a nivel 5.
 2. Presiona **Y** hasta que salga el **Hueso de caracú** (de cualquier rareza) y recógelo.
-3. Presiona **U** otra vez: la primera carta será la **carta dorada ★ EVOLUCIÓN ★**. Cada raza tiene la suya (ver *Evolución de ataques*).
+3. Presiona **U** otra vez: la primera carta será la **carta violeta de EVOLUCIÓN** (dice "SOLO QUILTRO"). Cada raza tiene la suya (ver *Evolución de ataques*).
 
 Todas las teclas se pueden presionar varias veces.
 
@@ -241,6 +241,23 @@ Al subir de nivel el juego se pausa y aparecen **3 cartas al azar**. Elige una c
 
 Los tres ataques secundarios (Ladrido, Rasguño y Escarbar) atacan solos y no funcionan dentro de la Zona de miedo ni en el desafío "Sin morder". En la pausa, pestaña **Stats**, la fila **Ataques** muestra sus números.
 
+### Cartas de nivel (v0.66, diseño "Arcade retro hilarante")
+
+Al subir de nivel las cartas salen en **abanico** sobre un fondo de **barrio neón** (cielo en franjas, sol retro, edificios con ventanas que parpadean, piso con rejilla que avanza, rayos, basura y huesos que se mecen y chispas que suben). Cada carta es una pieza de arcade: **marco grueso del color de su tipo**, una **ventana** con el ícono que rompe el marco por arriba (con **ojos saltones** que parpadean y un efecto chico), un **globo** con una onomatopeya (¡GUAU!, ¡TOING!... es solo un chiste, no un número), el nombre, una frase corta, las filas **"antes → después"** con los números **reales de tu perro** (la carta del nivel 0 muestra solo el valor del nivel 1 y lleva el sticker **¡NUEVO!**), los **puntitos de nivel** y la tecla 1, 2 o 3 (en el celular no sale la tecla: se toca la carta).
+
+| Tipo | Color del marco |
+|---|---|
+| **Ataque** | rojo |
+| **Mejora** | azul |
+| **Fusión** | dorado |
+| **Evolución** | **violeta** (antes era dorada como las fusiones) |
+
+Con el mouse encima, la carta **sube, crece, se inclina y tiembla**, le pasa un brillo diagonal y las otras se oscurecen. Abajo, la franja **"Tu equipo"** muestra lo que ya tiene el perro (ataques, mejoras y luego fusiones y evoluciones; hasta 6 casilleros, el último dice "+N MÁS" si hay más); el casillero de la carta con el mouse se ilumina y muestra el nivel que gana. Arriba a la derecha, la chapita **Espacios de ataque**. En cooperativo el título dice **"ELIGE: JUGADOR N"** y un halo del color del jugador marca la carta seleccionada (se mueve con A / D o las flechas); los números y la franja son los del perro que elige.
+
+Solo cambia cómo se ven: qué cartas salen, las teclas, el turno y lo que hace cada carta siguen igual. Para volver al dibujo de antes: `CONFIG.CARTAS_V2.ACTIVO = false` en `src/config.js` (sus medidas, tiempos y colores también están en `CARTAS_V2`). Las letras nuevas (Press Start 2P, VT323 y Pixelify Sans, licencia SIL OFL) están en `assets/fuentes/`; si no cargan, se usa la letra normal del juego.
+
+**Cómo agregar una carta nueva:** un instinto, una fusión o una evolución nueva **se ve bien sin tocar `src/cartas_v2.js`**: toma el marco, la ventana, la animación y el efecto de su tipo (`CARTAS_V2_DEFECTO`), su ícono de `SPRITES_INSTINTOS` / `SPRITES_OBJETOS` (o un "?" si no tiene) y, si no tiene filas de números, muestra el texto de `textoMejoraInstinto`. Para darle su toque (onomatopeya, cara de ojos saltones y efecto) se agrega una entrada en `CARTAS_V2_DEF`: el archivo `src/cartas_v2_datos.js` se regenera con `cartas_v2_datos.py` (no se edita a mano); mientras tanto basta con agregarla en el objeto `CARTAS_V2_EXTRA` de `src/cartas_v2.js`, que se mezcla encima. Ejemplo: `grunido: { onom: '¡GRRR!', cara: [6, 5, 3.4, 0.9, 'enojado'], efecto: 'ondas' }` (efectos posibles: `CARTAS_V2_EFECTOS`).
+
 ### Objetos con rareza
 
 Además de huesos, a veces los enemigos sueltan un **objeto** (3 de cada 100 veces). Brilla en el suelo con el color de su **rareza** y se ve aunque esté oscuro. Pasa encima para recogerlo.
@@ -283,7 +300,7 @@ Las fusiones logradas salen escritas encima del inventario.
 
 ### Evolución de ataques
 
-Cada raza tiene una **evolución** que transforma su forma de atacar. Cuando su **instinto de ataque está en nivel 5** y tienes su **objeto** (basta con nivel 1), al subir de nivel aparece una **carta dorada ★ EVOLUCIÓN ★** (antes que las fusiones). Dice qué pide y muestra el ícono del instinto.
+Cada raza tiene una **evolución** que transforma su forma de atacar. Cuando su **instinto de ataque está en nivel 5** y tienes su **objeto** (basta con nivel 1), al subir de nivel aparece una **carta violeta de EVOLUCIÓN** (antes que las fusiones; hasta v0.65 era dorada y se confundía con las fusiones). Dice qué pide, muestra el ícono del instinto y del objeto y lleva el sticker "SOLO <RAZA>".
 
 | Raza | Evolución | Pide | Qué hace |
 |---|---|---|---|
@@ -825,7 +842,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/razas.js` — textos de las cartas de razas.
 - `src/enemigos.js` — nombres de los enemigos.
 - `src/instintos.js` — nombres y frases de las cartas de instintos, y sus íconos (12 x 12) para el menú de pausa y las cartas de evolución.
-- `src/ataques.js` — Rasguño, Escarbar, las evoluciones de ataque (textos, carta dorada y lo que hacen), el curao al volante (aviso, bocina, atropello, varios autos y la tecla V), la jauría (tecla E) y la fila Ataques de la pausa.
+- `src/ataques.js` — Rasguño, Escarbar, las evoluciones de ataque (textos, la carta antigua de evolución y lo que hacen), el curao al volante (aviso, bocina, atropello, varios autos y la tecla V), la jauría (tecla E) y la fila Ataques de la pausa.
 - `src/portada.js` — la portada de la bienvenida: los dibujos del chow chow y el shar pei (armados en código con formas y borde K), su animación y la calle de noche.
 - `src/sinergias.js` — las sinergias: nombre, frase, qué pide cada una y cómo se calcula su bonus.
 - `src/pausa.js` — el menú de pausa: panel, pestañas (Stats en tarjetas con scroll, Desafíos, Colección...) y botones. Sus medidas están en `CONFIG.PAUSA` (`src/config.js`).
@@ -850,6 +867,9 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/scenes/ArbolScene.js` — la pantalla del Árbol de habilidades: pestañas de raza, las 3 ramas, el panel de la mejora y el botón Reiniciar.
 - `src/scenes/AlbumScene.js` — el Álbum de coleccionables y el botón Borrar progreso.
 - `src/scenes/ApuestasScene.js` — el Rincón de apuestas: los tres juegos, el dado y el gato en pixel art.
+- `src/cartas_v2.js` — v0.66: las cartas de nivel nuevas (números "antes → después" con las funciones del juego, texturas, carta por tipo, efectos, hover, franja "Tu equipo", fondo neón y título). Se prende y apaga con `CONFIG.CARTAS_V2.ACTIVO`.
+- `src/cartas_v2_datos.js` — v0.66: datos de las cartas nuevas (colores de los tipos, onomatopeyas, caras, efectos, fondos por mapa y dibujos del fondo). **Generado por `cartas_v2_datos.py`: no se edita a mano.**
+- `assets/fuentes/` — v0.66: letras de las cartas de nivel (Press Start 2P, VT323, Pixelify Sans; licencia SIL OFL en `OFL.txt`).
 - `src/scenes/GameScene.js` — la partida: perro, enemigos (y cómo rodean obstáculos), ataques, poderes, comida, agua, experiencia, objetos, élites, fusiones, cartas, fases de la noche, amanecer, Game Over y victoria.
 
 ## Si algo no funciona

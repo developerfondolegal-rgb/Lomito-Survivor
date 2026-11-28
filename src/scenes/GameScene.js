@@ -243,6 +243,7 @@ class GameScene extends Phaser.Scene {
   }
 
   update(time, delta) {
+    actualizarCartasV2(this, delta);   // v0.66: animación de las cartas de nivel (src/cartas_v2.js; sin cartas no hace nada)
     actualizarControlesTactiles(this); // joystick y botones del celular (o los esconde)
 
     if (this.gameOver) {
@@ -2564,7 +2565,7 @@ class GameScene extends Phaser.Scene {
 
   // Cartas con los datos del perro del turno (en 1 jugador, siempre el perro)
   mostrarCartasPerro() {
-    // Primero las evoluciones y fusiones disponibles (cartas doradas), y el resto instintos al azar
+    // Primero las evoluciones (cartas violetas) y fusiones (cartas doradas) disponibles, y el resto instintos al azar
     const evoluciones = evolucionesDisponibles(this).slice(0, 3).map((e) => ({ evolucion: e }));
     const fusiones = this.fusionesDisponibles().slice(0, 3 - evoluciones.length).map((f) => ({ fusion: f }));
     const doradas = evoluciones.concat(fusiones);
@@ -2589,6 +2590,37 @@ class GameScene extends Phaser.Scene {
     // Olvidar teclas 1/2/3 que se hayan presionado antes de abrir las cartas
     this.teclasCartas.forEach((tecla) => Phaser.Input.Keyboard.JustDown(tecla));
 
+    // v0.66: cartas nuevas (src/cartas_v2.js). CONFIG.CARTAS_V2.ACTIVO = false vuelve al dibujo viejo.
+    if (!(CONFIG.CARTAS_V2 && CONFIG.CARTAS_V2.ACTIVO)) {
+      this.mostrarCartasPerroAntiguo(opciones, evoluciones, fusiones);
+      return;
+    }
+    let como = modoTactil() ? '(toca una carta)' : '(clic o teclas 1, 2, 3)';
+    if (this.coop) como = textoComoElegirCoop(this); // cooperativo: cómo elige el del turno (src/coop.js)
+    let subtitulo = 'Elige una mejora ' + como;
+    if (evoluciones.length > 0) subtitulo = '¡Evolución disponible! Elige una carta ' + como;
+    else if (fusiones.length > 0) subtitulo = '¡Fusión disponible! Elige una carta ' + como;
+    // En celular, las cartas no se pueden tocar hasta pasado un ratito (evita toques sin querer)
+    this.cartasListasEn = this.time.now + (modoTactil() ? CONFIG.MOVIL.CARTAS_ESPERA_MS : 0);
+    // Todo lo que depende del perro que elige se calcula AQUÍ (en cooperativo esto corre dentro de
+    // conJugador2): números "antes → después", puntitos y requisitos, y la franja "Tu equipo"
+    this.datosCartasV2 = {
+      titulo: '¡SUBISTE A NIVEL ' + this.nivel + '!',
+      subtitulo: subtitulo.toUpperCase(),
+      cartas: opciones.map((op) => datosCartaV2(this, op)), // filasCartaV2 + nombresLedsV2 (src/cartas_v2.js)
+      equipo: equipoV2(this),
+      espaciosUsados: espaciosAtaqueUsados(this)
+    };
+    const v2 = mostrarCartasV2(this, opciones, this.datosCartasV2);
+    this.cartas = opciones.slice();
+    // Cooperativo: "ELIGE: JUGADOR N" y halo del color del jugador en la carta seleccionada (src/coop.js)
+    if (this.coop) prepararCartasCoop(this, v2.posiciones.map((p) => p.x));
+    // Un solo objeto en la capa (el cierre de siempre lo destruye; ver cerrarCartas)
+    this.capaCartas = [v2.raiz];
+  }
+
+  // ANTIGUO: se borra en la limpieza final (dibujo de las cartas antes de v0.66; CONFIG.CARTAS_V2.ACTIVO = false)
+  mostrarCartasPerroAntiguo(opciones, evoluciones, fusiones) {
     const w = this.scale.width;
     const h = this.scale.height;
     const capa = []; // todo lo que se dibuja para las cartas
@@ -2681,13 +2713,13 @@ class GameScene extends Phaser.Scene {
     });
 
     // Cooperativo: "Elige: Jugador N" y marco de la carta seleccionada (src/coop.js)
-    if (this.coop) prepararCartasCoop(this, capa, opciones.map((o, i) => inicioX + i * separacion), cy, anchoCarta, altoCarta);
+    if (this.coop) prepararCartasCoopAntiguo(this, capa, opciones.map((o, i) => inicioX + i * separacion), cy, anchoCarta, altoCarta);
 
     capa.forEach((obj) => obj.setScrollFactor(0).setDepth(3000));
     this.capaCartas = capa;
   }
 
-  // Carta dorada de fusión: muestra qué combinación la desbloqueó
+  // ANTIGUO: se borra en la limpieza final (carta dorada de fusión antes de v0.66; la nueva está en src/cartas_v2.js)
   dibujarCartaFusion(fusion, i, cx, cy, anchoCarta, altoCarta) {
     const inst = INSTINTOS.find((x) => x.id === fusion.instinto) || { nombre: fusion.instinto };
     const obj = buscarObjeto(fusion.objeto);
@@ -2743,9 +2775,7 @@ class GameScene extends Phaser.Scene {
     if (this.coop && this.eligeJ2) conJugador2(this, aplicar);
     else aplicar();
 
-    this.capaCartas.forEach((obj) => { this.tweens.killTweensOf(obj); obj.destroy(); });
-    this.capaCartas = [];
-    this.cartas = [];
+    this.cerrarCartas();
     this.eligiendo = false;
     this.nivelesPendientes--;
     if (this.coop) {
@@ -2763,6 +2793,14 @@ class GameScene extends Phaser.Scene {
     this.physics.resume();
     this.anims.resumeAll();
     this.actualizarHUD();
+  }
+
+  // Cierra la pantalla de cartas (v0.66: aparte para que v0.67 pueda retrasarlo con la animación de elegir)
+  cerrarCartas() {
+    cerrarCartasV2(this); // src/cartas_v2.js (si no hay cartas v2, no hace nada)
+    (this.capaCartas || []).forEach((obj) => { this.tweens.killTweensOf(obj); obj.destroy(); });
+    this.capaCartas = [];
+    this.cartas = [];
   }
 
   aplicarInstinto(id) {
