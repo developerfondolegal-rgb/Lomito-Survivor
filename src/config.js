@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.61';
+const VERSION_JUEGO = '0.62';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -137,21 +137,57 @@ const CONFIG = {
       DIFICULTAD: { VIDA: 1.0, DANO: 1.0, CANTIDAD: 1.0, EVENTOS: 1.0 } // el mapa base
     },
 
-    // Terminal de buses: andenes con buses estacionados
+    // Terminal de buses (v0.62: plano nuevo de src/terminal_generar.js, TM_PLANO): arriba el patio de
+    // buses (sala de basura, gas, descargas y garitas), al medio 16 andenes y abajo el hall
     terminal: {
       ANCHO: 5400,
       ALTO: 4200,
-      VEREDA: 140,              // ancho de la vereda en los 4 bordes
-      ANDENES: 6,               // cuántos andenes (filas largas de cemento)
-      ANDEN_ALTO: 120,          // grosor de cada andén
-      ANDEN_SEPARACION: 560,    // distancia entre un andén y el siguiente
-      ANDEN_MARGEN: 480,        // espacio libre entre los extremos del andén y el borde del mapa
-      BUSES: 30,                // buses estacionados (con la trompa hacia el andén)
-      BUS_SEPARACION: 110,      // distancia entre un estacionamiento de bus y el siguiente
-      BANCAS: 34,               // sobre los andenes
-      BASUREROS: 18,            // al lado de las bancas (sueltan comida)
-      FAROLES: 48,              // sobre los andenes
-      FAROL_CADA: 380,          // distancia entre faroles en un andén
+      VEREDA: 140,              // ANTIGUO: se borra en la limpieza final (solo lo usaba generarTerminal). Ancho de la vereda en los 4 bordes
+      ANDENES: 6,               // ANTIGUO: se borra en la limpieza final. Cuántos andenes (filas largas de cemento)
+      ANDEN_ALTO: 120,          // ANTIGUO: se borra en la limpieza final. Grosor de cada andén
+      ANDEN_SEPARACION: 560,    // ANTIGUO: se borra en la limpieza final. Distancia entre un andén y el siguiente
+      ANDEN_MARGEN: 480,        // ANTIGUO: se borra en la limpieza final. Espacio libre entre los extremos del andén y el borde
+      BUSES: 30,                // ANTIGUO: se borra en la limpieza final. Buses estacionados (con la trompa hacia el andén)
+      BUS_SEPARACION: 110,      // ANTIGUO: se borra en la limpieza final. Distancia entre un estacionamiento de bus y el siguiente
+      BANCAS: 34,               // ANTIGUO: se borra en la limpieza final. Bancas sobre los andenes (ahora están en el plano)
+      FAROLES: 48,              // ANTIGUO: se borra en la limpieza final. Faroles sobre los andenes
+      FAROL_CADA: 380,          // ANTIGUO: se borra en la limpieza final. Distancia entre faroles en un andén
+      // --- v0.62: Terminal renovada (FASE 1, plano y texturas) ---
+      BUSES_ESTACIONADOS: 10,   // de los 16 andenes, cuántos tienen bus (antes BUSES 30 en 6 andenes cortos; ahora 1 bus por andén)
+      BASUREROS: 18,            // al lado de las bancas del andén, las filas de asientos y los negocios (igual que antes, 18)
+      BASURERO_PEGADO: 22,      // distancia del borde de su mueble al centro del basurero (CHOQUE_BASURERO 12 + 10: no deja rendija)
+      BASURERO_HOLGURA: 70,     // espacio libre entre el basurero y cualquier otro sólido (así no cierra pasillos; 26 de margen x 2 + 18)
+      BASURERO_LEJOS: 150,      // distancia mínima a otro basurero, a las entradas, puertas y al inicio (la plaza usa 130 para las bancas)
+      BASURA_COMIDA_CADA_MS: 3000, // los contenedores de la sala de basura sueltan comida cada esto (la mitad de BASURERO_COMIDA_CADA_MS 6000)
+      FLUORESCENTE_CADA: 360,   // distancia entre tubos fluorescentes (antes FAROL_CADA 380)
+      LUZ_ANDEN_Y: 1700,        // fila de fluorescentes a lo largo del andén (el andén va de y 1560 a 1860)
+      LUZ_HALL_Y: 1920,         // fila de fluorescentes sobre las filas de asientos, al entrar al hall (el hall parte en y 1860)
+      FOCO_CADA: 600,           // distancia entre focos altos en el patio de buses
+      FOCO_FILAS_Y: [300, 1000], // las 2 filas de focos del patio (arriba, por la sala de basura, y sobre el carril de salida)
+      PANTALLA_CADA: 4,         // una pantalla de horarios cada 4 andenes (sobre los andenes 2, 6, 10 y 14)
+      PANTALLA_Y: 1760,         // donde cuelga la pantalla (sobre el andén, entre los fluorescentes de y 1700 y los pilares de y 1800; en y 1625 tapaba las bancas)
+      NUMERO_Y: 1590,           // donde va pintado el número de cada andén (justo bajo la franja amarilla de y 1560)
+      FLECHA_CADA: 600,         // una flecha pintada en el carril cada esto (igual que FOCO_CADA)
+      FLECHA_DY: -45,           // las flechas van en la pista de arriba de la línea blanca del carril (CARRIL_Y 1150)
+      FACHADA_HUECO_MIN: 100,   // un lado de negocio lleva fachadas si hay al menos esto de pasillo hasta el borde del mapa
+                                // (el negocio del poniente queda a 80 del borde: ese lado va sin fachadas)
+      MUGRE: {                  // mugre del suelo (calcos de src/terminal_arte.js)
+        ORIN_ANDEN: 70,         // orín seco en el andén y la vereda (al pie de pilares, divisores, esquinas)
+        ORIN_HALL: 25,          // orín seco en los rincones del hall
+        BASURA_LIQUIDO: 25,     // líquido de basura dentro de la sala de basura
+        BASURA_CHORREO: 8,      // manchas que salen por la puerta de la sala hacia el carril
+        BOLSAS_DENTRO: 30,      // bolsas de basura dentro de la sala (sin choque)
+        BOLSAS_FUERA: 6,        // bolsas afuera, junto a la puerta
+        ACEITE_DESCARGAS: 25,   // aceite en la zona de descargas
+        ACEITE_CARRIL: 35,      // aceite en el carril de maniobra (CARRIL_Y ± 60) y frente a cada andén (1 por andén)
+        COLILLAS: 160,          // colillas y chicles en el andén y el hall (como MANCHAS 160 de la feria)
+        REJILLAS: 6,            // rejillas de desagüe en el andén
+        BORDE: [0.62, 0.76, 0.88],      // mugre de borde: cuánto queda del color a 1, 2 y 3 px de dibujo de un muro o
+                                        // negocio (la sombra de la plaza oscurece 0.42 = deja 0.58; esto es un poco menos)
+        BORDE_PROB: [1, 0.8, 0.5],      // qué parte de la orilla tiene mugre a 1, 2 y 3 px (así no es una línea pareja)
+        SOLIDO_GRANDE: 6000     // además de muros y negocios, los sólidos de más de esto (px²) llevan mugre de borde
+                                // (un contenedor mide 100 x 64 = 6400; una mesa 96 x 64 = 6144; un pilar 36 x 36 no)
+      },
       ULTRA_MULTIPLICADOR: 1,
       DIFICULTAD: { VIDA: 1.35, DANO: 1.35, CANTIDAD: 1.35, EVENTOS: 1.35 },
       DESBLOQUEO: { MAPA: 'plaza', NOCHES: 1 }    // sobrevivir 1 noche en la plaza

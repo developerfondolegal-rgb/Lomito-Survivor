@@ -586,7 +586,7 @@ function chocarObstaculoAgrupado(escena, enemigo, zona, ahora) {
 }
 
 // ---------------------------------------------------------------
-// v0.48: "mapa de caminos" de la plaza renovada (solo ahí; Terminal y Feria no lo usan).
+// v0.48: "mapa de caminos" de la plaza renovada (v0.62: también la Terminal, plaza.usarCampo; la Feria no).
 // Una cuadrícula de 16 px marca por dónde se puede pasar. Cada 300 ms se calcula, desde
 // el perro, cuántos pasos faltan para llegar a cada casilla cercana. Un enemigo que no ve
 // al perro en línea recta sigue las casillas que acercan; así sale de rincones como el
@@ -602,6 +602,7 @@ function crearCampoCaminos(plaza, m) {
   const filas = Math.ceil(CONFIG.MAPA_ALTO / C);
   const bloq = new Uint8Array(cols * filas);
   plaza.solidos.forEach((s) => {   // solo revisa las casillas cerca de cada obstáculo
+    if (s.sinCampo) return;         // v0.62: los buses estacionados de la Terminal (se moverán en v0.64)
     const ex = (s.forma === 'circulo' ? s.r : s.w / 2) + m;
     const ey = (s.forma === 'circulo' ? s.r : s.h / 2) + m;
     const c0 = Math.max(0, Math.floor((s.x - ex) / C)), c1 = Math.min(cols - 1, Math.floor((s.x + ex) / C));
@@ -725,9 +726,10 @@ function crearPlaza(escena, mapaId) {
   const plaza = def.generar();
   plaza.id = def.id;
   pintarSueloMapa(escena, def, plaza);
+  if (plaza.compuestos && typeof tmCrearCompuestos === 'function') tmCrearCompuestos(escena, plaza); // v0.62: Terminal (muros, negocios...)
 
   plaza.adornos.forEach((a) => {
-    a.imagen = escena.add.image(a.x, a.y, a.clave).setScale(ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad);
+    a.imagen = escena.add.image(a.x, a.y, a.clave, a.cuadro).setScale(ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad); // v0.62: a.cuadro (sin cuadro = el de siempre)
   });
   if (plaza.cables && typeof pzCrearCables === 'function') pzCrearCables(escena, plaza); // Plaza renovada FASE 2: cables entre postes
 
@@ -746,6 +748,9 @@ function crearPlaza(escena, mapaId) {
     marcarRodeoAgrupado(plaza);
     plaza.campos = {};
     crearCampoCaminos(plaza, CAMPO.MARGENES[0]); // el de los enemigos chicos (los otros, cuando hagan falta)
+  } else if (plaza.usarCampo) { // v0.62: Terminal renovada: los enemigos rodean negocios, muros y filas de asientos (sin rodeoAgrupado)
+    plaza.campos = {};
+    crearCampoCaminos(plaza, CAMPO.MARGENES[0]);
   }
 
   plaza.libre = (x, y, margen) => puntoLibre(plaza.solidos, x, y, margen);

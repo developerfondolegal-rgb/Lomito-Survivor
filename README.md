@@ -161,8 +161,11 @@ Después de elegir la raza aparece la pantalla **Elige el mapa** (flechas ← �
 | Mapa | Tamaño | Obstáculos | Ultra raros propios |
 |---|---|---|---|
 | **La plaza** | 6000 × 6000 (el doble que antes) | árboles, bancas, basureros, autos, pileta | los 12 de siempre |
-| **Terminal de buses** | 5400 × 4200 | buses estacionados, bancas, basureros (sobre andenes) | Boleto de micro, Jockey del cuidador |
+| **Terminal de buses** | 5400 × 4200 | buses, andenes, negocios, basura | Boleto de micro, Jockey del cuidador |
 | **Feria libre** | 4800 × 4800 | puestos, toldos, cajones (los cajones sueltan comida) | La yapa, Carro de feria |
+
+**La Terminal (v0.62, plano nuevo):** arriba está el **patio de buses** (sala de basura con contenedores, tanques de gas, zona de descargas con bodega y camión, y 2 garitas de seguridad); al medio, **16 andenes numerados** con 10 buses estacionados y el andén largo con bancas, pilares y la boletería; abajo, el **hall** (negocios, cajeros, filas de asientos, comedor, tienda de comestibles y escaleras mecánicas).
+El suelo está sucio de verdad: mugre en los bordes, orín seco, líquido que escurre de la sala de basura y aceite en las descargas y los carriles. Los **contenedores sueltan comida más seguido** (hay comida, pero en la basura). El plano está en `src/terminal_generar.js` (`TM_PLANO`), los dibujos en `src/terminal_arte.js` y las cantidades en `MAPAS.terminal` de `src/config.js`. Por ahora nada se mueve: la gente, los buses y los eventos vienen después.
 
 Cada ultra raro **solo cae en su mapa**. El Álbum tiene una página por mapa (← → o los botones ◀ ▶). Solo la plaza tiene pileta para tomar agua.
 
@@ -629,7 +632,7 @@ También están ahí el **hueso** y los **dientes de la mordida**. La onda del L
 | `MAPA_SEMILLA` | Un texto cualquiera. Cambiarlo pone los árboles, bancas, buses, puestos, etc. en otros lugares. Con el mismo texto los mapas salen siempre iguales |
 | `MAPAS.<mapa>.ANCHO` / `ALTO` | Tamaño de cada mapa. (`MAPA_ANCHO` / `MAPA_ALTO` los pone el juego solo al empezar: no los cambies) |
 | `MAPAS.plaza.ARBOLES` / `BANCAS` / `BASUREROS` / `FAROLES` / `AUTOS` | Cuántos hay de cada cosa en la plaza (si no caben todos, se ponen los que quepan) |
-| `MAPAS.terminal.ANDENES` / `BUSES` / `BANCAS` / ... | Andenes, buses, bancas, basureros y faroles de la terminal |
+| `MAPAS.terminal.BUSES_ESTACIONADOS` / `BASUREROS` / `FLUORESCENTE_CADA` / `MUGRE` / ... | Buses, basureros, luces y mugre de la terminal (v0.62; el plano está en `src/terminal_generar.js`) |
 | `MAPAS.feria.CORRIDAS` / `PUESTOS` / `TOLDOS` / `CAJONES` / ... | Corridas, puestos, toldos, cajones y faroles de la feria |
 | `MAPAS.<mapa>.ULTRA_MULTIPLICADOR` | Probabilidad de ultra raros en ese mapa (1 = normal, 2 = el doble) |
 | `CALLE_ANCHO` | Ancho de la calle de los bordes de la plaza |

@@ -67,18 +67,24 @@ const MAPAS = [
     id: 'terminal',
     nombre: 'Terminal de buses',
     lugar: 'la terminal',
-    descripcion: 'Andenes largos y buses estacionados. Cuidado, que los micros no avisan.',
-    obstaculos: ['buses', 'bancas', 'basureros'],
+    descripcion: 'Buses que no frenan, andenes con olor a orín y gente apurada por todos lados.',
+    obstaculos: ['buses', 'andenes', 'negocios', 'basura'],
     ultraRaros: ['boleto', 'jockey'],
     dificultad: CONFIG.MAPAS.terminal.DIFICULTAD,
     paleta: {
       fondo: 0x2c2c30,
       vereda: [0x6b6864, 0x5f5c58, 0x5f5c58], junta: 0x4a4744,
       asfalto: [0x2a2a2e, 0x34343a, 0x202024],
-      anden: [0x9a968e, 0x8a867e, 0xa8a49c],     // cemento claro de los andenes
+      anden: [0x9a968e, 0x8a867e, 0xa8a49c],     // ANTIGUO: se borra en la limpieza final. Cemento claro de los andenes
       lineaSeguridad: '#e0b000',                  // franja amarilla del borde del andén
-      lineaEstacionamiento: '#c8c8c8',            // líneas blancas de cada estacionamiento
+      lineaEstacionamiento: '#c8c8c8',            // líneas blancas de cada estacionamiento (v0.62: y del carril)
       solera: '#9a9a9a',
+      // v0.62: colores del suelo en la miniatura de la pantalla de mapas (mapa.zonasMini)
+      mini: {
+        asfalto: 0x2c2c30, descargas: 0x4a463e, basuraPiso: 0x3e4a36, anden: 0x8f8a80, sombra: 0x5e5a54,
+        hall: 0x9c8c6e, comedor: 0x7a5a40, tienda: 0xb8b4a8, escaleras: 0x8f8a80
+      },
+      // ANTIGUO: se borra en la limpieza final (paleta.buses y paleta.anden: solo los usaba el dibujo viejo)
       buses: [                  // [carrocería, techo]
         [0xe8e8e8, 0xbdbdbd],   // blanco
         [0x2e7d32, 0x1b5e20],   // verde
@@ -87,9 +93,9 @@ const MAPAS = [
         [0xb3261e, 0x7a1813]    // rojo
       ]
     },
-    crearTexturas: (escena, p) => crearTexturasTerminal(escena, p),
-    generar: () => generarTerminal(),
-    pintarSuelo: (h, mapa, p) => pintarSueloTerminal(h, mapa, p),
+    crearTexturas: (escena) => crearTexturasTerminalNueva(escena),      // v0.62: Terminal renovada (src/terminal_suelo.js)
+    generar: () => generarTerminalNueva(),                               // v0.62: plano nuevo (src/terminal_generar.js)
+    pintarSuelo: (h, mapa, p) => pintarSueloTerminalNueva(h, mapa, p),   // v0.62 (src/terminal_suelo.js)
 
     // TODO (misiones): eventos de misión de la terminal, por ejemplo ESCOLTAR a
     // los guardias de un andén a otro. Todavía NO están hechos. La idea:
@@ -284,7 +290,12 @@ function actualizarEventosMapa(escena, delta) {
 // Colores de cada tipo de obstáculo en la miniatura de la pantalla de mapas
 const COLORES_MINIATURA = {
   arbol: 0x1f4d22, banca: 0x8d5a34, basurero: 0x2e7d32, auto: 0xb3261e, pileta: 0x5f95d6,
-  bus: 0xe8e8e8, puesto: 0xa8743a, toldo: 0x1f63c8, cajones: 0xff9800
+  bus: 0xe8e8e8, puesto: 0xa8743a, toldo: 0x1f63c8, cajones: 0xff9800,
+  // v0.62: Terminal renovada
+  garita: 0x3c5a8a, muro: 0x5a5650, contenedor: 0x2e7d32, gas: 0xd8d8d0, caja: 0xa8743a, bodega: 0x6e7276,
+  camion: 0xd6d0c0, pallet: 0x96603a, divisor: 0xe0b000, pilar: 0x6a6470, boleteria: 0x4a7ab0,
+  negocio: 0x6e4426, cajero: 0x2e8ab0, asientos: 0x4a5a6a, gondola: 0xc0782c, meson: 0x8a6a4a,
+  mesa: 0xa87a4a, escalera: 0x3a3a40, baranda: 0x9ab8c8
 };
 
 // Dibuja una miniatura del mapa (vista desde arriba) en el rectángulo x, y, w, h.
@@ -299,6 +310,8 @@ function dibujarMiniaturaMapa(g, id, x, y, w, h) {
   const rect = (r, color) => g.fillStyle(color, 1).fillRect(x + r.x * ex, y + r.y * ey, Math.max(1, r.w * ex), Math.max(1, r.h * ey));
 
   g.fillStyle(p.fondo, 1).fillRect(x, y, w, h);
+  // v0.62: mapas con zonas de suelo (Terminal renovada): se pintan antes que los sólidos
+  (mapa.zonasMini || []).forEach((z) => rect(z, (p.mini && p.mini[z.tipo]) || COLORES_MINIATURA[z.tipo] || p.fondo));
   if (def.id === 'plaza') {
     rect({ x: 0, y: 0, w: CONFIG.MAPA_ANCHO, h: CONFIG.MAPA_ALTO }, p.asfalto[0]);
     const c = CONFIG.CALLE_ANCHO;
@@ -323,6 +336,7 @@ function filaRepetida(inicio, letra, n, fin) {
 
 // ---------------- Terminal de buses ----------------
 
+// ANTIGUO: se borra en la limpieza final (v0.62: los buses nuevos son TM_BUSES de src/terminal_arte.js)
 // Bus visto desde arriba, 16 x 42 píxeles (la trompa mira hacia ARRIBA).
 // C = carrocería, c = techo, V = vidrios, L = focos, R = luces traseras, a = escotilla del techo
 function dibujoBus() {
@@ -345,6 +359,7 @@ function dibujoBus() {
   return filas;
 }
 
+// ANTIGUO: se borra en la limpieza final (v0.62: crearTexturasTerminalNueva, src/terminal_suelo.js)
 function crearTexturasTerminal(escena, p) {
   tileRuido(escena, 'tile_terminal_vereda', p.vereda, 0.12, 0, p.junta);
   tileRuido(escena, 'tile_terminal_asfalto', p.asfalto, 0.1, 0.1);
@@ -359,6 +374,7 @@ function crearTexturasTerminal(escena, p) {
   });
 }
 
+// ANTIGUO: se borra en la limpieza final (v0.62: los andenes están en TM_PLANO, src/terminal_generar.js)
 // Centro (en Y) de cada andén
 function andenesTerminal(cfg) {
   const lista = [];
@@ -368,6 +384,7 @@ function andenesTerminal(cfg) {
   return lista;
 }
 
+// ANTIGUO: se borra en la limpieza final (v0.62: generarTerminalNueva, src/terminal_generar.js)
 function generarTerminal() {
   const cfg = CONFIG.MAPAS.terminal;
   const rnd = new Phaser.Math.RandomDataGenerator([String(CONFIG.MAPA_SEMILLA) + '_terminal']);
@@ -424,6 +441,7 @@ function generarTerminal() {
   return mapa;
 }
 
+// ANTIGUO: se borra en la limpieza final (v0.62: pintarSueloTerminalNueva, src/terminal_suelo.js)
 function pintarSueloTerminal(h, mapa, p) {
   const cfg = CONFIG.MAPAS.terminal;
   const A = cfg.ANCHO;

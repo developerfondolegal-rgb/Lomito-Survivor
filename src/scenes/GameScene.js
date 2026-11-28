@@ -2186,15 +2186,18 @@ class GameScene extends Phaser.Scene {
     }
 
     // Más seguido junto al basurero más cercano (si no tiene comida al lado)
+    // (v0.62: en la Terminal los contenedores de la sala de basura, b.rapido, sueltan más seguido:
+    //  plaza.basureroRapidoMs. En la Plaza y la Feria no existe y todo queda igual)
     this.esperaBasurero += delta;
-    if (this.esperaBasurero >= CONFIG.BASURERO_COMIDA_CADA_MS) {
-      this.esperaBasurero = 0;
+    if (this.esperaBasurero >= (this.plaza.basureroRapidoMs || CONFIG.BASURERO_COMIDA_CADA_MS)) {
       let basurero = null;
       let dMin = Infinity;
       this.plaza.basureros.forEach((b) => {
         const d = Phaser.Math.Distance.Between(this.perro.x, this.perro.y, b.x, b.y);
         if (d < dMin) { dMin = d; basurero = b; }
       });
+      if (basurero && !basurero.rapido && dMin <= CONFIG.BASURERO_DISTANCIA && this.esperaBasurero < CONFIG.BASURERO_COMIDA_CADA_MS) return; // uno normal: espera lo de siempre
+      this.esperaBasurero = 0;
       if (!basurero || dMin > CONFIG.BASURERO_DISTANCIA) return;
       const yaHay = this.comidas.getChildren().some((c) =>
         Phaser.Math.Distance.Between(c.x, c.y, basurero.x, basurero.y) < 90);
