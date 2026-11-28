@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.66';
+const VERSION_JUEGO = '0.67';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -2220,7 +2220,41 @@ const CONFIG = {
     COLOR_TIPO: { ataque: 0xff2e54, mejora: 0x2e9bff, fusion: 0xffd400, evolucion: 0xff3df2 }, // iguales a CARTAS_V2_TIPOS (la evolución pasa de dorada a violeta)
     GLOBO_COLORES: { ataque: ['#ffe14d', '#d62828'], mejora: ['#ffffff', '#1f6fd6'], fusion: ['#ffffff', '#d62828'], evolucion: ['#ffffff', '#a01fd6'] }, // [relleno, letra] del globo (maqueta cartas_catalogo.py)
     GLOBO_GIRO: { ataque: -12, mejora: 10, fusion: 10, evolucion: -12 }, // grados (Phaser: + = horario); maqueta: ¡GUAU! 12° antihorario, ¡TOING! 10° horario
-    FUENTES: { titulo: 'Press Start 2P', numeros: 'VT323', nombre: 'Pixelify Sans' } // assets/fuentes (licencia SIL OFL). Si no cargan, se usa FUENTE
+    FUENTES: { titulo: 'Press Start 2P', numeros: 'VT323', nombre: 'Pixelify Sans' }, // assets/fuentes (licencia SIL OFL). Si no cargan, se usa FUENTE
+
+    // v0.67: intro, explosión al elegir y sonidos (src/cartas_v2.js, PARTE C). Tiempos de la maqueta
+    // (generar_v2.py: intro() e elegir(); intro.gif y elegir.gif). Las reglas del juego no cambian.
+    INTRO_ACTIVA: true,                // false = fundido simple de v0.66 (aparecerSimpleV2), como en celular con muchos enemigos
+    INTRO_TITULO_MS: 450, INTRO_CARTA_INICIO_MS: 550, INTRO_CARTA_ENTRE_MS: 280, INTRO_CARTA_CAIDA_MS: 450, // intro.gif: título 0-0,45 s; carta i cae desde 0,55 + 0,28·i durante 0,45 s
+    INTRO_FRANJA_MS: 350, INTRO_FRANJA_INICIO_MS: 1350, INTRO_ENCADENADA: 0.5, // intro.gif: franja 1,35-1,70 s; cartas encadenadas = intro a la mitad
+    INTRO_TITULO_ESCALA: 3.2, INTRO_TITULO_BACK: 1.4,         // intro.gif: el título entra de 3,2 a 1 (e_out_back con s = 1,4)
+    INTRO_TEMBLOR_MS: 450, INTRO_TEMBLOR_PX: [6, 4],           // intro.gif: temblor del título 0,45-0,90 s de ±6 / ±4 px que se apaga
+    INTRO_CARTA_DESDE_Y: -260, INTRO_CARTA_GIRO: [-260, 300, -260], INTRO_CARTA_ESCALA: 0.7, // intro.gif: cae desde y -260 girando (-260° / +300° la del centro), escala 0,7 → 1
+    INTRO_DESTELLO_MS: [400, 650], INTRO_DESTELLO_ALPHA: 0.9,  // intro.gif: destello blanco al aterrizar (t0 + 0,40 .. t0 + 0,65), fl * 0,9
+    INTRO_SACUDIDA_MS: [380, 520],                             // intro.gif: la raíz de las cartas sacude entre t0 + 0,38 y t0 + 0,52
+    INTRO_RAYOS_MS: [600, 1200],                               // intro.gif: rayos del fondo de alpha 0 a 1 (rayos = tri(t, 0,6, 1,2))
+    INTRO_FRANJA_SUBE: 120,                                    // intro.gif: la franja sube desde 120 px más abajo (fdy)
+    ANTICIPACION_MS: 200, REANUDAR_MS: 450, ENCADENADA_MS: 900, ELEGIR_MS: 1900, // elegir.gif: aplastarse, el juego sigue, abrir las siguientes, fin de los efectos
+    ANTICIPACION_ESCALA: [1.08, 0.86],                         // elegir.gif: la carta se ensancha a 1,08 y se aplasta a 0,86
+    OTRAS_CAEN: { VX: 160, VY: -120, G: 1500, GIRO: 240, DESDE_MS: 50, APAGADA: 0.7 }, // elegir.gif: x ± 160·g, y - 120·g + 1500·g², giro ±240·g (g desde 0,05 s), apagadas al 70%
+    PIEZAS: 60, PIEZAS_LIMITADO: 24, CONFETI: 90, CONFETI_LIMITADO: 30, HUESITOS_CONFETI: 0.18, // elegir.gif: 90 de confeti (18% huesitos); piezas: 60 cuadraditos de colores (no recortes de ~640 bloques)
+    PIEZA: { TAM: [8, 14], VEL: [120, 420], SUBE: 120, G: 600, CAE_S: 0.32, VUELA_S: 0.45, DEMORA_S: 0.4, SALIDA_S: 0.17, ARCO: 60, TAM_FIN: 3, TAM_VUELA: 10, ABANICO: 0.6 }, // elegir.gif: trozos (rnd.uniform y tri de generar_v2.py)
+    CONFETI_FX: { VX: 520, VY: [-650, -150], G: 900, VIDA_S: 1.6, TAM: [3, 5], ANCHO: [1, 3], GIRO: 12, COLORES: [0xffd400, 0xff2ea6, 0x00e5ff, 0x39ff88, 0xffffff, 0xff7a00] }, // elegir.gif: conf
+    ONOM: { Y: 210, TAM: 32, GIRO: -8, PUNTAS: 14, PAD: 14, FONDO: 0xffe14d, LETRA: '#d62828', BACK: 3, ENTRA_S: 0.25, TIEMBLA: 0.06, SALE_S: [1.1, 1.35] }, // elegir.gif: ¡GUAU! enorme
+    NIVEL_GLOBO: { TAM: 24, GIRO: 6, PUNTAS: 12, PAD: 10, FONDO: 0x39ff88, DX: 40, DY: -150, DESDE_S: 1.0, ENTRA_S: 0.25, HASTA_S: 1.6, SALE_S: 0.15, TIEMBLA: 0.05 }, // (entra con ONOM.BACK, s = 3 como la maqueta) elegir.gif: ¡NIVEL 3! sobre la franja (y 372 en la maqueta; aquí más arriba para no tapar los textos)
+    IMPACTO: { DESDE_S: 0.9, HASTA_S: 1.35, RAYOS: 16, R0: [20, 80], R1: [40, 150], ACHATADO: 0.6, PULSO_S: 0.95, PULSO_ANCHO_S: 0.35, PULSO_ESCALA: 0.5 }, // elegir.gif: rayos de impacto y pulso del casillero
+    TEXTOS_SUBEN: { DESDE_S: 1.05, DURA_S: 0.51, ENTRE_S: 0.12, SUBE: 40, MAX: 3, TAM: 24, COLOR: '#39ff88', DY: -34, PASO_Y: -22, APAGA_S: 0.3 }, // elegir.gif: textos de mejora que suben entre 1,05 y 1,8 s (el 3.º sale a 1,29 y termina a 1,8)
+    FRANJA_SALE_S: [1.6, 1.9],         // la franja "Tu equipo" se desvanece al final (ELEGIR_MS)
+    SACUDIDA_PX: 4,                    // intro.gif: shake = 4 cuando aterriza una carta
+    SONIDO_VOLUMEN: 0.09,              // RUGIDO_VOLUMEN 0.09 / BOCINA_VOLUMEN 0.08; 0 = sin sonido
+    SONIDO_ESPERA_MS: 60,              // cooldown de cada sonido para que no se apilen
+    // Notas de los sonidos (una sola función los toca: sonidoCartaV2). tipo de onda, de → a Hz, dura s, inicio s, vol (× SONIDO_VOLUMEN)
+    SONIDOS: {
+      caida: [{ tipo: 'sine', de: 140, a: 60, dura: 0.12 }],                                       // golpe al aterrizar
+      hover: [{ tipo: 'square', de: 660, a: 880, dura: 0.04, vol: 0.25 }],                         // muy bajito
+      elegir: [{ tipo: 'sine', de: 300, a: 700, dura: 0.18 }, { tipo: 'ruido', dura: 0.15, vol: 0.6 }], // "boing" + "crash" de los pedazos
+      nivel: [523, 659, 784, 1047].map((f, i) => ({ tipo: 'triangle', de: f, a: f, dura: 0.07, inicio: i * 0.07 })) // arpegio
+    }
   },
 
   // ---------------------------------------------------------------

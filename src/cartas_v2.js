@@ -264,7 +264,10 @@ function datosCartaV2(escena, op) {
   const leds = nombresLedsV2(op, escena);
   let textoJuego = '';
   if (filas.length === 0 && !op.fusion && !op.evolucion && typeof textoMejoraInstinto === 'function') textoJuego = textoMejoraInstinto(escena, op.id);
-  return { tipo: def.tipo, id: def.id, def, nombre, frase, filas, leds, textoJuego, nuevo: !op.fusion && !op.evolucion && leds.actual === 0 };
+  // v0.67: textos que suben al elegir (con el perro que elige, antes de aplicar la carta)
+  const mejora = !op.fusion && !op.evolucion && typeof textoMejoraInstinto === 'function' ? textoMejoraInstinto(escena, op.id) : '';
+  const lineas = lineasSubenV2(mejora, filas);
+  return { tipo: def.tipo, id: def.id, def, nombre, frase, filas, leds, textoJuego, lineas, nuevo: !op.fusion && !op.evolucion && leds.actual === 0 };
 }
 
 // Posición y giro de cada carta en el abanico (1, 2 o 3 cartas)
@@ -273,6 +276,82 @@ function posicionesCartasV2(n, w) {
   if (n >= 3) return C.FILA_X.map((dx, i) => ({ x: w / 2 + dx, y: C.FILA_Y[i], giro: C.FILA_GIRO[i] }));
   if (n === 2) return [{ x: w / 2 - C.DOS_CARTAS_X, y: C.DOS_CARTAS_Y, giro: -C.DOS_CARTAS_GIRO }, { x: w / 2 + C.DOS_CARTAS_X, y: C.DOS_CARTAS_Y, giro: C.DOS_CARTAS_GIRO }];
   return [{ x: w / 2, y: C.UNA_CARTA_Y, giro: 0 }];
+}
+
+// ---------------- v0.67: easing y líneas de tiempo (puras) ----------------
+// Las mismas curvas de la maqueta (escena_v2.py). Valen 0 en 0 y 1 en 1.
+function outBackV2(x, s) {
+  const k = s === undefined ? 1.70158 : s;
+  const y = x - 1;
+  return 1 + y * y * ((k + 1) * y + k);
+}
+function outCubicV2(x) { return 1 - Math.pow(1 - x, 3); }
+function inCubicV2(x) { return x * x * x; }
+function outBounceV2(x) {
+  const n = 7.5625, d = 2.75;
+  if (x < 1 / d) return n * x * x;
+  if (x < 2 / d) { x -= 1.5 / d; return n * x * x + 0.75; }
+  if (x < 2.5 / d) { x -= 2.25 / d; return n * x * x + 0.9375; }
+  x -= 2.625 / d;
+  return n * x * x + 0.984375;
+}
+// 0..1 entre a y b (tri de la maqueta)
+function triV2(t, a, b) {
+  if (b <= a) return t >= b ? 1 : 0;
+  return Math.max(0, Math.min(1, (t - a) / (b - a)));
+}
+
+// Tiempos de la intro en ms (n cartas; encadenada = intro corta). aterriza = desde ahí se puede elegir.
+function lineaTiempoIntroV2(n, encadenada) {
+  const C = CONFIG.CARTAS_V2;
+  const f = encadenada ? C.INTRO_ENCADENADA : 1;
+  const cartas = [];
+  for (let i = 0; i < n; i++) {
+    const t0 = (C.INTRO_CARTA_INICIO_MS + C.INTRO_CARTA_ENTRE_MS * i) * f;
+    cartas.push({
+      inicio: t0, dura: C.INTRO_CARTA_CAIDA_MS * f, aterriza: t0 + C.INTRO_CARTA_CAIDA_MS * f,
+      destello: [t0 + C.INTRO_DESTELLO_MS[0] * f, t0 + C.INTRO_DESTELLO_MS[1] * f],
+      sacudida: [t0 + C.INTRO_SACUDIDA_MS[0] * f, t0 + C.INTRO_SACUDIDA_MS[1] * f]
+    });
+  }
+  return {
+    factor: f,
+    titulo: C.INTRO_TITULO_MS * f,
+    temblor: [C.INTRO_TITULO_MS * f, (C.INTRO_TITULO_MS + C.INTRO_TEMBLOR_MS) * f],
+    rayos: [C.INTRO_RAYOS_MS[0] * f, C.INTRO_RAYOS_MS[1] * f],
+    franja: [C.INTRO_FRANJA_INICIO_MS * f, (C.INTRO_FRANJA_INICIO_MS + C.INTRO_FRANJA_MS) * f],
+    cartas
+  };
+}
+
+// Tiempos de la elección en ms desde el clic (T0 = 0). encadena = quedan cartas por abrir.
+function lineaTiempoElegirV2(encadena) {
+  const C = CONFIG.CARTAS_V2;
+  return {
+    anticipacion: C.ANTICIPACION_MS,
+    reanudar: C.REANUDAR_MS,
+    siguiente: encadena ? Math.max(C.REANUDAR_MS, C.ENCADENADA_MS) : C.REANUDAR_MS, // cuándo corre el final de elegirCarta
+    fin: C.ELEGIR_MS
+  };
+}
+
+// Colores de los pedazos: los del tipo (c, c2, fondo, blanco) y hasta 4 del ícono
+function coloresPiezasV2(tipo, sprite) {
+  const T = CARTAS_V2_TIPOS[tipo] || CARTAS_V2_TIPOS.mejora;
+  const cols = [colorV2(T.c), colorV2(T.c2), 0x0c0c2e, 0xffffff];
+  const delIcono = sprite && sprite.colores ? Object.keys(sprite.colores).map((k) => sprite.colores[k]) : [];
+  delIcono.filter((c) => typeof c === 'number' && cols.indexOf(c) < 0).slice(0, 4).forEach((c) => cols.push(c));
+  return cols;
+}
+
+// Líneas cortas que suben de la franja al elegir ("+5 daño", "+20 px"): de textoMejoraInstinto
+// (instintos) o de las filas de la carta (fusiones, evoluciones). Máximo TEXTOS_SUBEN.MAX.
+function lineasSubenV2(textoJuego, filas) {
+  const max = CONFIG.CARTAS_V2.TEXTOS_SUBEN.MAX;
+  if (textoJuego) {
+    return String(textoJuego).split(/,\s*|\s+y\s+/).map((s) => s.trim()).filter((s) => s.length).slice(0, max);
+  }
+  return (filas || []).slice(0, max).map((f) => f.etiqueta + ' ' + f.despues);
 }
 
 // Letras: se piden al cargar el script. Si no cargaron cuando se abren las cartas, se usa FUENTE.
@@ -864,6 +943,22 @@ function flechaV2(g, x, y, ancho, alto, color) {
   g.fillTriangle(x + ancho - 7, y - alto / 2, x + ancho, y, x + ancho - 7, y + alto / 2);
 }
 
+// Estrella-burbuja de w x h con 'puntas' puntas, centrada en (0, 0), con sombra dura (burbuja de la maqueta).
+// La usan el globo de la carta y los globos gigantes de la elección (v0.67).
+function dibujarGloboV2(g, w, h, puntas, relleno) {
+  const pts = [], sombra = [];
+  for (let i = 0; i < puntas * 2; i++) {
+    const a = i / (puntas * 2) * Math.PI * 2;
+    const rx = i % 2 === 0 ? w / 2 : w / 2 - 7, ry = i % 2 === 0 ? h / 2 : h / 2 - 5;
+    pts.push({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
+    sombra.push({ x: Math.cos(a) * rx + 3, y: Math.sin(a) * ry + 3 });
+  }
+  g.clear();
+  g.fillStyle(CV2.TINTA_N, 1).fillPoints(sombra, true);
+  g.fillStyle(relleno, 1).fillPoints(pts, true);
+  g.lineStyle(1.5, CV2.TINTA_N, 1).strokePoints(pts, true);
+}
+
 // Globo de onomatopeya (estrella-burbuja). Decoración: nunca un número del juego.
 function globoV2(escena, texto, tipo) {
   const C = CONFIG.CARTAS_V2;
@@ -873,17 +968,8 @@ function globoV2(escena, texto, tipo) {
   const pad = 6;
   const w = t.width + pad * 2 + 10, h = (ataque ? 16 : 22) + pad * 2 + 6;
   const puntas = Math.max(9, Math.min(12, texto.length + 4));
-  const pts = [], sombra = [];
-  for (let i = 0; i < puntas * 2; i++) {
-    const a = i / (puntas * 2) * Math.PI * 2;
-    const rx = i % 2 === 0 ? w / 2 : w / 2 - 7, ry = i % 2 === 0 ? h / 2 : h / 2 - 5;
-    pts.push({ x: Math.cos(a) * rx, y: Math.sin(a) * ry });
-    sombra.push({ x: Math.cos(a) * rx + 3, y: Math.sin(a) * ry + 3 });
-  }
   const g = escena.add.graphics();
-  g.fillStyle(CV2.TINTA_N, 1).fillPoints(sombra, true);
-  g.fillStyle(colorV2(col[0]), 1).fillPoints(pts, true);
-  g.lineStyle(1.5, CV2.TINTA_N, 1).strokePoints(pts, true);
+  dibujarGloboV2(g, w, h, puntas, colorV2(col[0]));
   const cont = escena.add.container(0, 0, [g, t]);
   const escala = Math.min(1, 170 / w);
   cont.setScale(escala);
@@ -913,7 +999,9 @@ function crearCartaV2(escena, op, i, cx, cy, angulo, datos) {
   const holo = tipo === 'fusion' || tipo === 'evolucion';
   const VH = C.VENTANA_ALTO;
   const raiz = escena.add.container(cx, cy);
-  const carta = { raiz, i, op, tipo, datos, x: cx, y: cy, giro: angulo, estado: { h: 0, osc: 0, ap: 0 }, fx: [], ojos: [], extra: [] };
+  // estado: h = hover, osc = apagada, ap = aparecer; v0.67: iy / ig / is = caída de la intro (y, giro, escala),
+  // qx / qy = aplastarse al elegir. lista = ya aterrizó (se puede elegir)
+  const carta = { raiz, i, op, tipo, datos, x: cx, y: cy, giro: angulo, estado: { h: 0, osc: 0, ap: 0, iy: 0, ig: 0, is: 1, qx: 1, qy: 1 }, fx: [], ojos: [], extra: [], lista: false, cae: false };
   const aVentana = (x, y) => [CV2.VX + x, CV2.VY + y]; // de la ventana a la carta
 
   // 1. brillo exterior, cuerpo y ventana
@@ -1112,12 +1200,19 @@ function crearCartaV2(escena, op, i, cx, cy, angulo, datos) {
   }
   carta.apagada = escena.add.image(-110, -145 + CV2.SIL_Y, 'cv2_apagada').setOrigin(0, 0).setAlpha(0);
   raiz.add(carta.apagada);
+  // v0.67: destello blanco (la misma silueta pintada de blanco) al aterrizar y al elegir
+  // (setTintFill solo existe en WebGL; en Canvas el destello se apaga para no verse negro)
+  carta.flash = escena.add.image(-110, -145 + CV2.SIL_Y, 'cv2_apagada').setOrigin(0, 0).setTintFill(0xffffff).setAlpha(0);
+  if (escena.sys.game.renderer && escena.sys.game.renderer.type === Phaser.CANVAS) carta.flash.setVisible(false);
+  raiz.add(carta.flash);
 
   // zona del mouse: cuerpo + ventana (en celular el toque elige directo, sin hover)
   carta.zona = escena.add.zone(0, (-145 + CV2.SIL_Y + 145) / 2, 220, 290 - CV2.SIL_Y).setInteractive({ useHandCursor: true });
   raiz.add(carta.zona);
   if (!modoTactil()) {
     carta.zona.on('pointerover', () => {
+      if (!carta.lista || escena.animandoEleccionV2) return; // v0.67: todavía cayendo, o ya se eligió
+      sonidoCartaV2(escena, 'hover');
       if (escena.coop) {
         if (escena.eligeJ2) return; // el mouse es de J1
         escena.cartaSeleccion = i;
@@ -1126,16 +1221,12 @@ function crearCartaV2(escena, op, i, cx, cy, angulo, datos) {
       }
       enfocarCartaV2(escena, i);
     });
-    carta.zona.on('pointerout', () => { if (!escena.coop) desenfocarCartaV2(escena); });
+    carta.zona.on('pointerout', () => { if (!escena.coop && !escena.animandoEleccionV2) desenfocarCartaV2(escena); });
   }
   carta.zona.on('pointerdown', () => escena.tocarCarta(i));
 
-  // aparece con un fundido simple (v0.67 pone la intro con caída)
+  // v0.67: cómo aparece lo decide introCartasV2 (caída con rebote, o aparecerSimpleV2)
   raiz.setAlpha(0);
-  capa.tweens.push(escena.tweens.add({
-    targets: carta.estado, ap: 1, duration: C.APARECER_MS, delay: i * C.APARECER_ENTRE_MS, ease: 'Quad.easeOut',
-    onUpdate: () => raiz.setAlpha(carta.estado.ap)
-  }));
   capa.cartasCont.add(raiz);
   capa.cartas.push(carta);
   return carta;
@@ -1251,7 +1342,8 @@ function crearFranjaEquipoV2(escena, equipo) {
     sc.add([c.glow, c.g]);
     const idIcono = e.instinto || e.id;
     const icono = { id: idIcono, sprite: SPRITES_INSTINTOS[idIcono] || CARTAS_V2_ICONO_GENERICO };
-    sc.add(escena.add.image(25, 27, texturaIconoV2(escena, icono, 3)));
+    c.icono = escena.add.image(25, 27, texturaIconoV2(escena, icono, 3)); // v0.67: pulsa cuando llegan los pedazos
+    sc.add(c.icono);
     const nombre = textoV2(escena, 50, 12, e.nombre.toUpperCase(), 'numeros', 16, '#ffffff').setOrigin(0, 0.5);
     ajustarTextoV2(nombre, C.EQUIPO_CASILLERO - 54, 11);
     let corto = e.nombre.toUpperCase();
@@ -1457,6 +1549,7 @@ function crearFondoCartasV2(escena, fondo) {
     F.chispas.push({ img, x: Math.random() * 960, y: Math.random() * 540, v, fase: Math.random() * 6.3 });
   }
   capa.raiz.add([velo, cont]);
+  F.velo = velo; // v0.67: se desvanece al elegir para que el juego reaparezca
   capa.fondo = F;
   return cont;
 }
@@ -1532,6 +1625,7 @@ function tituloCoopCartasV2(escena, texto, colorCss, subtitulo) {
 // Capa nueva (un solo Container raíz: depth 3000 y sin scroll)
 function abrirCapaCartasV2(escena) {
   if (escena.capaCartasV2) cerrarCartasV2(escena);
+  cerrarEfectosV2(escena); // v0.67: si la explosión anterior sigue (cartas encadenadas), se va de golpe
   const raiz = escena.add.container(0, 0).setDepth(3000).setScrollFactor(0);
   escena.capaCartasV2 = {
     raiz, cartas: [], cartasCont: null, tweens: [], t: 0, foco: -1, tFoco: 0,
@@ -1553,6 +1647,7 @@ function terminarCapaCartasV2(escena) {
 // Lo que no es tween: bamboleo, squash & stretch, parpadeos, efectos, rejilla de la ventana y fondo.
 // Se llama al INICIO de GameScene.update (antes del if (this.eligiendo)). Sin cartas: no hace nada.
 function actualizarCartasV2(escena, delta) {
+  actualizarEfectosV2(escena, delta); // v0.67: la explosión sigue encima del juego después de reanudar
   const capa = escena.capaCartasV2;
   if (!capa) return;
   if (!capa.raiz || !capa.raiz.scene) { escena.capaCartasV2 = null; return; }
@@ -1563,16 +1658,24 @@ function actualizarCartasV2(escena, delta) {
   const cuadro = Math.floor(t * C.CUADROS_POR_SEGUNDO) % 8;
   const prendido = Math.floor(t * 6) % 2 === 0;
   const q = {};
+  // v0.67: sacudida de la raíz de las cartas cuando aterriza una (±SACUDIDA_PX, alterna cada cuadro)
+  capa.cuadro = (capa.cuadro || 0) + 1;
+  if (capa.cartasCont) {
+    const sac = capa.sacude ? (capa.cuadro % 2 ? 1 : -1) * C.SACUDIDA_PX : 0;
+    capa.cartasCont.setPosition(sac, sac ? -sac / 2 : 0);
+  }
   capa.cartas.forEach((carta) => {
+    if (carta.cae) return; // v0.67: ya se eligió otra; la mueve actualizarEfectosV2
     const e = carta.estado;
-    // posición: hover (sube, crece, gira y tiembla) y aparición (sube 20 px)
+    // posición: hover (sube, crece, gira y tiembla), aparición (sube 20 px) y caída de la intro (v0.67)
     const tiembla = e.h > 0.05 ? Math.sin(t * 9) : 0;
     carta.raiz.x = carta.x + tiembla * 1.5 * Math.min(1, e.h);
-    carta.raiz.y = carta.y - C.HOVER_SUBE * e.h + C.APARECER_SUBE * (1 - e.ap);
-    carta.raiz.setScale(1 + (C.HOVER_ESCALA - 1) * e.h);
-    carta.raiz.setAngle(carta.giro + C.HOVER_GIRO * e.h + tiembla * C.HOVER_TIEMBLA * Math.min(1, e.h));
+    carta.raiz.y = carta.y - C.HOVER_SUBE * e.h + C.APARECER_SUBE * (1 - e.ap) + e.iy;
+    const esc = (1 + (C.HOVER_ESCALA - 1) * e.h) * e.is;
+    carta.raiz.setScale(esc * e.qx, esc * e.qy);
+    carta.raiz.setAngle(carta.giro + C.HOVER_GIRO * e.h + tiembla * C.HOVER_TIEMBLA * Math.min(1, e.h) + e.ig);
     carta.glow.setAlpha(0.75 + 0.25 * Math.min(1, e.h));
-    carta.apagada.setAlpha(C.OTRAS_OSCURAS * Phaser.Math.Clamp(e.osc, 0, 1));
+    if (!capa.eligio) carta.apagada.setAlpha(C.OTRAS_OSCURAS * Phaser.Math.Clamp(e.osc, 0, 1));
     if (carta.brillo) {
       const enFoco = capa.foco === carta.i && e.h > 0.5;
       carta.brillo.setVisible(enFoco);
@@ -1630,6 +1733,8 @@ function aplicarEfectoV2(img, q) {
 // Destruye todo lo creado (raíz, tweens y pools) y deja escena.capaCartasV2 = null
 function cerrarCartasV2(escena) {
   const capa = escena.capaCartasV2;
+  // v0.67: los pools de una apertura que no llegó a usarse se van con ella
+  if (escena.efectosV2 && !escena.efectosV2.activo) cerrarEfectosV2(escena);
   if (!capa) return;
   capa.tweens.forEach((tw) => { if (tw) tw.stop(); });
   capa.tweens = [];
@@ -1659,5 +1764,485 @@ function mostrarCartasV2(escena, opciones, datos) {
   opciones.forEach((op, i) => crearCartaV2(escena, op, i, pos[i].x, pos[i].y, pos[i].giro, datos.cartas[i]));
   crearFranjaEquipoV2(escena, datos.equipo);
   terminarCapaCartasV2(escena);
+  crearPoolsCartasV2(escena); // v0.67: pedazos, confeti y globos de la elección (escondidos hasta elegir)
   return { raiz: capa.raiz, posiciones: pos };
+}
+
+// ===============================================================
+//  PARTE C (v0.67) — intro, explosión al elegir y sonidos
+//  Referencia: intro.gif, elegir.gif y generar_v2.py (intro() y elegir()). Tiempos en CONFIG.CARTAS_V2.
+//  La intro va con tweens. La explosión vive en una segunda raíz (escena.efectosV2, depth 3001) que
+//  sigue animándose encima del juego después de reanudar (actualizarEfectosV2, desde actualizarCartasV2)
+//  y se destruye sola a los ELEGIR_MS. Todo sale de pools de tamaño fijo creados al abrir las cartas.
+// ===============================================================
+
+// ---------------- Sonidos (WebAudio, mismo patrón que tocarBocina / tocarRugido) ----------------
+const SONIDO_V2_ULTIMO = {};  // cuándo sonó cada uno (cooldown)
+let RUIDO_V2 = null;          // buffer de ruido blanco (uno por contexto de audio)
+
+// nombre: 'caida' | 'hover' | 'elegir' | 'nivel' (notas en CONFIG.CARTAS_V2.SONIDOS)
+function sonidoCartaV2(escena, nombre) {
+  const C = CONFIG.CARTAS_V2;
+  const volumen = C.SONIDO_VOLUMEN || 0;
+  const notas = C.SONIDOS && C.SONIDOS[nombre];
+  const ctx = escena && escena.sound && escena.sound.context;
+  if (volumen <= 0 || !notas || !ctx) return;
+  if (nombre === 'hover' && (modoTactil() || efectosLimitados(escena))) return;
+  try {
+    if (ctx.state !== 'running') { // bloqueado: se pide permiso y no se crea nada
+      if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+      return;
+    }
+    const ahora = ctx.currentTime;
+    const antes = SONIDO_V2_ULTIMO[nombre];
+    if (antes !== undefined && antes <= ahora && (ahora - antes) * 1000 < (C.SONIDO_ESPERA_MS || 0)) return;
+    SONIDO_V2_ULTIMO[nombre] = ahora;
+    notas.forEach((n) => {
+      const t0 = ahora + (n.inicio || 0);
+      const vol = volumen * (n.vol === undefined ? 1 : n.vol);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.005); // ataque rápido
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n.dura);
+      gain.connect(ctx.destination);
+      let fuente;
+      if (n.tipo === 'ruido') {
+        if (!RUIDO_V2 || RUIDO_V2.ctx !== ctx) {
+          const largo = Math.ceil(ctx.sampleRate * 0.3);
+          const buf = ctx.createBuffer(1, largo, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < largo; i++) d[i] = Math.random() * 2 - 1;
+          RUIDO_V2 = { ctx, buf };
+        }
+        fuente = ctx.createBufferSource();
+        fuente.buffer = RUIDO_V2.buf;
+      } else {
+        fuente = ctx.createOscillator();
+        fuente.type = n.tipo;
+        fuente.frequency.setValueAtTime(n.de, t0);
+        if (n.a !== n.de) fuente.frequency.exponentialRampToValueAtTime(n.a, t0 + n.dura);
+      }
+      fuente.connect(gain);
+      fuente.start(t0);
+      fuente.stop(t0 + n.dura + 0.02);
+    });
+  } catch (e) {
+    // sin sonido: la animación igual se ve
+  }
+}
+
+// ---------------- Intro ----------------
+
+function sinScrollV2(o) {
+  if (o.setScrollFactor) o.setScrollFactor(0);
+  if (o.list) o.list.forEach(sinScrollV2);
+}
+
+// El fundido simple de v0.66 (celular con muchos enemigos, o INTRO_ACTIVA = false)
+function aparecerSimpleV2(escena, cartas) {
+  const C = CONFIG.CARTAS_V2;
+  const capa = escena.capaCartasV2;
+  cartas.forEach((carta, i) => {
+    carta.lista = true;
+    carta.raiz.setAlpha(0);
+    capa.tweens.push(escena.tweens.add({
+      targets: carta.estado, ap: 1, duration: C.APARECER_MS, delay: i * C.APARECER_ENTRE_MS, ease: 'Quad.easeOut',
+      onUpdate: () => carta.raiz.setAlpha(carta.estado.ap)
+    }));
+  });
+}
+
+// Giro desde el que cae la carta i de n (la del centro gira al revés)
+function giroIntroV2(n, i) {
+  const G = CONFIG.CARTAS_V2.INTRO_CARTA_GIRO;
+  if (n >= 3) return G[i];
+  if (n === 1) return G[1];
+  return i === 0 ? G[0] : G[2];
+}
+
+// opciones.encadenada = intro corta (tiempos × INTRO_ENCADENADA)
+function introCartasV2(escena, cartas, opciones) {
+  const C = CONFIG.CARTAS_V2;
+  const capa = escena.capaCartasV2;
+  if (!capa) return;
+  if (!C.INTRO_ACTIVA || capa.limitado) { aparecerSimpleV2(escena, cartas); return; }
+  const L = lineaTiempoIntroV2(cartas.length, !!(opciones && opciones.encadenada));
+  capa.intro = [];
+  const tw = (cfg) => {
+    const x = escena.tweens.add(cfg);
+    capa.tweens.push(x);
+    capa.intro.push(x);
+    return x;
+  };
+  // título: zoom de 3,2 a 1 y temblor que se apaga
+  const tit = capa.titulo;
+  if (tit) {
+    const bx = tit.cont.x, by = tit.cont.y;
+    tit.base = { x: bx, y: by };
+    tit.cont.setScale(C.INTRO_TITULO_ESCALA).setAlpha(0);
+    tw({ targets: tit.cont, scale: 1, duration: L.titulo, ease: 'Back.easeOut', easeParams: [C.INTRO_TITULO_BACK] });
+    tw({ targets: tit.cont, alpha: 1, duration: L.titulo, ease: 'Linear' });
+    const tem = { k: 1, n: 0 };
+    tw({
+      targets: tem, k: 0, delay: L.temblor[0], duration: L.temblor[1] - L.temblor[0], ease: 'Linear',
+      onUpdate: () => {
+        tem.n++;
+        const s = tem.n % 2 ? 1 : -1;
+        tit.cont.setPosition(bx + s * C.INTRO_TEMBLOR_PX[0] * tem.k, by + s * C.INTRO_TEMBLOR_PX[1] * tem.k);
+      },
+      onComplete: () => tit.cont.setPosition(bx, by)
+    });
+  }
+  // cartas: caen con rebote, girando y creciendo; destello y sacudida al aterrizar
+  cartas.forEach((carta, i) => {
+    const T = L.cartas[i];
+    const e = carta.estado;
+    e.ap = 1;
+    e.iy = C.INTRO_CARTA_DESDE_Y - carta.y;
+    e.ig = giroIntroV2(cartas.length, i);
+    e.is = C.INTRO_CARTA_ESCALA;
+    carta.lista = false;
+    carta.raiz.setAlpha(1).setVisible(false);
+    tw({ targets: e, iy: 0, delay: T.inicio, duration: T.dura, ease: 'Bounce.easeOut',
+      onStart: () => carta.raiz.setVisible(true), onComplete: () => { carta.lista = true; } });
+    tw({ targets: e, ig: 0, delay: T.inicio, duration: T.dura, ease: 'Cubic.easeOut' });
+    tw({ targets: e, is: 1, delay: T.inicio, duration: T.dura, ease: 'Back.easeOut' });
+    tw({ targets: carta.flash, alpha: { from: C.INTRO_DESTELLO_ALPHA, to: 0 }, delay: T.destello[0], duration: T.destello[1] - T.destello[0], ease: 'Linear' });
+    tw({ targets: { v: 0 }, v: 1, delay: T.sacudida[0], duration: T.sacudida[1] - T.sacudida[0],
+      onStart: () => { capa.sacude = true; sonidoCartaV2(escena, 'caida'); }, onComplete: () => { capa.sacude = false; } });
+  });
+  // rayos del fondo y franja "Tu equipo" (con la chapita de espacios)
+  if (capa.fondo && capa.fondo.rayos) {
+    capa.fondo.rayos.setAlpha(0);
+    tw({ targets: capa.fondo.rayos, alpha: 1, delay: L.rayos[0], duration: L.rayos[1] - L.rayos[0], ease: 'Linear' });
+  }
+  if (capa.franja) {
+    capa.franja.y = C.INTRO_FRANJA_SUBE;
+    tw({ targets: capa.franja, y: 0, delay: L.franja[0], duration: L.franja[1] - L.franja[0], ease: 'Back.easeOut' });
+  }
+}
+
+// true si la carta i ya aterrizó (sin cartas v2, siempre true: no cambia el dibujo viejo)
+function cartaListaV2(escena, i) {
+  const capa = escena.capaCartasV2;
+  if (!capa || !capa.cartas[i]) return true;
+  return !!capa.cartas[i].lista;
+}
+
+// ---------------- Pools de la elección ----------------
+
+function globoGrandeV2(escena, G, letra, borde) {
+  const g = escena.add.graphics();
+  const t = textoV2(escena, 0, 1, ' ', 'titulo', G.TAM, letra, borde ? { stroke: CV2.TINTA, strokeThickness: borde } : null).setOrigin(0.5);
+  const cont = escena.add.container(0, 0, [g, t]).setAngle(G.GIRO).setVisible(false);
+  return { cont, g, t, G };
+}
+
+function ponerTextoGloboV2(globo, texto, relleno) {
+  const G = globo.G;
+  globo.t.setText(texto);
+  dibujarGloboV2(globo.g, globo.t.width + G.PAD * 2 + 10, G.TAM + G.PAD * 2 + 6, G.PUNTAS, relleno);
+}
+
+// Una vez por apertura (sin crecer): PIEZAS, CONFETI, 2 globos, 3 textos, rayos de impacto y la estrellita.
+// Todo escondido hasta elegir; se destruye con escena.efectosV2.
+function crearPoolsCartasV2(escena) {
+  cerrarEfectosV2(escena);
+  const C = CONFIG.CARTAS_V2;
+  const capa = escena.capaCartasV2;
+  const limitado = capa ? capa.limitado : efectosLimitados(escena);
+  let c;
+  if ((c = canvasV2(escena, 'cv2_px1', 1, 1))) { c.ctx.fillStyle = '#ffffff'; c.ctx.fillRect(0, 0, 1, 1); c.tex.refresh(); }
+  const hueso = SPRITES_CARTAS_V2.props && SPRITES_CARTAS_V2.props.hueso;
+  const claveHueso = hueso ? texturaIconoV2(escena, { id: 'p_hueso', sprite: hueso }, 2, true) : null;
+  const raiz = escena.add.container(0, 0).setDepth(3001).setScrollFactor(0);
+  const ef = { raiz, activo: false, t: 0, piezas: [], confeti: [], textos: [], otras: [], casilleros: [], franja: null };
+  ef.capaFranja = escena.add.container(0, 0); // aquí se pasa la franja al elegir (las otras cartas van debajo)
+  ef.impacto = escena.add.graphics();
+  raiz.add([ef.capaFranja, ef.impacto]);
+  const nP = limitado ? C.PIEZAS_LIMITADO : C.PIEZAS;
+  for (let i = 0; i < nP; i++) {
+    const img = escena.add.image(0, 0, 'cv2_px1').setVisible(false);
+    raiz.add(img);
+    ef.piezas.push({ img });
+  }
+  const nC = limitado ? C.CONFETI_LIMITADO : C.CONFETI;
+  const nH = claveHueso ? Math.round(nC * C.HUESITOS_CONFETI) : 0;
+  for (let i = 0; i < nC; i++) {
+    const esHueso = i < nH;
+    const img = escena.add.image(0, 0, esHueso ? claveHueso : 'cv2_px1').setVisible(false);
+    raiz.add(img);
+    ef.confeti.push({ img, hueso: esHueso });
+  }
+  ef.estrella = escena.add.image(0, 0, 'cv2_fx_estrella').setVisible(false);
+  ef.onom = globoGrandeV2(escena, C.ONOM, C.ONOM.LETRA, 6);
+  ef.nivel = globoGrandeV2(escena, C.NIVEL_GLOBO, CV2.TINTA, 0);
+  const TS = C.TEXTOS_SUBEN;
+  for (let k = 0; k < TS.MAX; k++) {
+    const t = textoV2(escena, 0, 0, ' ', 'numeros', TS.TAM, TS.COLOR).setOrigin(0.5).setVisible(false);
+    t.setShadow(2, 2, CV2.TINTA, 0, false, true);
+    ef.textos.push(t);
+  }
+  raiz.add([ef.estrella, ef.onom.cont, ef.nivel.cont].concat(ef.textos));
+  sinScrollV2(raiz);
+  escena.efectosV2 = ef;
+  return ef;
+}
+
+// Pasa la franja "Tu equipo" a la raíz de efectos (la raíz de las cartas se destruye al reanudar)
+function separarEfectosV2(escena) {
+  const capa = escena.capaCartasV2, ef = escena.efectosV2;
+  if (!capa || !ef) return;
+  ef.activo = true;
+  if (capa.franja) {
+    escena.tweens.killTweensOf(capa.franja);
+    capa.franja.y = 0;
+    ef.capaFranja.add(capa.franja);
+    ef.franja = capa.franja;
+    ef.casilleros = capa.casilleros;
+    capa.franja = null;
+    capa.casilleros = [];
+  }
+}
+
+// ---------------- Elegir ----------------
+
+// Anima la carta elegida (el estado del juego YA cambió: aplicar() corrió antes) y llama a
+// despues() a los REANUDAR_MS (o ENCADENADA_MS si quedan niveles pendientes).
+function elegirAnimadoV2(escena, indice, despues) {
+  const C = CONFIG.CARTAS_V2;
+  const capa = escena.capaCartasV2;
+  if (capa && !escena.efectosV2) crearPoolsCartasV2(escena);
+  const ef = escena.efectosV2;
+  const carta = capa && capa.cartas[indice];
+  if (!carta || !ef) { despues(); return; }
+  const L = lineaTiempoElegirV2(escena.nivelesPendientes > 1);
+  const w = escena.scale.width;
+  sonidoCartaV2(escena, 'elegir');
+  capa.eligio = true;
+  // la intro se corta donde esté (lo que no alcanzó a caer no aparece)
+  (capa.intro || []).forEach((tw) => { if (tw) tw.stop(); });
+  capa.intro = [];
+  capa.sacude = false;
+  if (capa.titulo) {
+    capa.titulo.cont.setScale(1);
+    if (capa.titulo.base) capa.titulo.cont.setPosition(capa.titulo.base.x, capa.titulo.base.y);
+  }
+  capa.cartas.forEach((c) => { if (c.zona && c.zona.input) c.zona.disableInteractive(); });
+  if (capa.halo) carta.raiz.add(capa.halo); // cooperativo: el halo acompaña a la carta elegida en la anticipación
+
+  // anticipación: se aplasta y se ensancha bajo un destello blanco, y se apaga
+  capa.tweens.push(escena.tweens.add({ targets: carta.estado, qx: C.ANTICIPACION_ESCALA[0], qy: C.ANTICIPACION_ESCALA[1], duration: L.anticipacion, ease: 'Quad.easeOut' }));
+  carta.flash.setAlpha(1);
+  capa.tweens.push(escena.tweens.add({ targets: carta.flash, alpha: 0, duration: L.anticipacion, ease: 'Linear' }));
+  capa.tweens.push(escena.tweens.add({ targets: carta.raiz, alpha: 0, delay: L.anticipacion / 2, duration: L.anticipacion / 2, ease: 'Linear' }));
+
+  separarEfectosV2(escena);
+
+  // las otras cartas caen fuera de pantalla (se pasan a la raíz de efectos, debajo de todo)
+  ef.otras = [];
+  capa.cartas.forEach((c, j) => {
+    if (j === indice) return;
+    c.cae = true;
+    if (!c.raiz.visible) return; // no alcanzó a caer en la intro
+    c.flash.setAlpha(0);
+    c.apagada.setAlpha(C.OTRAS_CAEN.APAGADA);
+    c.caeDesde = { x: c.raiz.x, y: c.raiz.y, ang: c.raiz.angle, lado: c.x < carta.x ? -1 : 1 };
+    ef.raiz.addAt(c.raiz, 0);
+    ef.otras.push(c);
+  });
+
+  // destino de los pedazos: el casillero del instinto (o del instinto de la fusión / evolución)
+  const datos = carta.datos;
+  const idBase = datos.def && datos.def.iconoInstinto ? datos.def.iconoInstinto.id : datos.id;
+  const cas = ef.casilleros.find((c) => c.e.id === datos.id) || ef.casilleros.find((c) => c.e.id === idBase) || null;
+  const cx = carta.x, cy = carta.y - C.HOVER_SUBE * carta.estado.h;
+  Object.assign(ef, {
+    t: 0, cx, cy, cas,
+    tx: cas ? cas.cont.x + 25 : 530, ty: cas ? cas.cont.y + 27 : 501, // sin casillero: centro de la franja (138..922 x 466..536)
+    nuevoNivel: datos.leds && datos.leds.actual !== null && datos.leds.actual !== undefined ? datos.leds.actual + 1 : null,
+    nivelHecho: false, impactoHecho: false
+  });
+  const clampX = (x, m) => Math.max(m, Math.min(w - m, x));
+  ef.textoX = clampX(ef.tx, 90);
+
+  // pedazos: colores de la carta, en abanico desde el centro
+  const P = C.PIEZA;
+  const cols = coloresPiezasV2(datos.tipo, datos.def && datos.def.iconoInstinto && datos.def.iconoInstinto.sprite);
+  const azar = (a, b) => a + Math.random() * (b - a);
+  ef.piezas.forEach((p, k) => {
+    p.x0 = cx + azar(-C.ANCHO / 2 + 10, C.ANCHO / 2 - 10);
+    p.y0 = cy + azar(-C.ALTO / 2 - 20, C.ALTO / 2 - 10);
+    const a = Math.atan2(p.y0 - cy, p.x0 - cx) + azar(-P.ABANICO, P.ABANICO);
+    const v = azar(P.VEL[0], P.VEL[1]);
+    p.vx = Math.cos(a) * v;
+    p.vy = Math.sin(a) * v - P.SUBE;
+    p.sale = azar(0, P.SALIDA_S);
+    p.demora = azar(0, P.DEMORA_S);
+    p.tam = azar(P.TAM[0], P.TAM[1]);
+    p.x1 = p.x0 + p.vx * P.CAE_S;
+    p.y1 = p.y0 + p.vy * P.CAE_S + P.G * P.CAE_S * P.CAE_S;
+    p.img.setTint(cols[k % cols.length]).setVisible(false);
+  });
+  // confeti y huesitos
+  const F = C.CONFETI_FX;
+  ef.confeti.forEach((q, k) => {
+    q.vx = azar(-F.VX, F.VX);
+    q.vy = azar(F.VY[0], F.VY[1]);
+    q.s = F.TAM[0] + Math.floor(Math.random() * (F.TAM[1] - F.TAM[0] + 1));
+    q.r = azar(-F.GIRO, F.GIRO);
+    q.fase = Math.floor(Math.random() * 12);
+    if (!q.hueso) q.img.setTint(F.COLORES[k % F.COLORES.length]);
+    q.img.setVisible(false);
+  });
+  // globos y textos
+  ponerTextoGloboV2(ef.onom, (datos.def && datos.def.onom) || '¡PAM!', C.ONOM.FONDO);
+  ef.onom.cont.setPosition(clampX(cx, 160), C.ONOM.Y);
+  ponerTextoGloboV2(ef.nivel, ef.nuevoNivel && ef.nuevoNivel > 1 ? '¡NIVEL ' + ef.nuevoNivel + '!' : '¡NUEVO!', C.NIVEL_GLOBO.FONDO);
+  ef.nivel.cont.setPosition(clampX(ef.tx + C.NIVEL_GLOBO.DX, 110), ef.ty + C.NIVEL_GLOBO.DY);
+  ef.textos.forEach((t, k) => t.setText((datos.lineas && datos.lineas[k]) || '').setVisible(false));
+
+  // el velo, el fondo y el título se desvanecen para que el juego reaparezca
+  const fuera = [capa.fondo && capa.fondo.cont, capa.fondo && capa.fondo.velo, capa.titulo && capa.titulo.cont].filter(Boolean);
+  if (fuera.length) capa.tweens.push(escena.tweens.add({ targets: fuera, alpha: 0, duration: L.reanudar, ease: 'Quad.easeIn' }));
+
+  escena.time.delayedCall(L.siguiente, despues);
+}
+
+// La explosión, encima del juego (con el juego en pausa o no). Sin efectos activos: no hace nada.
+function actualizarEfectosV2(escena, delta) {
+  const ef = escena.efectosV2;
+  if (!ef || !ef.activo) return;
+  if (!ef.raiz || !ef.raiz.scene) { escena.efectosV2 = null; return; }
+  ef.raiz.setVisible(!escena.pausado); // con el menú de pausa abierto se congela y no se ve
+  if (escena.pausado) return;
+  const C = CONFIG.CARTAS_V2;
+  ef.t += (delta || 16) / 1000;
+  const t = ef.t;
+  if (t * 1000 >= C.ELEGIR_MS) { cerrarEfectosV2(escena); return; }
+
+  // las otras cartas caen girando; se destruyen al salir
+  const O = C.OTRAS_CAEN;
+  const g = Math.max(0, t - O.DESDE_MS / 1000);
+  const alto = escena.scale.height;
+  ef.otras = ef.otras.filter((c) => {
+    if (!c.raiz || !c.raiz.scene) return false;
+    const d = c.caeDesde;
+    c.raiz.setPosition(d.x + d.lado * O.VX * g, d.y + O.VY * g + O.G * g * g);
+    c.raiz.setAngle(d.ang - d.lado * O.GIRO * g);
+    if (c.raiz.y - 260 > alto) { c.raiz.destroy(); return false; }
+    return true;
+  });
+
+  // pedazos: salen en abanico, caen con gravedad y vuelan en arco al casillero achicándose
+  const P = C.PIEZA;
+  ef.piezas.forEach((p) => {
+    const q = t - p.sale;
+    if (q < 0) { p.img.setVisible(false); return; }
+    if (q < P.CAE_S) {
+      p.img.setVisible(true).setPosition(p.x0 + p.vx * q, p.y0 + p.vy * q + P.G * q * q).setDisplaySize(p.tam, p.tam);
+      return;
+    }
+    const u = (q - P.CAE_S) / (P.VUELA_S + p.demora);
+    if (u >= 1) { p.img.setVisible(false); return; }
+    const e = inCubicV2(u);
+    const s = P.TAM_VUELA + (P.TAM_FIN - P.TAM_VUELA) * u;
+    p.img.setVisible(true)
+      .setPosition(p.x1 + (ef.tx - p.x1) * e, p.y1 + (ef.ty - p.y1) * e - Math.sin(u * Math.PI) * P.ARCO)
+      .setDisplaySize(s, s);
+  });
+
+  // confeti (parpadea de ancho) y huesitos (giran)
+  const F = C.CONFETI_FX;
+  ef.confeti.forEach((q) => {
+    if (t > F.VIDA_S) { q.img.setVisible(false); return; }
+    q.img.setVisible(true).setPosition(ef.cx + q.vx * t, ef.cy + q.vy * t + F.G * t * t);
+    if (q.hueso) q.img.setAngle(q.r * t * 60);
+    else q.img.setDisplaySize((Math.floor(t * 12) + q.fase) % 2 ? F.ANCHO[1] : F.ANCHO[0], q.s);
+  });
+
+  // onomatopeya gigante: entra con Back (s = 3), tiembla ±6% y se encoge fuera
+  const OG = C.ONOM;
+  let s = 0;
+  if (t < OG.SALE_S[1]) {
+    s = outBackV2(triV2(t, 0, OG.ENTRA_S), OG.BACK) * (1 + OG.TIEMBLA * Math.sin(t * 30));
+    if (t > OG.SALE_S[0]) s *= 1 - triV2(t, OG.SALE_S[0], OG.SALE_S[1]);
+  }
+  ef.onom.cont.setVisible(s > 0.05).setScale(Math.max(0.01, s));
+
+  // rayos de impacto en el casillero y pulso (borde dorado + ícono ×1,5)
+  const I = C.IMPACTO;
+  ef.impacto.clear();
+  if (t > I.DESDE_S && t < I.HASTA_S) {
+    if (!ef.impactoHecho) {
+      ef.impactoHecho = true;
+      if (ef.cas) dibujarCasilleroV2(ef.cas, true);
+    }
+    const q = triV2(t, I.DESDE_S, I.HASTA_S);
+    const r0 = I.R0[0] + (I.R0[1] - I.R0[0]) * q, r1 = I.R1[0] + (I.R1[1] - I.R1[0]) * q;
+    for (let k = 0; k < I.RAYOS; k++) {
+      const a = k / I.RAYOS * Math.PI * 2;
+      ef.impacto.lineStyle(3, k % 2 ? 0xffffff : 0xffd400, 1);
+      ef.impacto.lineBetween(ef.tx + Math.cos(a) * r0, ef.ty + Math.sin(a) * r0 * I.ACHATADO, ef.tx + Math.cos(a) * r1, ef.ty + Math.sin(a) * r1 * I.ACHATADO);
+    }
+  }
+  if (ef.cas && ef.cas.icono) {
+    const pulso = Math.max(0, 1 - Math.abs(t - I.PULSO_S) / I.PULSO_ANCHO_S);
+    ef.cas.icono.setScale(1 + I.PULSO_ESCALA * pulso);
+  }
+
+  // ¡NIVEL N!: los puntitos pasan al valor nuevo, estrellita en el puntito nuevo y arpegio
+  const NG = C.NIVEL_GLOBO;
+  if (t >= NG.DESDE_S && !ef.nivelHecho) {
+    ef.nivelHecho = true;
+    sonidoCartaV2(escena, 'nivel');
+    let ex = ef.tx, ey = ef.ty;
+    if (ef.cas && ef.nuevoNivel !== null && ef.cas.e.nivel !== null && ef.cas.e.nivel !== undefined) {
+      ef.cas.e.nivel = Math.min(CONFIG.INSTINTO_NIVEL_MAX, ef.nuevoNivel);
+      if (ef.cas.ledGana) ef.cas.ledGana.setVisible(false);
+      if (ef.cas.flecha) ef.cas.flecha.setVisible(false);
+      dibujarCasilleroV2(ef.cas, true);
+      ex = ef.cas.cont.x + 50 + (ef.cas.e.nivel - 1) * 13 + 4.5;
+      ey = ef.cas.cont.y + 38 + 4.5;
+    }
+    ef.estrella.setPosition(ex, ey).setVisible(true).setScale(0.5).setAlpha(1);
+    escena.tweens.add({ targets: ef.estrella, scale: 3, alpha: 0, duration: 300, ease: 'Quad.easeOut' });
+  }
+  let sn = 0;
+  if (t >= NG.DESDE_S && t < NG.HASTA_S + NG.SALE_S) {
+    sn = outBackV2(triV2(t, NG.DESDE_S, NG.DESDE_S + NG.ENTRA_S), OG.BACK) * (1 + NG.TIEMBLA * Math.sin(t * 18));
+    if (t > NG.HASTA_S) sn *= 1 - triV2(t, NG.HASTA_S, NG.HASTA_S + NG.SALE_S);
+  }
+  ef.nivel.cont.setVisible(sn > 0.05).setScale(Math.max(0.01, sn));
+
+  // textos que suben desde el casillero, escalonados
+  const TS = C.TEXTOS_SUBEN;
+  ef.textos.forEach((tx, k) => {
+    const q = t - TS.DESDE_S - k * TS.ENTRE_S;
+    if (!tx.text || q <= 0 || q > TS.DURA_S) { tx.setVisible(false); return; }
+    tx.setVisible(true)
+      .setPosition(ef.textoX, ef.ty + TS.DY + k * TS.PASO_Y - TS.SUBE * (q / TS.DURA_S))
+      .setAlpha(1 - triV2(q, TS.APAGA_S, TS.DURA_S));
+  });
+
+  // la franja se va al final
+  if (ef.franja) ef.franja.setAlpha(1 - triV2(t, C.FRANJA_SALE_S[0], C.FRANJA_SALE_S[1]));
+}
+
+// Destruye la raíz de efectos (al terminar, al reabrir cartas, al morir o al salir de la escena)
+function cerrarEfectosV2(escena) {
+  const ef = escena && escena.efectosV2;
+  if (!ef) return;
+  escena.efectosV2 = null;
+  try {
+    if (escena.tweens) {
+      if (ef.estrella) escena.tweens.killTweensOf(ef.estrella);
+      if (ef.franja) escena.tweens.killTweensOf(ef.franja);
+    }
+    if (ef.raiz && ef.raiz.scene) ef.raiz.destroy();
+  } catch (e) {
+    // la escena ya se estaba apagando
+  }
+  ef.otras = [];
+  ef.casilleros = [];
 }

@@ -71,6 +71,10 @@ class GameScene extends Phaser.Scene {
     this.ultimaDireccion = new Phaser.Math.Vector2(1, 0);
     this.gameOver = false;
     this.eligiendo = false;       // true mientras se muestran las cartas de instintos
+    this.animandoEleccionV2 = false; // v0.67: true desde que se elige una carta hasta que el juego sigue (no se puede elegir dos veces)
+    this.efectosV2 = null;        // v0.67: explosión de la carta elegida que sigue encima del juego (src/cartas_v2.js)
+    this.capaCartasV2 = null;
+    this.cartasEncadenadasV2 = false; // v0.67: las cartas que se abren justo después de elegir usan la intro corta
     this.pausado = false;         // true mientras está abierto el menú de pausa (src/pausa.js)
     this.pestanaPausa = 0;        // pestaña del menú de pausa que se muestra
     this.ultimoGrupo = {};        // v0.41: cuándo salió el último grupo de cada tipo (ESPERA_GRUPO_MS)
@@ -137,6 +141,7 @@ class GameScene extends Phaser.Scene {
     // apuestas) la escena se apaga y la música se va con un fade corto
     musicaDeMapa(this, this.mapaId);
     this.events.once('shutdown', () => pararMusica());
+    this.events.once('shutdown', () => { try { cerrarEfectosV2(this); cerrarCartasV2(this); } catch (e) { this.capaCartasV2 = null; this.efectosV2 = null; } this.animandoEleccionV2 = false; }); // v0.67: sin objetos colgando (src/cartas_v2.js)
     this.events.once('shutdown', () => { if (typeof limpiarVidaPlaza === 'function') limpiarVidaPlaza(this); }); // FASE 3 (src/plaza_vida.js)
     this.events.once('shutdown', () => { if (typeof limpiarVidaTerminal === 'function') limpiarVidaTerminal(this); }); // v0.63: Terminal viva (src/terminal_vida.js)
 
@@ -2617,6 +2622,11 @@ class GameScene extends Phaser.Scene {
     if (this.coop) prepararCartasCoop(this, v2.posiciones.map((p) => p.x));
     // Un solo objeto en la capa (el cierre de siempre lo destruye; ver cerrarCartas)
     this.capaCartas = [v2.raiz];
+    // v0.67: intro (título con zoom, cartas que caen con rebote, franja que sube). Corta si vienen
+    // encadenadas (justo después de elegir otra, o varios niveles de golpe)
+    introCartasV2(this, this.capaCartasV2 ? this.capaCartasV2.cartas : [], {
+      encadenada: this.cartasEncadenadasV2 || this.nivelesPendientes > 1
+    });
   }
 
   // ANTIGUO: se borra en la limpieza final (dibujo de las cartas antes de v0.66; CONFIG.CARTAS_V2.ACTIVO = false)
@@ -2756,15 +2766,17 @@ class GameScene extends Phaser.Scene {
 
   // Clic o toque en una carta (ignora toques justo cuando recién aparecen)
   tocarCarta(indice) {
+    if (this.animandoEleccionV2) return; // v0.67: ya se eligió (se está animando)
     if (this.time.now < (this.cartasListasEn || 0)) return;
     if (this.coop && this.eligeJ2) return; // cooperativo: el mouse es de J1
     this.elegirCarta(indice);
   }
 
   elegirCarta(indice) {
-    if (!this.eligiendo) return;
+    if (!this.eligiendo || this.animandoEleccionV2) return; // v0.67: no se puede elegir dos veces
     const inst = this.cartas[indice];
     if (!inst) return;
+    if (!cartaListaV2(this, indice)) return; // v0.67: la carta todavía no aterriza (intro)
 
     const aplicar = () => {
       if (inst.evolucion) aplicarEvolucion(this, inst.evolucion.id);
@@ -2775,6 +2787,20 @@ class GameScene extends Phaser.Scene {
     if (this.coop && this.eligeJ2) conJugador2(this, aplicar);
     else aplicar();
 
+    // v0.67: con las cartas nuevas, la carta se aplasta y estalla; el juego sigue en pausa
+    // REANUDAR_MS (o ENCADENADA_MS si quedan niveles) y la explosión termina encima del juego
+    if (this.capaCartasV2) {
+      this.animandoEleccionV2 = true;
+      elegirAnimadoV2(this, indice, () => this.terminarEleccionCarta());
+      return;
+    }
+    this.terminarEleccionCarta();
+  }
+
+  // Lo de siempre después de elegir (v0.67: aparte, porque con la animación corre a los REANUDAR_MS)
+  terminarEleccionCarta() {
+    this.animandoEleccionV2 = false;
+    if (!this.eligiendo || this.gameOver) return;
     this.cerrarCartas();
     this.eligiendo = false;
     this.nivelesPendientes--;
@@ -2784,9 +2810,11 @@ class GameScene extends Phaser.Scene {
       this.marcoCarta = null;
     }
 
-    // Si subió varios niveles de golpe, mostrar las siguientes cartas
+    // Si subió varios niveles de golpe, mostrar las siguientes cartas (v0.67: con la intro corta)
     if (this.nivelesPendientes > 0) {
+      this.cartasEncadenadasV2 = true;
       this.mostrarCartas();
+      this.cartasEncadenadasV2 = false;
       if (this.eligiendo) return;
     }
 
@@ -2918,6 +2946,7 @@ class GameScene extends Phaser.Scene {
     // Cooperativo (src/coop.js): si cae un perro y el otro sigue de pie, la partida sigue
     if (!victoria && caerJugadorCoop(this)) return;
     this.gameOver = true;
+    cerrarEfectosV2(this);        // v0.67: si la explosión de la carta seguía encima del juego
     pararMusica();                // v0.42: fade out de la música (src/musica.js)
     this.avisosJefe.clear();
     dibujarBarraJefe(this, null);

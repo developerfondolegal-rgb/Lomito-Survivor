@@ -258,6 +258,14 @@ Solo cambia cómo se ven: qué cartas salen, las teclas, el turno y lo que hace 
 
 **Cómo agregar una carta nueva:** un instinto, una fusión o una evolución nueva **se ve bien sin tocar `src/cartas_v2.js`**: toma el marco, la ventana, la animación y el efecto de su tipo (`CARTAS_V2_DEFECTO`), su ícono de `SPRITES_INSTINTOS` / `SPRITES_OBJETOS` (o un "?" si no tiene) y, si no tiene filas de números, muestra el texto de `textoMejoraInstinto`. Para darle su toque (onomatopeya, cara de ojos saltones y efecto) se agrega una entrada en `CARTAS_V2_DEF`: el archivo `src/cartas_v2_datos.js` se regenera con `cartas_v2_datos.py` (no se edita a mano); mientras tanto basta con agregarla en el objeto `CARTAS_V2_EXTRA` de `src/cartas_v2.js`, que se mezcla encima. Ejemplo: `grunido: { onom: '¡GRRR!', cara: [6, 5, 3.4, 0.9, 'enojado'], efecto: 'ondas' }` (efectos posibles: `CARTAS_V2_EFECTOS`).
 
+**Intro, explosión y sonidos (v0.67).** Al subir de nivel el título entra con zoom y temblor, las cartas caen girando una tras otra y rebotan (con un destello y una sacudida al aterrizar), los rayos del fondo aparecen y la franja "Tu equipo" sube desde abajo. Una carta **no se puede elegir hasta que aterriza** (ni con clic ni con 1/2/3). Al elegir: la carta se aplasta bajo un destello blanco, las otras dos caen fuera de pantalla, la elegida estalla en pedazos de sus colores que vuelan en arco a su casillero de la franja (que pulsa con rayos de impacto), llueve confeti con huesitos, aparece su onomatopeya gigante y un "¡NIVEL N!" (o "¡NUEVO!"), los puntitos del casillero suben y salen textos como "+5 de daño". El estado del juego cambia en el mismo cuadro del clic; el juego sigue en pausa solo `REANUDAR_MS` y la explosión termina encima del juego. Si quedan niveles pendientes, las cartas siguientes se abren a los `ENCADENADA_MS` con la **intro corta** (`INTRO_ENCADENADA`). En celular con muchos enemigos (`efectosLimitados`) se usa el fundido simple de v0.66, menos pedazos y menos confeti. Los sonidos son sintetizados (WebAudio): caída, hover, elegir ("boing" + "crash") y el arpegio del nivel.
+
+Números para ajustar en `CONFIG.CARTAS_V2`:
+- `INTRO_ACTIVA` (false = fundido simple), `INTRO_TITULO_MS`, `INTRO_CARTA_INICIO_MS`, `INTRO_CARTA_ENTRE_MS`, `INTRO_CARTA_CAIDA_MS`, `INTRO_FRANJA_INICIO_MS`, `INTRO_FRANJA_MS`, `INTRO_ENCADENADA` (0,5 = la intro encadenada dura la mitad).
+- `ANTICIPACION_MS` (200), `REANUDAR_MS` (450: cuándo vuelve el juego), `ENCADENADA_MS` (900: cuándo se abren las cartas siguientes), `ELEGIR_MS` (1900: fin de los efectos).
+- `PIEZAS` / `PIEZAS_LIMITADO` (60 / 24), `CONFETI` / `CONFETI_LIMITADO` (90 / 30), `HUESITOS_CONFETI` (18%), `SACUDIDA_PX` (4), y los detalles de cada efecto en `PIEZA`, `CONFETI_FX`, `ONOM`, `NIVEL_GLOBO`, `IMPACTO`, `TEXTOS_SUBEN`.
+- `SONIDO_VOLUMEN` (0,09; **0 = sin sonido**), `SONIDO_ESPERA_MS` (cooldown de 60 ms) y las notas en `SONIDOS`.
+
 ### Objetos con rareza
 
 Además de huesos, a veces los enemigos sueltan un **objeto** (3 de cada 100 veces). Brilla en el suelo con el color de su **rareza** y se ve aunque esté oscuro. Pasa encima para recogerlo.
@@ -867,7 +875,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/scenes/ArbolScene.js` — la pantalla del Árbol de habilidades: pestañas de raza, las 3 ramas, el panel de la mejora y el botón Reiniciar.
 - `src/scenes/AlbumScene.js` — el Álbum de coleccionables y el botón Borrar progreso.
 - `src/scenes/ApuestasScene.js` — el Rincón de apuestas: los tres juegos, el dado y el gato en pixel art.
-- `src/cartas_v2.js` — v0.66: las cartas de nivel nuevas (números "antes → después" con las funciones del juego, texturas, carta por tipo, efectos, hover, franja "Tu equipo", fondo neón y título). Se prende y apaga con `CONFIG.CARTAS_V2.ACTIVO`.
+- `src/cartas_v2.js` — v0.66: las cartas de nivel nuevas (números "antes → después" con las funciones del juego, texturas, carta por tipo, efectos, hover, franja "Tu equipo", fondo neón y título). v0.67: intro, explosión al elegir y sonidos (PARTE C). Se prende y apaga con `CONFIG.CARTAS_V2.ACTIVO`.
 - `src/cartas_v2_datos.js` — v0.66: datos de las cartas nuevas (colores de los tipos, onomatopeyas, caras, efectos, fondos por mapa y dibujos del fondo). **Generado por `cartas_v2_datos.py`: no se edita a mano.**
 - `assets/fuentes/` — v0.66: letras de las cartas de nivel (Press Start 2P, VT323, Pixelify Sans; licencia SIL OFL en `OFL.txt`).
 - `src/scenes/GameScene.js` — la partida: perro, enemigos (y cómo rodean obstáculos), ataques, poderes, comida, agua, experiencia, objetos, élites, fusiones, cartas, fases de la noche, amanecer, Game Over y victoria.

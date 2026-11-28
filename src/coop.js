@@ -798,6 +798,7 @@ function elegirCartaCoop(escena) {
   const pad = leerPadCartas();
   const total = escena.cartas.length;
   if (total === 0) return;
+  if (escena.animandoEleccionV2) return; // v0.67: ya se eligió (se anima la explosión; el halo sigue visible en la anticipación)
 
   let mover = 0;
   let elegir = false;
@@ -817,7 +818,10 @@ function elegirCartaCoop(escena) {
   }
   if (mover !== 0) {
     escena.cartaSeleccion = (escena.cartaSeleccion + mover + total) % total;
-    if (escena.capaCartasV2) moverSeleccionCartasV2(escena, escena.cartaSeleccion); // v0.66: halo + hover (src/cartas_v2.js)
+    if (escena.capaCartasV2) {
+      moverSeleccionCartasV2(escena, escena.cartaSeleccion); // v0.66: halo + hover (src/cartas_v2.js)
+      sonidoCartaV2(escena, 'hover'); // v0.67
+    }
     else if (escena.marcoCarta) escena.marcoCarta.setX(escena.posCartas[escena.cartaSeleccion]); // ANTIGUO
   }
   if (elegir) escena.elegirCarta(escena.cartaSeleccion);
