@@ -87,6 +87,7 @@ const COLECCIONABLES = [
     bonus: (c, n) => 'La comida aparece ' + porcentajeCol(c.COMIDA_RAPIDEZ * n) + ' más seguido' }
 ];
 
+// ANTIGUO: se borra en la limpieza final (los reemplaza coleccionables_nuevos.js).
 // ---------------------------------------------------------------
 //  DIBUJOS (16 x 16, mismo formato que src/sprites.js)
 //  "." es transparente. K = borde negro, W = blanco (de COLORES_COMUNES).

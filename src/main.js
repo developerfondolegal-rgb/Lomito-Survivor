@@ -15,6 +15,11 @@ SPRITES.paloma = ITEMS_NUEVOS.paloma;                                           
   SPRITES_OBJETOS[k] = ITEMS_NUEVOS[k];
 });
 
+// v0.55: coleccionables ultra raros nuevos. Pisa los dibujos antiguos de src/coleccionables.js.
+// Las texturas 'col_<id>' se crean recién en la primera escena que llama a crearTexturasColeccionables
+// (MapaScene, AlbumScene, ApuestasScene, GameScene), o sea DESPUÉS de este bloque: siempre gana el dibujo nuevo.
+Object.assign(SPRITES_COLECCIONABLES, COLECCIONABLES_NUEVOS);   // src/coleccionables.js
+
 const config = {
   type: Phaser.AUTO,
   parent: 'game',
