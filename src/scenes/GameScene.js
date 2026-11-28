@@ -1178,16 +1178,18 @@ class GameScene extends Phaser.Scene {
       this.avisos.lineStyle(2, 0xff8a80, 0.6);
       this.avisos.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
       this.avisos.strokePath();
-      const fx = enemigo.x + Math.cos(a) * (enemigo.radio + 8);
-      const fy = enemigo.y + Math.sin(a) * (enemigo.radio + 8) - 6;
-      const t = Math.floor(ahora / 80) % 2 === 0 ? 9 : 5; // tamaño del destello (parpadea)
-      this.brillos.fillStyle(0xffffff, 0.95);
-      this.brillos.fillTriangle(fx - t, fy, fx + t, fy, fx, fy - 2);
-      this.brillos.fillTriangle(fx - t, fy, fx + t, fy, fx, fy + 2);
-      this.brillos.fillTriangle(fx, fy - t, fx, fy + t, fx - 2, fy);
-      this.brillos.fillTriangle(fx, fy - t, fx, fy + t, fx + 2, fy);
-      this.brillos.fillStyle(0xfff59d, 0.5);
-      this.brillos.fillCircle(fx, fy, t * 0.45);
+      if (!cfg.AVISO_SIN_BRILLO) { // v0.57: la Señora reutiliza esto sin el destello del filo
+        const fx = enemigo.x + Math.cos(a) * (enemigo.radio + 8);
+        const fy = enemigo.y + Math.sin(a) * (enemigo.radio + 8) - 6;
+        const t = Math.floor(ahora / 80) % 2 === 0 ? 9 : 5; // tamaño del destello (parpadea)
+        this.brillos.fillStyle(0xffffff, 0.95);
+        this.brillos.fillTriangle(fx - t, fy, fx + t, fy, fx, fy - 2);
+        this.brillos.fillTriangle(fx - t, fy, fx + t, fy, fx, fy + 2);
+        this.brillos.fillTriangle(fx, fy - t, fx, fy + t, fx - 2, fy);
+        this.brillos.fillTriangle(fx, fy - t, fx, fy + t, fx + 2, fy);
+        this.brillos.fillStyle(0xfff59d, 0.5);
+        this.brillos.fillCircle(fx, fy, t * 0.45);
+      }
       if (ahora >= enemigo.estadoHasta) {
         this.golpeArco(enemigo, cfg.CORTE_ALCANCE, cfg.CORTE_ANGULO, cfg.CORTE_DANO, 0xffcdd2);
         const perro = perroMasCercano(this, enemigo.x, enemigo.y);

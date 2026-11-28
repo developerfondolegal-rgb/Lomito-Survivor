@@ -37,5 +37,8 @@ const ENEMIGOS = [
   // v0.41
   { id: 'pitbullPandilla', nombre: 'Pitbull de pandilla', descripcion: 'Pitbulls con pañuelo rojo. Llegan de a 3 a 5 por el mismo lado y te rodean antes de morder.' },
   // v0.43
-  { id: 'gatoCallejero', nombre: 'Gato callejero', descripcion: 'Gato naranjo con pañuelo. Rápido y frágil: araña de cerca y a veces se agacha y salta hacia ti.' }
+  { id: 'gatoCallejero', nombre: 'Gato callejero', descripcion: 'Gato naranjo con pañuelo. Rápido y frágil: araña de cerca y a veces se agacha y salta hacia ti.' },
+  // v0.57
+  { id: 'senora', nombre: 'Señora', descripcion: 'Va con su perrito. Se acerca y te da un carterazo en arco: aléjate o hazte a un lado. Solo en la Plaza.' },
+  { id: 'perroSenora', nombre: 'Perrito de la señora', descripcion: 'Perrito negro que acompaña a la señora. Te embiste cuando ella pega. Sin su dueña se enoja.' }
 ];

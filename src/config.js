@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.56';
+const VERSION_JUEGO = '0.57';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -628,6 +628,46 @@ const CONFIG = {
       COMBO_VELOCIDAD: 400,     // embestida al mismo tiempo que el corte de su dueño...
       COMBO_MS: 300,            // ...y cuánto dura
       SIN_DUENO_VELOCIDAD_MULT: 1.2 // si su dueño murió, corre un 20% más rápido
+    },
+
+    // --- v0.57: La Señora y su perrito (solo Plaza). Números a partir del Limpiavidrios (VIDA 62, VEL 70, escobillazo 12) y el Malandra (VIDA 80, VEL 85, corte 18).
+    senora: {
+      COLOR: 0xf09ac8,            // no se usa: tiene dibujo propio
+      SPRITE: 'nuevo_senora',     // 32x32 a escala 2 (64 px), la escala sale sola de ENEMIGOS_SPRITE_NUEVO
+      RADIO: 17,
+      VIDA: 55,
+      VELOCIDAD: 80,
+      DANO: 0,                    // al tocarla no pega: solo el carterazo
+      HUESOS: 3,
+      DESDE_SEGUNDOS: 120,        // desde las 2:00
+      PESO: 2,
+      MAXIMO: 2,
+      COMPORTAMIENTO: 'malandra', // reutiliza moverMalandra (GameScene): aviso, golpe en arco y combo del perro
+      ACOMPANANTE: 'perroSenora',
+      MAPAS: ['plaza'],
+      CORTE_DISTANCIA: 70,        // si el perro está a menos de esto, prepara el carterazo
+      CORTE_AVISO_MS: 450,
+      CORTE_ALCANCE: 62,
+      CORTE_ANGULO: 110,
+      CORTE_DANO: 11,             // Limpiavidrios 12, Malandra 18
+      CORTE_ESPERA_MS: 1700,
+      ATAQUE_MS: 300,
+      AVISO_SIN_BRILLO: true      // el destello de filo es del Malandra: la señora no lo lleva
+    },
+    perroSenora: {
+      COLOR: 0x2c2a30,
+      SPRITE: 'nuevo_perroSenora',
+      RADIO: 12,                  // área opaca ~219 px (perroJabon: 346 px, RADIO 14)
+      VIDA: 16,                   // perroJabon 18
+      VELOCIDAD: 145,             // perroJabon 140
+      DANO: 5,
+      HUESOS: 1,
+      PESO: 0,
+      SOLO_CON_DUENO: true,
+      COMPORTAMIENTO: 'acompanante',
+      COMBO_VELOCIDAD: 400,
+      COMBO_MS: 300,
+      SIN_DUENO_VELOCIDAD_MULT: 1.2
     },
 
     // --- v0.32: Personal de la Perrera (diseño: _nuevos/docs/diseno_razas.md, 5.3) ---

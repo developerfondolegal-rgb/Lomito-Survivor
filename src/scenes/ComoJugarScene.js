@@ -99,6 +99,7 @@ function cartasComoJugar(t) {
         ['El Borracho tira botellas de lejos y pega botellazos de cerca: muévete cuando levante la botella.', rojo],
         ['Después llegan otros: el Limpiavidrios y su perro te mojan y te dejan lento (Plaza y Terminal); ' +
           'El Malandra corta con su cuchilla, aléjate cuando brille el filo (Feria); ' +
+          'la Señora da carterazos y su perrito te embiste (Plaza); ' +
           'y El Tripa Seca es un mini jefe de brazos largos.', amarillo]
       ]
     },

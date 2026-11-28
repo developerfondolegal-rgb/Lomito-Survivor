@@ -7,7 +7,8 @@
 //  (v0.45) sprites_rival.js y sprites_manada.js, (v0.52) sprites_jefe_plaza.js
 //  (El Rey Completo, el jefe final; lo usa src/jefe.js, con su animación 'aullido')
 //  (v0.53) sprites_quiltro_bravo.js (Quiltro bravo; también corre en la Jauría)
-//  y (v0.56) sprites_auxiliar.js (Cuidador de autos, enemigo de la Terminal; id interno 'auxiliar').
+//  (v0.56) sprites_auxiliar.js (Cuidador de autos, enemigo de la Terminal; id interno 'auxiliar')
+//  y (v0.57) sprites_senora.js (La Señora y su perrito, enemigos solo de la Plaza).
 //  Formato de cada uno: { size (32 o 48), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
@@ -42,6 +43,8 @@ const SPRITES_NUEVOS = {
   nuevo_tipoR: { nombre: 'Borracho', datos: () => (typeof TIPOR_SPRITE !== 'undefined' ? TIPOR_SPRITE : null) },
   nuevo_drogadicto: { nombre: 'Drogadicto', datos: () => (typeof DROGADICTO_SPRITE !== 'undefined' ? DROGADICTO_SPRITE : null) },
   nuevo_auxiliar: { nombre: 'Cuidador de autos', datos: () => (typeof AUXILIAR_SPRITE !== 'undefined' ? AUXILIAR_SPRITE : null) }, // v0.56
+  nuevo_senora: { nombre: 'Señora', datos: () => (typeof SENORA_SPRITE !== 'undefined' ? SENORA_SPRITE : null) }, // v0.57
+  nuevo_perroSenora: { nombre: 'Perrito de la señora', datos: () => (typeof PERRO_SENORA_SPRITE !== 'undefined' ? PERRO_SENORA_SPRITE : null) }, // v0.57
   nuevo_pitbullPandilla: { nombre: 'Pitbull de pandilla', datos: () => (typeof PITBULL_PANDILLA_SPRITE !== 'undefined' ? PITBULL_PANDILLA_SPRITE : null) },
   nuevo_gatoJefe: { nombre: 'Gato callejero', datos: () => (typeof GATO_JEFE_SPRITE !== 'undefined' ? GATO_JEFE_SPRITE : null) }, // v0.43: enemigo normal
   nuevo_rival: { nombre: 'Perro rival', datos: () => (typeof RIVAL_SPRITE !== 'undefined' ? RIVAL_SPRITE : null) }, // v0.45
