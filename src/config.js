@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.62';
+const VERSION_JUEGO = '0.63';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -187,6 +187,105 @@ const CONFIG = {
         BORDE_PROB: [1, 0.8, 0.5],      // qué parte de la orilla tiene mugre a 1, 2 y 3 px (así no es una línea pareja)
         SOLIDO_GRANDE: 6000     // además de muros y negocios, los sólidos de más de esto (px²) llevan mugre de borde
                                 // (un contenedor mide 100 x 64 = 6400; una mesa 96 x 64 = 6144; un pilar 36 x 36 no)
+      },
+      // --- v0.63: Terminal viva (FASE 2: gente, ambiente y fumones; src/terminal_vida.js) ---
+      // Todo es decorado: no choca, no hace daño y los enemigos no lo ven.
+      VIDA: {
+        MARGEN: 160,            // px fuera de pantalla que igual se animan (PZ_VIDA.MARGEN 120 de src/plaza_vida.js; la gente mide 64 px)
+        SEMILLA: '_terminal_vida', // se suma a CONFIG.MAPA_SEMILLA (como '_terminal' de generarTerminalNueva): siempre igual
+        // Gente (src/sprites_pasajeros.js, 32x32 a ENEMIGOS_SPRITE_NUEVO.ESCALA_32 2 = 64 px). Profundidad 9: bajo el perro (10)
+        PROFUNDIDAD: 9,
+        SENTADOS: 30,           // en las filas de asientos, las mesas del comedor y las bancas del andén
+        ESPERANDO: 10,          // de pie en el andén, frente a los andenes con bus (BUSES_ESTACIONADOS 10: ~1 por bus)
+        CAMINANTES: 16,         // por los CORREDORES del hall y el andén (TM_PLANO.CORREDORES de src/terminal_generar.js)
+        PROB_APURADO: 0.25,     // un caminante sale corriendo a un andén con bus (1 de cada 4)
+        VELOCIDAD_CAMINAR: [55, 95], // px/s (el Drogadicto camina a 80: ENEMIGOS.drogadicto.VELOCIDAD)
+        VELOCIDAD_CORRER: 150,  // px/s, el apurado (casi el doble de 80)
+        VENDEDORES: 4,          // frente a los 3 negocios (uno puede repetir)
+        DURMIENDO: 2,           // en las 2 bancas de la sombra (TM_PLANO.SOLIDOS.banca en x 5040)
+        POSE_CADA_MS: [4000, 9000],  // algunos sentados cambian de pose (sentado <-> dormir) cada 4 a 9 s
+        PROB_CAMBIA_POSE: 0.4,  // qué parte de los sentados cambia de pose
+        CADERA_DY: -8,          // el dibujo sentado se sube 8 px para que las caderas calcen con el asiento (64 px de alto)
+        ASIENTO_CADA: 30,       // px entre asiento y asiento en tm_asientos (40 px de dibujo x 3 = 120 mundo, 4 asientos)
+        BANCA_CADA: 45,         // px entre asiento y asiento en tm_banca_espera (180 mundo, 4 asientos)
+        MESA_SILLA_DX: 24,      // px del centro de la mesa a cada silla, a lo ancho (tm_mesa 32 x 22 px de dibujo: sillas en x 7,5 y 23,5 = ±8 px x 3)
+        MESA_SILLA_DY: [-28, 24], // y las sillas de arriba y de abajo (filas 0-3 y 17-21 del dibujo, centro en 11)
+        ESPERA_Y: [1590, 1625], // dónde se paran los que esperan (el andén va de y 1560 a 1860; NUMERO_Y 1590; las bancas parten en 1640)
+        ESPERA_DX: 60,          // cuánto se corren a cada lado del centro de su andén (ANDENES_X va cada 270)
+        CARRIL_ANDEN_Y: 1735,   // pasillo a lo largo del andén: justo entre las bancas (terminan en y 1670) y los pilares (parten en 1800)
+        CARRIL_ANDEN_X: [400, 4960], // de punta a punta del andén (300..5000), sin entrar a la sombra (las bancas parten en x 5040)
+        PASO_REVISION: 20,      // px entre puntos al revisar que un tramo no toque sólidos
+        HOLGURA: 14,            // px libres entre el camino y un sólido (los pies del dibujo miden ~28 px a escala 2)
+        DESVIO: 16,             // px que se corre cada caminante de la línea del pasillo (así no van en fila india).
+                                // DESVIO + ESQUIVAR_PX + HOLGURA = 50 cabe en el pasillo del andén (65 a cada lado; los del hall: TM_CORREDOR_ANCHO 170 / 2 = 85)
+        ESQUIVAR_DIST: 40,      // si el perro pasa más cerca que esto, se corren un poco a un lado
+        ESQUIVAR_MS: 300,       // cuánto dura el "esquivar"
+        ESQUIVAR_PX: 20,        // cuánto se corren al esquivar (y vuelven solos a su línea)
+        PAUSA_MS: [600, 2200],  // cuánto se quedan quietos al llegar a un punto (el apurado: al llegar a su andén)
+        REUBICAR_MS: 5000,      // un caminante que lleva esto fuera de la vista se salta a otro punto de su camino, cerca de la vista
+        VENDEDOR_DY: 46,        // el vendedor se para a esto del borde del negocio (en el pasillo, frente a la fachada)
+        // Partículas (TM_VIDA_SPRITES de src/terminal_arte.js, pool fijo). Con efectosLimitados(escena) se usa la mitad
+        MOSCAS: 14,             // alrededor de contenedores, bolsas y basureros en pantalla (PZ_VIDA.LUCIERNAGAS 10 + 4)
+        MOSCA_RADIO: [8, 22],   // px que se alejan de su basura
+        MOSCA_ALAS_MS: 60,      // aleteo
+        PAPELES: 6,             // cruzan el andén con el viento (PZ_VIDA.HOJAS 6)
+        VIENTO: 40,             // px/s de los papeles (PZ_VIDA.VIENTO 22: en el andén corre más viento)
+        PAPEL_MS: 120,          // cada cuadro del papel dando vueltas
+        HUMO_POOL: 15,          // humos de escape a la vez (3 buses en pantalla x 1 golpe de 3 x ~1,7 s)
+        HUMO_BUSES: 0.3,        // qué parte de los buses estacionados tiene el motor "encendido" (30%)
+        HUMO_CADA_MS: [1200, 2500], // un golpe de humo cada esto, por bus
+        HUMO_POR_GOLPE: 3,      // bocanadas por golpe ("un buen golpe")
+        HUMO_MS: 1100,          // lo que dura cada bocanada (4 cuadros)
+        HUMO_SUBE: 36,          // px que sube cada bocanada
+        HUMO_DY: -128,          // escape: atrás del bus (el bus mide 240 de alto y está con la trompa al andén: atrás = arriba)
+        HUMO_DX: 24,            // y hacia un costado (el tubo de escape)
+        GOTERAS: 2,             // en el andén
+        GOTA_CAE: 54,           // px que cae la gota
+        GOTA_MS: [450, 160],    // lo que tarda en caer y lo que dura la salpicadura
+        GOTA_CADA_MS: [700, 1700], // espera entre gota y gota
+        VAPOR: 3,               // bocanadas de vapor a la vez sobre el mesón del comedor
+        VAPOR_MS: 1500,         // lo que dura cada una (4 cuadros)
+        VAPOR_SUBE: 40,         // px que sube
+        // Ambiente
+        FLUORESCENTES_QUE_PARPADEAN: 5, // siempre los mismos (PZ_VIDA.FAROLES_QUE_PARPADEAN 4 + 1: la terminal tiene más luces)
+        PARPADEO: [1, 1, 1, 0, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1], // igual que PZ_VIDA.PARPADEO (1 prendido, 0 bajo)
+        PARPADEO_MS: 90,        // igual que PZ_VIDA.PARPADEO_MS
+        MS_ESCALERA: 110,       // cada cuadro de los peldaños de tm_escalera (PZ_VIDA.pz_pileta.MS 140, un poco más rápido)
+        MS_PANTALLA: 2000,      // tm_pantalla cambia de cuadro cada 2 s
+        // Altavoz: texto chico abajo al centro (no arriba: ahí van los avisos del curao, la jauría y los mini jefes)
+        ALTAVOZ_CADA_MIN_MS: 35000,
+        ALTAVOZ_CADA_MAX_MS: 60000,
+        ALTAVOZ_MS: 3500,       // lo que se ve (con fade)
+        ALTAVOZ_FADE_MS: 400,   // fade de entrada y de salida
+        ALTAVOZ_ABAJO: 92,      // px desde abajo de la pantalla
+        ALTAVOZ_PROFUNDIDAD: 1550, // encima del HUD (mostrarAviso usa 1500)
+        ALTAVOZ_FRASES: [
+          'Altavoz: bus a Rancagua, andén 7, saliendo.',
+          'Altavoz: último llamado a Temuco, andén 12.',
+          'Altavoz: se busca al dueño de una maleta roja.',
+          'Altavoz: bus a Viña con 40 minutos de atraso.',
+          'Altavoz: no deje sus pertenencias sin vigilancia.',
+          'Altavoz: bus a Talca cambia al andén 3.',
+          'Altavoz: se le recuerda no darle comida a los perros.',
+          'Altavoz: bus a Puerto Montt, andén 16, abordando.',
+          'Altavoz: el baño está fuera de servicio.',
+          'Altavoz: ¿alguien vio un perrito con chaleco?'
+        ]
+      },
+      // Fumones: el Drogadicto (ENEMIGOS.drogadicto, sin cambiar sus números) entra por las entradas del plano
+      // (TM_PLANO.ENTRADAS: escaleras mecánicas, acceso poniente y acceso oriente) echando humo
+      FUMONES: {
+        TIPOS: ['drogadicto'],
+        PROB_ENTRADA: 0.75,     // 3 de cada 4 entran por una entrada (el resto, como siempre: posicionFueraDePantalla)
+        FUERA_VISTA: 60,        // la entrada tiene que estar fuera de la vista + esto (posicionFueraDePantalla usa 50)
+        DISTANCIA_MAX: 1800,    // y a menos de esto del perro más cercano (si no, llegaría muy tarde)
+        HUMO_MS: 6000,          // al entrar echan humo de cigarro todo este rato...
+        HUMO_CADA_MS: 600,      // ...una bocanada cada esto
+        HUMO_LUEGO_CADA_MS: 2400, // y después, mientras viva, una cada esto (el doble si efectosLimitados)
+        HUMO_POOL: 16,          // bocanadas de cigarro a la vez (pool fijo)
+        HUMO_DURA_MS: 900,      // lo que dura cada una (3 cuadros)
+        HUMO_SUBE: 26,          // px que sube
+        HUMO_DX: 10, HUMO_DY: -24  // de dónde sale (la boca del Drogadicto, 64 px de alto, mirando a la derecha)
       },
       ULTRA_MULTIPLICADOR: 1,
       DIFICULTAD: { VIDA: 1.35, DANO: 1.35, CANTIDAD: 1.35, EVENTOS: 1.35 },

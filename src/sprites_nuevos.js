@@ -16,6 +16,9 @@
 //  y (v0.61) sprites_gatoCapo.js (Gato capo, mini jefe de los 3 mapas: src/gatocapo.js; 64x64,
 //  con ataque_especial = llamado y ataque_especial2 = panzazo; no choca con las del Gato callejero
 //  porque las animaciones llevan el prefijo de la textura: nuevo_gatoCapo_... / nuevo_gatoJefe_...).
+//  y (v0.63) sprites_pasajeros.js (la gente de la Terminal, NO son enemigos: la usa src/terminal_vida.js;
+//  anims sentado, dormir y pregonar (el vendedor) además de idle/caminar/correr; caer, tirado,
+//  levantarse y agradecer vienen para v0.68).
 //  Formato de cada uno: { size (32, 48 o, v0.60, 64), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
@@ -39,7 +42,14 @@ const SPRITES_NUEVOS_VELOCIDAD = {
   ataque_porra: [8, 0],    // v0.59
   ataque_silbato: [8, 0],  // v0.59
   ataque_eructo: [8, 0],   // v0.59
-  ataque_especial2: [8, 0] // v0.60: Jefe borracho (el eructo; src/jefeborracho.js deja quieto el cuadro)
+  ataque_especial2: [8, 0], // v0.60: Jefe borracho (el eructo; src/jefeborracho.js deja quieto el cuadro)
+  sentado: [2, -1],        // v0.63: gente de la Terminal (src/terminal_vida.js)
+  dormir: [2, -1],         // v0.63
+  caer: [10, 0],           // v0.63 (se usa en v0.68)
+  tirado: [3, -1],         // v0.63 (se usa en v0.68)
+  levantarse: [6, 0],      // v0.63 (se usa en v0.68)
+  agradecer: [6, -1],      // v0.63 (se usa en v0.68)
+  pregonar: [4, -1]        // v0.63: el vendedor
 };
 const SPRITES_NUEVOS_ORDEN = ['idle', 'caminar', 'correr', 'ataque', 'especial', 'silbato', 'dano', 'muerte'];
 
@@ -66,6 +76,12 @@ const SPRITES_NUEVOS = {
   nuevo_gatoCapo: { nombre: 'Gato capo', datos: () => (typeof GATO_CAPO_SPRITE !== 'undefined' ? GATO_CAPO_SPRITE : null) }, // v0.61
   nuevo_jefeBorracho: { nombre: 'Jefe borracho', datos: () => (typeof JEFE_BORRACHO_SPRITE !== 'undefined' ? JEFE_BORRACHO_SPRITE : null) }, // v0.60
   nuevo_careSapo: { nombre: 'Care Sapo', datos: () => (typeof CARE_SAPO_SPRITE !== 'undefined' ? CARE_SAPO_SPRITE : null) }, // v0.59
+  // v0.63: gente de la Terminal (no son enemigos)
+  nuevo_pasajeroMaleta: { nombre: 'Pasajero con maleta', datos: () => (typeof PASAJERO_MALETA_SPRITE !== 'undefined' ? PASAJERO_MALETA_SPRITE : null) },
+  nuevo_pasajeraBolsas: { nombre: 'Pasajera con bolsas', datos: () => (typeof PASAJERA_BOLSAS_SPRITE !== 'undefined' ? PASAJERA_BOLSAS_SPRITE : null) },
+  nuevo_estudiante: { nombre: 'Estudiante', datos: () => (typeof ESTUDIANTE_SPRITE !== 'undefined' ? ESTUDIANTE_SPRITE : null) },
+  nuevo_abuelo: { nombre: 'Abuelo', datos: () => (typeof ABUELO_SPRITE !== 'undefined' ? ABUELO_SPRITE : null) },
+  nuevo_vendedor: { nombre: 'Vendedor ambulante', datos: () => (typeof VENDEDOR_SPRITE !== 'undefined' ? VENDEDOR_SPRITE : null) },
   nuevo_tripa_seca: { nombre: 'Tripa seca', datos: () => (typeof TRIPA_SECA_SPRITE !== 'undefined' ? TRIPA_SECA_SPRITE : null) },
   nuevo_pastor: { nombre: 'Pastor alemán', datos: () => (typeof PERROS_NUEVOS_SPRITES !== 'undefined' ? PERROS_NUEVOS_SPRITES.pastor || null : null) },
   nuevo_salchicha: { nombre: 'Salchicha', datos: () => (typeof PERROS_NUEVOS_SPRITES !== 'undefined' ? PERROS_NUEVOS_SPRITES.salchicha || null : null) },

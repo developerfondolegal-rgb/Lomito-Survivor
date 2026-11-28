@@ -138,6 +138,7 @@ class GameScene extends Phaser.Scene {
     musicaDeMapa(this, this.mapaId);
     this.events.once('shutdown', () => pararMusica());
     this.events.once('shutdown', () => { if (typeof limpiarVidaPlaza === 'function') limpiarVidaPlaza(this); }); // FASE 3 (src/plaza_vida.js)
+    this.events.once('shutdown', () => { if (typeof limpiarVidaTerminal === 'function') limpiarVidaTerminal(this); }); // v0.63: Terminal viva (src/terminal_vida.js)
 
     // Mapa y cámara (el tamaño depende del mapa elegido: CONFIG.MAPAS en config.js)
     aplicarTamanoMapa(this.mapaId);
@@ -145,6 +146,7 @@ class GameScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, CONFIG.MAPA_ANCHO, CONFIG.MAPA_ALTO);
     this.plaza = crearPlaza(this, this.mapaId); // suelo y obstáculos del mapa (src/mapa.js y src/mapas.js)
     if (typeof iniciarVidaPlaza === 'function') iniciarVidaPlaza(this, this.plaza); // FASE 3 (solo hace algo en la plaza)
+    if (typeof iniciarVidaTerminal === 'function') iniciarVidaTerminal(this, this.plaza); // v0.63: Terminal viva (solo hace algo en la terminal)
 
     // El perro (dibujo de su raza; el choque usa el RADIO de config.js)
     const inicio = this.plaza.buscarLibre(this.plaza.inicio.x, this.plaza.inicio.y, this.base.RADIO + 10);
@@ -367,6 +369,7 @@ class GameScene extends Phaser.Scene {
     this.comer();
     this.beberAgua(delta);
     if (typeof actualizarVidaPlaza === 'function') actualizarVidaPlaza(this, delta); // FASE 3
+    if (typeof actualizarVidaTerminal === 'function') actualizarVidaTerminal(this, delta); // v0.63: Terminal viva
     this.recogerObjetos();
     this.efectosObjetos(delta);
     actualizarColeccionables(this, delta); // ultra raros en el suelo, peluche, sweater y mantita
@@ -1633,8 +1636,12 @@ class GameScene extends Phaser.Scene {
       if (sorteo < 0) { tipo = id; break; }
     }
 
-    const pos = this.posicionFueraDePantalla();
-    if (this.crearGrupo(tipo, pos.x, pos.y, false).length) this.ultimoGrupo[tipo] = this.tiempoSobrevivido;
+    // v0.63: en la Terminal, los fumones entran por las escaleras o los accesos (src/terminal_vida.js)
+    const entrada = typeof posicionEntradaFumon === 'function' ? posicionEntradaFumon(this, tipo) : null;
+    const pos = entrada || this.posicionFueraDePantalla();
+    const creados = this.crearGrupo(tipo, pos.x, pos.y, false);
+    if (entrada && typeof marcarFumones === 'function') marcarFumones(this, creados); // echan humo de cigarro
+    if (creados.length) this.ultimoGrupo[tipo] = this.tiempoSobrevivido;
   }
 
   // Crea un enemigo (o un grupo, si el tipo tiene GRUPO_MIN / GRUPO_MAX)
