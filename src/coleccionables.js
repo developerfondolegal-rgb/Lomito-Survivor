@@ -681,7 +681,7 @@ function actualizarColeccionables(escena, delta) {
     escena.esperaMantita += delta;
     if (escena.esperaMantita >= CONFIG.COLECCIONABLES.mantita.SEGURA_CURA_CADA_MS / mantita) {
       escena.esperaMantita = 0;
-      escena.curar(1, '#a5d6a7');
+      escena.curar(1, '#a6e3fb'); // v0.51: celeste, como la zona segura nueva
     }
   } else {
     escena.esperaMantita = 0;

@@ -57,11 +57,8 @@ function iniciarAtaques(escena) {
   // Dibujos (solo la primera vez). Los íconos de instintos los usa la carta dorada de evolución
   crearTexturasInstintos(escena);
   if (!escena.textures.exists('auto_curao')) {
-    crearTexturaPixel(escena, 'auto_curao', {
-      // cacharro verde con focos blancos encendidos
-      colores: { C: 0x5f8f3a, c: 0x3d6224, V: 0x9fd3ff, L: 0xffffff, R: 0xff3030 },
-      cuadros: [DIBUJO_AUTO]
-    });
+    // v0.51: dibujo nuevo del cacharro (src/items_nuevos.js). DIBUJO_AUTO lo siguen usando los autos de la Terminal
+    crearTexturaPixel(escena, 'auto_curao', ITEMS_NUEVOS.auto_curao);
   }
   if (!escena.textures.exists('terron')) {
     crearTexturaPixel(escena, 'terron', {

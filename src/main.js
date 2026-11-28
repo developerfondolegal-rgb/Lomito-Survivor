@@ -4,6 +4,17 @@
 // sprites nuevos (src/scenes/GaleriaScene.js). Sin eso, el juego arranca como siempre.
 const MODO_GALERIA = /[?&]galeria=1(&|$)/.test(window.location.search);
 
+// v0.51: ítems nuevos. Pisa los dibujos antiguos con los de src/items_nuevos.js.
+// Va aquí porque las texturas se crean recién al arrancar cada escena (crearTexturasComunes,
+// SPRITES, SPRITES_OBJETOS), o sea después de este bloque: siempre gana el dibujo nuevo.
+// El auto del evento ('auto_curao') se cambia directo en src/ataques.js.
+Object.assign(SPRITES_PLAZA, { sopaipilla: ITEMS_NUEVOS.sopaipilla, pan: ITEMS_NUEVOS.pan });  // src/mapa.js
+SPRITES.hueso = ITEMS_NUEVOS.hueso;                                                            // src/sprites.js
+SPRITES.paloma = ITEMS_NUEVOS.paloma;                                                          // src/sprites.js
+['collar', 'pelota', 'caracu', 'placa', 'frazada', 'huella', 'chispa'].forEach((k) => {        // src/objetos.js
+  SPRITES_OBJETOS[k] = ITEMS_NUEVOS[k];
+});
+
 const config = {
   type: Phaser.AUTO,
   parent: 'game',
