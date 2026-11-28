@@ -10,8 +10,10 @@
 //  (v0.56) sprites_auxiliar.js (Cuidador de autos, enemigo de la Terminal; id interno 'auxiliar')
 //  (v0.57) sprites_senora.js (La Señora y su perrito, enemigos solo de la Plaza)
 //  y (v0.59) sprites_careSapo.js (Care Sapo, mini jefe de la Feria: src/caresapo.js; anims
-//  ataque_patada, ataque_porra, ataque_silbato y ataque_eructo además de 'ataque' = bofetada).
-//  Formato de cada uno: { size (32 o 48), paleta, anims }. Miran a la derecha.
+//  ataque_patada, ataque_porra, ataque_silbato y ataque_eructo además de 'ataque' = bofetada)
+//  y (v0.60) sprites_jefeBorracho.js (Jefe borracho, mini jefe de la Terminal: src/jefeborracho.js;
+//  el primer dibujo de 64x64, con ataque_especial y ataque_especial2).
+//  Formato de cada uno: { size (32, 48 o, v0.60, 64), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
 //  Las texturas se llaman 'nuevo_<id>' y las animaciones 'nuevo_<id>_<anim>'
@@ -33,7 +35,8 @@ const SPRITES_NUEVOS_VELOCIDAD = {
   ataque_patada: [8, 0],   // v0.59: Care Sapo (src/caresapo.js deja quieto el cuadro)
   ataque_porra: [8, 0],    // v0.59
   ataque_silbato: [8, 0],  // v0.59
-  ataque_eructo: [8, 0]    // v0.59
+  ataque_eructo: [8, 0],   // v0.59
+  ataque_especial2: [8, 0] // v0.60: Jefe borracho (el eructo; src/jefeborracho.js deja quieto el cuadro)
 };
 const SPRITES_NUEVOS_ORDEN = ['idle', 'caminar', 'correr', 'ataque', 'especial', 'silbato', 'dano', 'muerte'];
 
@@ -57,6 +60,7 @@ const SPRITES_NUEVOS = {
   nuevo_quiltroBravo: { nombre: 'Quiltro bravo', datos: () => (typeof QUILTRO_BRAVO_SPRITE !== 'undefined' ? QUILTRO_BRAVO_SPRITE : null) }, // v0.53
   nuevo_manada: { nombre: 'Manada', datos: () => (typeof MANADA_SPRITE !== 'undefined' ? MANADA_SPRITE : null) }, // v0.45
   nuevo_jefePlaza: { nombre: 'Jefe de la Plaza', datos: () => (typeof JEFE_PLAZA_SPRITE !== 'undefined' ? JEFE_PLAZA_SPRITE : null) }, // v0.52: El Rey Completo
+  nuevo_jefeBorracho: { nombre: 'Jefe borracho', datos: () => (typeof JEFE_BORRACHO_SPRITE !== 'undefined' ? JEFE_BORRACHO_SPRITE : null) }, // v0.60
   nuevo_careSapo: { nombre: 'Care Sapo', datos: () => (typeof CARE_SAPO_SPRITE !== 'undefined' ? CARE_SAPO_SPRITE : null) }, // v0.59
   nuevo_tripa_seca: { nombre: 'Tripa seca', datos: () => (typeof TRIPA_SECA_SPRITE !== 'undefined' ? TRIPA_SECA_SPRITE : null) },
   nuevo_pastor: { nombre: 'Pastor alemán', datos: () => (typeof PERROS_NUEVOS_SPRITES !== 'undefined' ? PERROS_NUEVOS_SPRITES.pastor || null : null) },
@@ -86,7 +90,7 @@ function crearSpritesNuevos(escena) {
       faltan.push(id);
       return;
     }
-    const lado = datos.size === 48 ? 48 : 32;
+    const lado = datos.size; // v0.60: el tamaño que trae el dibujo (32, 48 o 64); antes solo 32 o 48
     const cuadros = [];
     const indices = {};
     animsSpriteNuevo(datos).forEach((nombre) => {

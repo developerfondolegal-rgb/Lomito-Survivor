@@ -134,7 +134,7 @@ function lanzarBotella(escena, enemigo) {
   const destinoX = Phaser.Math.Clamp(enemigo.objetivoX + Math.cos(angError) * error, 10, CONFIG.MAPA_ANCHO - 10);
   const destinoY = Phaser.Math.Clamp(enemigo.objetivoY + Math.sin(angError) * error, 10, CONFIG.MAPA_ALTO - 10);
   const x0 = enemigo.x + Math.cos(enemigo.anguloEmbestida) * 14;
-  const y0 = enemigo.y - 18; // sale de la mano levantada
+  const y0 = enemigo.y - (cfg.BOTELLA_ORIGEN_Y || 18); // sale de la mano levantada (v0.60: el Jefe borracho, más alto, usa BOTELLA_ORIGEN_Y)
   const dist = Phaser.Math.Distance.Between(x0, y0, destinoX, destinoY);
   const sprite = escena.add.image(x0, y0, texturaBotella(escena)).setScale(2).setDepth(8);
   const sombra = escena.add.ellipse(x0, enemigo.y + 10, 14, 6, 0x000000, 0.3).setDepth(4.5);

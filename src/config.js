@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.59';
+const VERSION_JUEGO = '0.60';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -46,7 +46,7 @@ const CONFIG = {
     PROBABILIDAD_DROP: 1.0,     // probabilidad de que un enemigo común suelte sus huesos (1 = siempre, como antes de v0.21;
                                 // en v0.21 era 0.35). Después se aplica la de la raza (HUESO_PROBABILIDAD) a cada hueso.
                                 // Los jefes, los élites y los TIPOS_SIEMPRE sueltan siempre.
-    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca', 'careSapo'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera; v0.59: + Care Sapo // enemigos especiales que siempre sueltan sus huesos
+    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca', 'careSapo', 'jefeBorracho'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera; v0.59: + Care Sapo; v0.60: + Jefe borracho // enemigos especiales que siempre sueltan sus huesos
     XP_MULT: 0.65               // v0.22: la experiencia de cada hueso se multiplica por esto (HUESO_XP × XP_MULT).
                                 // 0.65 = cada hueso da 35% menos experiencia que en v0.20. 1 = como antes
   },
@@ -855,6 +855,48 @@ const CONFIG = {
       NUBE_RADIO: 80, NUBE_MS: 2500, NUBE_TICK_MS: 600, NUBE_DANO: 4, NUBE_DISTANCIA: 70,
       // Furia: bajo la mitad de la vida, más rápido y con esperas más cortas
       FURIA_EN: 0.5, FURIA_VELOCIDAD_MULT: 1.2, FURIA_ESPERA_MULT: 0.7, FURIA_TINTE: 0xff8a80
+    },
+
+    // --- v0.60: Jefe borracho, mini jefe de la Terminal ---
+    // La versión grande del Borracho: zigzag, botellazo y botellas (src/borracho.js) y un eructo
+    // con nube (crearNubeGas, src/minijefes.js). Llega como evento: MINIJEFES.jefeBorracho, más
+    // abajo; código en src/jefeborracho.js. Números tomados del Borracho (VIDA 70, VEL 65, DANO 15,
+    // botellazo y botella = DANO) y del Tripa Seca (VIDA 180, DANO 22). Llevan los multiplicadores
+    // de siempre al aparecer (fase de la noche x mapa (Terminal x1.35) x 1.3 de mobs comunes en el
+    // daño): aquí van sin multiplicar.
+    jefeBorracho: {
+      COLOR: 0x2b6a3a,          // no se usa: tiene dibujo propio
+      SPRITE: 'nuevo_jefeBorracho', // 64x64 (src/sprites_jefeBorracho.js), el primer dibujo de 64
+      ESCALA: 1.75,             // 112 px (El Rey Completo: 48 x 3 = 144 px)
+      RADIO: 30,                // área opaca ~1842 px (Tripa 795 px, RADIO 20, escala 1.75)
+      VIDA: 150,                // Borracho 70, Tripa 180 (a las 3:00 la fase da x1.41 y la Terminal x1.35: unos 285 efectivos; el Tripa a las 5:00 ~460)
+      VELOCIDAD: 60,            // Borracho 65
+      DANO: 16,                 // Borracho 15
+      HUESOS: 8,                // Care Sapo 8, Tripa 10 (siempre los suelta: TIPOS_SIEMPRE)
+      PESO: 0,                  // no sale con los enemigos comunes (solo como evento)
+      MAXIMO: 1,                // nunca más de uno a la vez
+      SOLO_EVENTO: true,        // tampoco como élite ni en el círculo de la tecla T (la T lo trae con su aviso)
+      MINIJEFE: true,           // motor src/minijefes.js; Chow chow / Gran danés lo tratan como grande
+      COMPORTAMIENTO: 'jefeBorracho', // propio y SIN BOTELLAS: el Borracho normal sigue por 'zigzag' + BOTELLAS
+      MASA: 20,                 // como el Tripa y el Care Sapo
+      MAPAS: ['terminal'],
+      // Zigzag (moverZigzag de GameScene), como el Borracho
+      ZIGZAG_GRADOS: 45, ZIGZAG_CADA_MS: 1600,
+      // Botellazo (cerca; golpeBotellazo de src/borracho.js). Borracho: botellazo = DANO 15
+      BOTELLAZO_DISTANCIA: 80, BOTELLAZO_AVISO_MS: 300, BOTELLAZO_ESPERA_MS: 1300, BOTELLAZO_DANO: 18,
+      // Botella lanzada (lejos; lanzarBotella de src/borracho.js). En furia lanza dos. Borracho: botella = DANO 15
+      LANZAR_DISTANCIA_MIN: 140, LANZAR_DISTANCIA_MAX: 340, LANZAR_CADA_MIN_MS: 3500, LANZAR_CADA_MAX_MS: 4500, LANZAR_AVISO_MS: 450,
+      BOTELLA_VELOCIDAD: 300, BOTELLA_RADIO: 34, BOTELLA_ERROR: 26, BOTELLA_DANO: 14, VIDRIOS_MS: 2000,
+      BOTELLA_ORIGEN_Y: 40,     // de dónde sale la botella (el dibujo es grande; el Borracho usa 18)
+      FURIA_SEGUNDA_BOTELLA_MS: 300,       // en furia, la segunda botella sale este rato después...
+      FURIA_SEGUNDA_BOTELLA_ERROR_MULT: 2, // ...y con más error (x BOTELLA_ERROR)
+      // Eructo: se detiene, avisa y deja una nube verde delante (Care Sapo: radio 80 por 2,5 s)
+      ERUCTO_CADA_MS: 9000, ERUCTO_DISTANCIA_MAX: 260, ERUCTO_AVISO_MS: 600,
+      NUBE_RADIO: 90, NUBE_MS: 3000, NUBE_TICK_MS: 600, NUBE_DANO: 4, NUBE_DISTANCIA: 80,
+      ESPERA_ENTRE_ATAQUES_MS: 900, // después de cualquier ataque espera esto antes del siguiente
+      ATAQUE_MS: 300,           // queda quieto mostrando el golpe
+      // Furia: bajo la mitad de la vida, más rápido y con esperas más cortas
+      FURIA_EN: 0.5, FURIA_VELOCIDAD_MULT: 1.25, FURIA_ESPERA_MULT: 0.7, FURIA_TINTE: 0xff8a80
     }
   },
 
@@ -1183,6 +1225,18 @@ const CONFIG = {
       TEXTO_AVISO: 'Se oye un silbato...',
       COLOR: '#a5d6a7',       // del aviso y del nombre en la barra
       MAPAS: ['feria']
+    },
+    jefeBorracho: {           // v0.60 (src/jefeborracho.js)
+      DESDE_SEGUNDOS: 180,    // desde las 3:00...
+      VARIACION_SEGUNDOS: 15, // ...hasta las 3:15, al azar (antes de la Perrera 3:30 y del Tripa 5:00; en la
+                              // Terminal ya están el Cuidador de autos (auxiliar) 1:40 y el Limpiavidrios 1:50)
+      HASTA_SEGUNDOS: 420,    // si no pudo llegar antes de las 7:00, ya no viene esa noche
+      VECES_POR_NOCHE: 1,
+      AVISO_MS: 2500,
+      NOMBRE: 'Jefe borracho',
+      TEXTO_AVISO: 'Viene tambaleándose el Jefe borracho...',
+      COLOR: '#c5e1a5',
+      MAPAS: ['terminal']
     }
   },
 

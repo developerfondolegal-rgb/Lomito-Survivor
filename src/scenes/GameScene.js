@@ -850,6 +850,7 @@ class GameScene extends Phaser.Scene {
       if (cfg.MINIJEFE && (ahora < enemigo.empujadoHasta || ahora < enemigo.aturdidoHasta ||
         ahora < enemigo.huyendoHasta)) { // v0.59: mini jefes del motor (src/minijefes.js)
         if (cfg.COMPORTAMIENTO === 'careSapo') cortarAtaqueCareSapo(this, enemigo);
+        else if (cfg.COMPORTAMIENTO === 'jefeBorracho') cortarAtaqueJefeBorracho(this, enemigo); // v0.60
       }
       if (ahora < enemigo.empujadoHasta) {
         // Lo empujó un ladrido: lo dejamos volar un momento
@@ -878,6 +879,8 @@ class GameScene extends Phaser.Scene {
         avisando = moverTripaSeca(this, enemigo, ahora); // v0.33 (src/tripaseca.js)
       } else if (cfg.COMPORTAMIENTO === 'careSapo') {
         avisando = moverCareSapo(this, enemigo, ahora); // v0.59 (src/caresapo.js)
+      } else if (cfg.COMPORTAMIENTO === 'jefeBorracho') {
+        avisando = moverJefeBorracho(this, enemigo, ahora); // v0.60 (src/jefeborracho.js; sin BOTELLAS: no entra por 'zigzag')
       } else if (cfg.COMPORTAMIENTO === 'acompanante') {
         this.moverAcompanante(enemigo, ahora); // v0.30 (perro del limpiavidrios y, v0.31, del Malandra)
       } else if (cfg.COMPORTAMIENTO === 'pandilla') {
@@ -904,6 +907,8 @@ class GameScene extends Phaser.Scene {
           // v0.43: el gato se agacha y salta (src/gato.js)
         } else if (animarCareSapo(this, enemigo, ahora)) {
           // v0.59: el Care Sapo avisa y pega con el cuadro de cada ataque (src/caresapo.js)
+        } else if (animarJefeBorracho(this, enemigo, ahora)) {
+          // v0.60: el Jefe borracho, igual (src/jefeborracho.js)
         } else if (enemigo.estado === 'silbar' && !dano && this.anims.exists(enemigo.texture.key + '_silbato')) {
           // v0.32: Personal de la Perrera tocando el silbato
           const clave = enemigo.texture.key + '_silbato';
