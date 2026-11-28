@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.52';
+const VERSION_JUEGO = '0.53';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -505,6 +505,8 @@ const CONFIG = {
 
     // Quiltro bravo (solo en la feria): un perro rival más grande, rápido y fuerte, con collar de púas
     bravo: {
+      SPRITE: 'nuevo_quiltroBravo',  // v0.53: dibujo nuevo, 32x32 a escala 2 (64 px)
+      ANIM_ATAQUE_MS: 300,      // al morderte juega 'ataque' este rato (solo se ve, como el rival y la manada)
       COLOR: 0x5d4037,          // café oscuro
       RADIO: 18,
       VIDA: 45,

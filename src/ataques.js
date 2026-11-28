@@ -966,9 +966,9 @@ function terminarCurao(escena) {
 
 const TEXTO_JAURIA = '¡Viene una jauría!';
 const COLOR_JAURIA = 0xffa000;   // naranjo: carril de aviso
-// v0.46: dibujos nuevos (src/sprites_nuevos.js), alternando rival y manada (oscurecidos).
-// El Quiltro bravo sale por ahora: no tiene dibujo nuevo. Los viejos siguen en src/sprites.js.
-const DIBUJOS_JAURIA = ['nuevo_rival', 'nuevo_manada'];
+// v0.46: dibujos nuevos (src/sprites_nuevos.js), oscurecidos.
+// v0.53: vuelve el Quiltro bravo con su dibujo nuevo: rotan rival, manada y bravo.
+const DIBUJOS_JAURIA = ['nuevo_rival', 'nuevo_manada', 'nuevo_quiltroBravo'];
 
 function actualizarJauria(escena, delta) {
   const J = CONFIG.JAURIA;

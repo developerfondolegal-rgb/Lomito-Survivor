@@ -548,6 +548,7 @@ const SPRITES = {
     ]
   },
 
+  // ANTIGUO: se borra en la limpieza final. (v0.53: ya no se usa; el bravo usa 'nuevo_quiltroBravo')
   // Quiltro bravo (feria): perro café oscuro con collar de púas (Z)
   bravo: {
     colores: { C: 0x5d4037, c: 0x3e2723, L: 0x8d6e63, Z: 0x9e9e9e },
