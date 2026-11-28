@@ -408,6 +408,7 @@ const SPRITES = {
   // palo con lazo para atrapar perros
   // U = uniforme, u = sombra, H = gorra, S = piel, Y = placa,
   // M = palo de madera, L = lazo (cuerda)
+  // ANTIGUO: se borra en la limpieza final
   perrera: {
     colores: {
       U: 0x1e63c8, u: 0x123f80, H: 0x0d2a5c, S: 0xe0ac69, Y: 0xf2d64b,

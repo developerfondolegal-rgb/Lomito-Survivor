@@ -921,6 +921,7 @@ class GameScene extends Phaser.Scene {
         else enemigo.clearTint();
       }
 
+      // ANTIGUO (v0.54: ningún enemigo usa 'atrapar'): se borra en la limpieza final
       // La Perrera se ve transparente mientras no puede atraparte
       if (cfg.COMPORTAMIENTO === 'atrapar' && !enemigo.espantado) {
         enemigo.setAlpha(ahora < enemigo.recargaHasta ? 0.45 : 1);
@@ -2723,6 +2724,7 @@ class GameScene extends Phaser.Scene {
     const cfg = enemigo.cfg;
     const ahora = this.tiempoSobrevivido;
 
+    // ANTIGUO (v0.54: ningún enemigo usa 'atrapar'; la perrera ahora usa la red): se borra en la limpieza final
     // La Perrera no hace daño: te deja quieto un momento
     if (cfg.COMPORTAMIENTO === 'atrapar') {
       if (ahora < enemigo.recargaHasta || ahora < enemigo.aturdidoHasta) return;

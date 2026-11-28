@@ -61,7 +61,7 @@ const ARBOL_RAMAS = {
         { nombre: 'Pecho ancho', texto: '+{VIDA} de vida máxima.' },
         { nombre: 'Piel gruesa', texto: '{MENOS_DANO%} menos daño recibido.' },
         { nombre: 'Lamerse las heridas', texto: 'Recupera 1 de vida cada {CURA_CADA_MSs} y +{VIDA} de vida máxima.' },
-        { nombre: 'Inamovible', texto: 'ESPECIAL: la Perrera no te puede atrapar y las embestidas te hacen {INAMOVIBLE%} menos daño.' }
+        { nombre: 'Inamovible', texto: 'ESPECIAL: la red de la Perrera no te puede atrapar y las embestidas te hacen {INAMOVIBLE%} menos daño.' }
       ]
     },
     {

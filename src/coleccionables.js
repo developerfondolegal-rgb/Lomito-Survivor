@@ -68,7 +68,7 @@ const COLECCIONABLES = [
   { id: 'gorro', nombre: 'Gorro de lana',
     frase: '«Orejas calentitas, patas valientes.»',
     bonus: (c, n) => 'El barro te frena ' + porcentajeCol(Math.min(1, c.MENOS_LENTITUD * n)) +
-      ' menos y la Perrera te atrapa menos rato' },
+      ' menos y la red de la Perrera te atrapa menos rato' },
 
   // --- Solo en la Terminal de buses ---
   { id: 'boleto', nombre: 'Boleto de micro',

@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.53';
+const VERSION_JUEGO = '0.54';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -46,7 +46,7 @@ const CONFIG = {
     PROBABILIDAD_DROP: 1.0,     // probabilidad de que un enemigo común suelte sus huesos (1 = siempre, como antes de v0.21;
                                 // en v0.21 era 0.35). Después se aplica la de la raza (HUESO_PROBABILIDAD) a cada hueso.
                                 // Los jefes, los élites y los TIPOS_SIEMPRE sueltan siempre.
-    TIPOS_SIEMPRE: ['perrera', 'tripaseca'], // v0.33: + El Tripa Seca // enemigos especiales que siempre sueltan sus huesos
+    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera // enemigos especiales que siempre sueltan sus huesos
     XP_MULT: 0.65               // v0.22: la experiencia de cada hueso se multiplica por esto (HUESO_XP × XP_MULT).
                                 // 0.65 = cada hueso da 35% menos experiencia que en v0.20. 1 = como antes
   },
@@ -353,7 +353,7 @@ const CONFIG = {
   //        (10 = muy seguido, 1 = poco)
   //  MAXIMO: máximo de este enemigo a la vez (opcional)
   //  COMPORTAMIENTO: cómo se mueve: 'perseguir', 'zigzag',
-  //                  'embestida' o 'atrapar' (y otros propios: 'pandilla', 'gato'...)
+  //                  'embestida' (y otros propios: 'pandilla', 'gato'...)
   //  MAPAS: (opcional) ids de los mapas donde aparece. Sin MAPAS = en todos.
   // ---------------------------------------------------------------
   ENEMIGOS: {
@@ -448,21 +448,7 @@ const CONFIG = {
       DESCANSO_MS: 900          // tiempo quieto después de embestir
     },
 
-    // Perrera: no hace daño, pero te atrapa
-    perrera: {
-      COLOR: 0x1e63c8,          // azul
-      RADIO: 17,
-      VIDA: 90,
-      VELOCIDAD: 95,
-      DANO: 0,
-      HUESOS: 5,
-      DESDE_SEGUNDOS: 210,
-      PESO: 1,
-      MAXIMO: 2,
-      COMPORTAMIENTO: 'atrapar',
-      ATRAPA_MS: 1500,          // cuánto tiempo te deja quieto
-      RECARGA_MS: 4000          // después de atraparte, cuánto espera para poder atraparte de nuevo
-    },
+    // (v0.54: la Perrera del lazo, id 'perrera', se fusionó con personalPerrera, más abajo)
 
     // --- Enemigos propios de cada mapa (v0.19) ---
 
@@ -643,16 +629,16 @@ const CONFIG = {
     },
 
     // --- v0.32: Personal de la Perrera (diseño: _nuevos/docs/diseno_razas.md, 5.3) ---
-    // El de la red y el silbato. Más tardío y más duro que la Perrera (perrera, arriba), que sigue igual.
+    // El de la red y el silbato. v0.54: es el único enemigo de la perrera (la del lazo ya no existe).
     personalPerrera: {
       COLOR: 0x4a6a8a,          // no se usa: tiene dibujo propio
       SPRITE: 'nuevo_perrera',  // dibujo 48x48 (src/sprites_perrera.js), escala 1.5
       RADIO: 18,
-      VIDA: 110,                // Perrera 90
-      VELOCIDAD: 100,           // Perrera 95
+      VIDA: 110,
+      VELOCIDAD: 100,
       DANO: 6,                  // al tocarlo pega poquito (el palo de la red)
       HUESOS: 6,
-      DESDE_SEGUNDOS: 240,      // desde las 4:00 (la Perrera sale a las 3:30)
+      DESDE_SEGUNDOS: 210,      // desde las 3:30
       PESO: 1,
       MAXIMO: 1,                // nunca más de uno a la vez
       COMPORTAMIENTO: 'personalPerrera',
@@ -663,7 +649,7 @@ const CONFIG = {
       RED_ALCANCE: 160,         // hasta dónde llega la red
       RED_VELOCIDAD: 380,       // qué tan rápido vuela
       RED_RADIO: 16,            // tamaño de la red (para pillar al perro)
-      RED_ATRAPA_MS: 2500,      // si te pilla, te deja inmóvil esto (el Gorro de lana lo acorta, igual que la Perrera)
+      RED_ATRAPA_MS: 2500,      // si te pilla, te deja inmóvil esto (el Gorro de lana lo acorta)
       RED_ESPERA_MS: 4500,      // después de lanzar la red, espera esto para volver a lanzarla
       ATAQUE_MS: 350,           // queda quieto mostrando la animación de ataque después de lanzar
       // Silbato: llama perros de manada
@@ -748,7 +734,7 @@ const CONFIG = {
       SPRITE: 'nuevo_tripa_seca', // dibujo 48x48 (src/sprites_tripa_seca.js)
       ESCALA: 1.75,             // un poco más grande que los humanos nuevos (1.5); El Rey Completo (jefe) es mucho más grande
       RADIO: 20,
-      VIDA: 180,                // Perrera 90, Jefe 3000: es un mini jefe
+      VIDA: 180,                // Personal de la Perrera 110, Jefe 3000: es un mini jefe
       VELOCIDAD: 100,           // caminando (Jefe 90)
       DANO: 22,                 // daño al tocarlo
       HUESOS: 10,               // siempre los suelta (está en HUESOS.TIPOS_SIEMPRE)
@@ -1305,7 +1291,7 @@ const CONFIG = {
     panuelo: { CRITICO: 0.04 },
     // Cascabel: más experiencia por hueso
     cascabel: { XP_EXTRA: 0.06 },
-    // Gorro de lana: el barro te frena menos y la Perrera te deja atrapado menos rato
+    // Gorro de lana: el barro te frena menos y la red de la Perrera te deja atrapado menos rato
     gorro: { MENOS_LENTITUD: 0.15 },
 
     // --- Solo en la Terminal de buses ---
@@ -1485,7 +1471,7 @@ const CONFIG = {
           { VIDA: 20 },
           { MENOS_DANO: 0.08 },
           { CURA_CADA_MS: 3000, VIDA: 10 },     // recupera 1 de vida cada 3 s
-          { INAMOVIBLE: 0.5 }                   // ESPECIAL "Inamovible": la Perrera no te atrapa y las embestidas
+          { INAMOVIBLE: 0.5 }                   // ESPECIAL "Inamovible": la red de la Perrera no te atrapa y las embestidas
                                                 // te hacen la mitad de daño (0.5)
         ],
         // Furia: mejora "Mandíbula de hierro" y pega más con poca vida
@@ -1607,7 +1593,7 @@ const CONFIG = {
       }
     },
     // Lengua de intimidación (Chow chow): qué enemigos cuentan como "humanos"
-    LENGUA_HUMANOS: ['borracho', 'drogadicto', 'perrera', 'auxiliar', 'limpiavidrios', 'malandra', 'personalPerrera', 'tripaseca'],
+    LENGUA_HUMANOS: ['borracho', 'drogadicto', 'auxiliar', 'limpiavidrios', 'malandra', 'personalPerrera', 'tripaseca'],
     // Quieto, cabros (Gran danés): qué enemigos cuentan como "perros de manada y rivales"
     SOMBRA_PERROS_TIPOS: ['manada', 'rival', 'bravo']
   },

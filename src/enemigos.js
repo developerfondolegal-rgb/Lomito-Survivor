@@ -10,7 +10,7 @@
 //   3. (Opcional) En src/sprites.js agrega su dibujo con ese mismo id.
 //      Si no tiene dibujo, se ve como un perro rival de su COLOR.
 //   4. En COMPORTAMIENTO puedes reutilizar uno de los existentes:
-//      'perseguir', 'zigzag', 'embestida' o 'atrapar'.
+//      'perseguir', 'zigzag' o 'embestida'.
 //  El orden de esta lista es el orden en que salen en el Game Over.
 // ===============================================================
 const ENEMIGOS = [
@@ -18,7 +18,6 @@ const ENEMIGOS = [
   { id: 'manada',     nombre: 'Manada',      descripcion: 'Perritos rojizos chicos. Llegan en grupo, rápidos y débiles.' },
   { id: 'borracho',   nombre: 'Borracho',    descripcion: 'Persona con botella. Lento, zigzaguea, aguanta mucho y pega fuerte.' },
   { id: 'drogadicto', nombre: 'Drogadicto',  descripcion: 'Persona encorvada verde pálido. Se detiene, avisa con una línea y embiste.' },
-  { id: 'perrera',    nombre: 'Perrera',     descripcion: 'Persona de uniforme azul con lazo. No hace daño, pero te deja atrapado un momento.' },
   // Propios de cada mapa (v0.19; en qué mapa salen: MAPAS en src/config.js)
   { id: 'paloma',     nombre: 'Palomas',     descripcion: 'Bandada de palomas de la plaza. Revolotean en zigzag y picotean.' },
   { id: 'auxiliar',   nombre: 'Auxiliar de micro', descripcion: 'Chaleco amarillo y jockey. Grita "¡suba, suba!" y embiste lejos y fuerte.' },
@@ -32,7 +31,7 @@ const ENEMIGOS = [
   { id: 'malandra', nombre: 'El Malandra', descripcion: 'Peligroso. Se acerca, le brilla el filo y corta en arco. Aléjate o hazte a un lado.' },
   { id: 'perroMalandra', nombre: 'Perro del Malandra', descripcion: 'Perro agresivo del Malandra. Embiste cuando su dueño corta. Sin su dueño se enoja.' },
   // v0.32
-  { id: 'personalPerrera', nombre: 'Personal de la Perrera', descripcion: 'Lanza una red que te deja inmóvil y con el silbato llama perros de manada.' },
+  { id: 'personalPerrera', nombre: 'Personal de la Perrera', descripcion: 'Uniforme y red. Te atrapa con la red y llama a la manada con el silbato.' },
   // v0.33: mini jefe de la noche (evento, src/tripaseca.js)
   { id: 'tripaseca', nombre: 'El Tripa Seca', descripcion: 'Flaco y larguísimo. Te agarra con el brazo y te tira hacia él, o se estira y cruza de golpe.' },
   // v0.41
