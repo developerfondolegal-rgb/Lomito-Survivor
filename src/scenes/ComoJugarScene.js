@@ -38,11 +38,11 @@ function cartasComoJugar(t) {
   return [
     {
       titulo: 'La noche',
-      iconos: ['jefe'],
+      iconos: ['nuevo_jefePlaza'], // v0.52: El Rey Completo
       lineas: [
         ['El reloj parte a las ' + hora(N.HORA_INICIO) + ' y hay que llegar a las ' + hora(N.HORA_FIN) +
           ' (' + N.DURACION_MINUTOS + ' minutos de juego).', blanco],
-        ['Al minuto ' + CONFIG.JEFE.MINUTO + ' (las ' + horaJefeTutorial() + ' en el reloj) aparece el Jefe de la Plaza.', amarillo],
+        ['Al minuto ' + CONFIG.JEFE.MINUTO + ' (las ' + horaJefeTutorial() + ' en el reloj) aparece ' + NOMBRE_JEFE + '.', amarillo],
         ['Para ganar tienes que llegar a las ' + hora(N.HORA_FIN) + ' y además derrotar al Jefe.', verde]
       ]
     },
@@ -207,7 +207,7 @@ class ComoJugarScene extends Phaser.Scene {
         obj = this.add.sprite(x, y, id, 0);
         const alto = obj.height || 16;
         obj.setScale(Math.max(1, Math.min(ESCALA_PIXEL, 56 / alto)));
-        if (id === 'jefe') obj.setScale(ESCALA_PIXEL * 1.1);
+        if (id === 'nuevo_jefePlaza') obj.setScale(2);   // v0.52: El Rey Completo (48x48)
         if (this.anims.exists(id + '_idle')) obj.play(id + '_idle');
       }
       this.capaCarta.push(obj);

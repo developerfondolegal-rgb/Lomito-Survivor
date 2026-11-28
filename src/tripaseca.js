@@ -257,7 +257,7 @@ function lanzarBrazoTripaSeca(escena, en, alcance) {
 }
 
 // Barra de vida de mini jefe arriba al centro (en el lugar de la del Jefe; si están los dos, más abajo).
-// Usa la misma barra que el Jefe de la Plaza (pintarBarraVida, src/jefe.js).
+// Usa la misma barra que El Rey Completo (pintarBarraVida, src/jefe.js).
 // en = null la esconde.
 function dibujarBarraTripaSeca(escena, en) {
   if (!en || !en.active) {

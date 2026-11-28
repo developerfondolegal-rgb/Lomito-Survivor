@@ -1,6 +1,8 @@
 // ===============================================================
-//  JEFE FINAL: "El Jefe de la Plaza"
+//  JEFE FINAL: "El Rey Completo" (antes "El Jefe de la Plaza")
 //  Un perro enorme que aparece al final de la noche.
+//  v0.52: dibujo nuevo animado 'nuevo_jefePlaza' (48x48, src/sprites_jefe_plaza.js),
+//  con idle, caminar, ataque (embestida), aullido, daño y muerte.
 //  Sus números (vida, velocidad, ataques) están en src/config.js (sección JEFE).
 //
 //  Cómo pelea:
@@ -14,8 +16,11 @@
 const COLOR_JEFE_AVISO = 0xff5252;   // rojo: franja de la embestida
 const COLOR_JEFE_AULLIDO = 0xffa726; // naranjo: anillos del aullido
 const COLOR_JEFE_FURIA = 0xff8a80;   // tinte rojizo en furia
-const NOMBRE_JEFE = 'El Jefe de la Plaza';
+const NOMBRE_JEFE = 'El Rey Completo';
+const SPRITE_JEFE = 'nuevo_jefePlaza'; // v0.52: dibujo nuevo (src/sprites_jefe_plaza.js, cargado por src/sprites_nuevos.js)
+const ESCALA_JEFE = 3;                 // 48 x 3 = 144 px, el mismo ancho que el dibujo antiguo
 
+// ANTIGUO: se borra en la limpieza final. (v0.52: ya no se usa; el jefe usa SPRITE_JEFE)
 // Dibujo del jefe (24 x 18). Mismas reglas que src/sprites.js:
 // C = pelaje, c = sombra, L = hocico y guata, S = cicatriz, E = ojo rojo,
 // M = collar, P = púas del collar. Mira hacia la derecha.
@@ -73,8 +78,14 @@ function crearJefe(escena) {
   const pos = escena.posicionFueraDePantalla();
   const lugar = escena.plaza.buscarLibre(pos.x, pos.y, J.RADIO + 6);
 
-  const jefe = agregarSprite(escena, lugar.x, lugar.y, 'jefe');
-  jefe.setScale(ESCALA_PIXEL * J.TAMANO).setDepth(7);
+  // v0.52: dibujo nuevo animado, como los enemigos con SPRITE 'nuevo_...'
+  crearSpritesNuevos(escena); // ya corrió en GameScene.create; aquí solo por si acaso (no repite nada)
+  const jefe = agregarSprite(escena, lugar.x, lugar.y, SPRITE_JEFE);
+  jefe.setScale(ESCALA_JEFE).setDepth(7);
+  jefe.spriteNuevo = true;   // así el daño juega 'dano' y al morir queda su animación de 'muerte' (GameScene)
+  jefe.danoAnimHasta = 0;
+  jefe.aullando = false;     // mientras juega 'aullido' no lo pisa otra animación
+  jefe.anims.play(SPRITE_JEFE + '_idle');
   escena.enemigos.add(jefe);
   ponerChoqueCircular(jefe, J.RADIO);
   jefe.body.mass = 50; // los perros chicos casi no lo empujan
@@ -193,13 +204,17 @@ function actualizarJefe(escena, jefe) {
     }
   }
 
-  // Caminar (y mirar hacia donde va)
-  if (jefe.estado === 'caminar' || jefe.estado === 'embestir') {
-    animarCaminar(jefe, jefe.body.velocity.x, jefe.body.velocity.y);
-  } else if (jefe.anims.isPlaying) {
-    jefe.anims.stop();
-    jefe.setFrame(0);
-  }
+  // Animación (v0.52): caminar o idle, 'ataque' al avisar y embestir, 'dano' al recibir golpe.
+  // Mira hacia donde va (flipX). El 'aullido' lo empieza aullarJefe y nada lo pisa hasta que termina.
+  if (!jefe.aullando) {
+    const v = jefe.body.velocity;
+    const quieto = jefe.estado !== 'caminar' && jefe.estado !== 'embestir';
+    animarSpriteNuevo(jefe, quieto ? 0 : v.x, quieto ? 0 : v.y, {
+      dano: ahora < jefe.danoAnimHasta,
+      ataque: jefe.estado === 'avisarEmbestida' || jefe.estado === 'embestir'
+    });
+  } else if (jefe.body.velocity.x < -5) jefe.setFlipX(true);
+  else if (jefe.body.velocity.x > 5) jefe.setFlipX(false);
 
   // Color: destello blanco al recibir daño, parpadeo al avisar, rojizo en furia
   let tinte = jefe.furia ? 'furia' : 'normal';
@@ -227,6 +242,16 @@ function aullarJefe(escena, jefe) {
   escena.tweens.add({ targets: onda, scale: ESCALA_PIXEL, alpha: 0, duration: 500, onComplete: () => onda.destroy() });
   escena.cameras.main.shake(200, 0.006);
 
+  // v0.52: anima el aullido una vez; recién al terminar vuelve a caminar/idle
+  const clave = jefe.texture.key + '_aullido';
+  if (escena.anims.exists(clave)) {
+    jefe.aullando = true;
+    jefe.anims.play(clave);
+    jefe.once('animationcomplete-' + clave, () => { jefe.aullando = false; });
+    // por si algo corta la animación antes de terminar
+    escena.time.delayedCall(1500, () => { jefe.aullando = false; });
+  }
+
   const tipo = CONFIG.ENEMIGOS.manada ? 'manada' : Object.keys(CONFIG.ENEMIGOS)[0];
   const cuantos = jefe.furia ? J.FURIA_AULLIDO_MANADA : J.AULLIDO_MANADA;
   for (let i = 0; i < cuantos; i++) {
@@ -251,7 +276,7 @@ function dibujarBarraJefe(escena, jefe) {
   });
 }
 
-// v0.33: dibuja una barra de vida de jefe (la usan el Jefe de la Plaza y el
+// v0.33: dibuja una barra de vida de jefe (la usan El Rey Completo y el
 // Tripa Seca, src/tripaseca.js). op: { ancho, alto, x (centro), y, furiaEn, texto }
 function pintarBarraVida(g, texto, ser, op) {
   const ancho = op.ancho;

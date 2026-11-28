@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.51';
+const VERSION_JUEGO = '0.52';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -744,7 +744,7 @@ const CONFIG = {
     tripaseca: {
       COLOR: 0x9a5634,          // no se usa: tiene dibujo propio
       SPRITE: 'nuevo_tripa_seca', // dibujo 48x48 (src/sprites_tripa_seca.js)
-      ESCALA: 1.75,             // un poco más grande que los humanos nuevos (1.5); el Jefe de la Plaza es mucho más grande
+      ESCALA: 1.75,             // un poco más grande que los humanos nuevos (1.5); El Rey Completo (jefe) es mucho más grande
       RADIO: 20,
       VIDA: 180,                // Perrera 90, Jefe 3000: es un mini jefe
       VELOCIDAD: 100,           // caminando (Jefe 90)
@@ -1034,7 +1034,7 @@ const CONFIG = {
     EMPUJE_MS: 280,             // ...y cuánto dura el empujón
     INVULNERABLE_MS: 1000,      // tiempo sin recibir daño después del atropello
     DANO_ENEMIGOS: 99999,       // daño a los enemigos que atropella (99999 = los mata, también a los élites)
-    DANO_JEFE: 200,             // daño al Jefe de la Plaza (a él no lo mata)
+    DANO_JEFE: 200,             // daño a El Rey Completo (jefe) (a él no lo mata)
     GALGO_MARGEN: 8,            // el Galgo es más difícil de atropellar: su zona de choque es 8 px más chica
     GALGO_SPRINT_LISTO: true,   // true = al sonar la bocina, el sprint del Galgo queda listo para esquivar
     BOCINA_VOLUMEN: 0.08        // volumen de la bocina (0 = sin sonido)
@@ -1262,7 +1262,7 @@ const CONFIG = {
   // ---------------------------------------------------------------
   ULTRA_PROBABILIDAD_ENEMIGO: 0.00025, // enemigo normal: 2,5 de cada 10.000 sueltan uno (antes 0.0005; v0.19: la mitad)
   ULTRA_PROBABILIDAD_ELITE: 0.02,     // élite: 2 de cada 100 (antes 0.04; v0.19: la mitad)
-  ULTRA_PROBABILIDAD_JEFE: 0.175,     // Jefe de la Plaza: 17,5 de cada 100 (antes 0.35; v0.19: la mitad)
+  ULTRA_PROBABILIDAD_JEFE: 0.175,     // El Rey Completo (jefe): 17,5 de cada 100 (antes 0.35; v0.19: la mitad)
   ULTRA_DESAFIOS: ['aguanta', 'caceria'], // estos desafíos SIEMPRE dan un ultra raro al cumplirlos
                                           // (además de su recompensa normal). Ids de DESAFIOS
   ULTRA_RECOGER: 24,                  // qué tan cerca tienes que pasar para recogerlo (se suma al RADIO del perro)
@@ -1321,7 +1321,7 @@ const CONFIG = {
 
   // ---------------------------------------------------------------
   //  LA NOCHE (meta de la partida). El código está en src/noche.js
-  //  Ganas si llegas a la HORA_FIN y el Jefe de la Plaza está derrotado.
+  //  Ganas si llegas a la HORA_FIN y El Rey Completo (jefe) está derrotado.
   // ---------------------------------------------------------------
   NOCHE: {
     DURACION_MINUTOS: 10,       // cuánto dura la noche de verdad (10 = 10 minutos jugando)
@@ -1355,13 +1355,13 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
-  //  JEFE FINAL: "El Jefe de la Plaza". Su dibujo y ataques están en src/jefe.js
+  //  JEFE FINAL: "El Rey Completo". Su dibujo y ataques están en src/jefe.js
   // ---------------------------------------------------------------
   JEFE: {
     MINUTO: 9,                  // a qué minuto de la noche aparece
     VIDA: 3000,                 // vida total (la barra grande de arriba)
-    RADIO: 42,                  // tamaño de su zona de choque
-    TAMANO: 2,                  // cuánto más grande se dibuja que un perro normal
+    RADIO: 46,                  // tamaño de su zona de choque (v0.52: 42 -> 46, para el dibujo nuevo)
+    TAMANO: 2,                  // (v0.52: ya no se usa; el dibujo nuevo va a escala fija 3, ESCALA_JEFE en src/jefe.js)
     VELOCIDAD: 90,              // velocidad caminando
     DANO: 20,                   // daño al tocarte
     HUESOS: 40,                 // huesos que suelta al morir
@@ -1401,7 +1401,7 @@ const CONFIG = {
     POR_NIVEL: 1,               // huesitos por cada nivel subido (el nivel 1 no cuenta)
     ENEMIGOS_POR_HUESITO: 10,   // 1 huesito por cada 10 enemigos derrotados
     POR_DESAFIO: 5,             // huesitos por cada mini desafío cumplido
-    POR_JEFE: 20,               // huesitos por derrotar al Jefe de la Plaza
+    POR_JEFE: 20,               // huesitos por derrotar a El Rey Completo (jefe)
     BONUS_AMANECER: 25,         // bonus extra si sobrevives la noche (amanece)
     PRUEBA_TECLA_H: 100,        // modo de prueba: cuántos huesitos da la tecla H en la pantalla de inicio
     GUARDADO: 'lomitoSurvivor_huesitos' // nombre del guardado en el navegador (no lo cambies o se "pierden" los huesitos)
