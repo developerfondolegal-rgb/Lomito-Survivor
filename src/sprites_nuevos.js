@@ -8,7 +8,9 @@
 //  (El Rey Completo, el jefe final; lo usa src/jefe.js, con su animación 'aullido')
 //  (v0.53) sprites_quiltro_bravo.js (Quiltro bravo; también corre en la Jauría)
 //  (v0.56) sprites_auxiliar.js (Cuidador de autos, enemigo de la Terminal; id interno 'auxiliar')
-//  y (v0.57) sprites_senora.js (La Señora y su perrito, enemigos solo de la Plaza).
+//  (v0.57) sprites_senora.js (La Señora y su perrito, enemigos solo de la Plaza)
+//  y (v0.59) sprites_careSapo.js (Care Sapo, mini jefe de la Feria: src/caresapo.js; anims
+//  ataque_patada, ataque_porra, ataque_silbato y ataque_eructo además de 'ataque' = bofetada).
 //  Formato de cada uno: { size (32 o 48), paleta, anims }. Miran a la derecha.
 //  Todavía NO salen en una partida: por ahora solo los usa la galería
 //  de prueba (src/scenes/GaleriaScene.js, se abre con ?galeria=1).
@@ -27,7 +29,11 @@ const SPRITES_NUEVOS_VELOCIDAD = {
   silbato: [6, 0],
   especial: [8, 0],
   ataque_especial: [8, 0], // v0.43: Gato callejero (el salto; src/gato.js deja quieto el cuadro)
-  aullido: [6, 0]          // v0.52: El Rey Completo (src/jefe.js)
+  aullido: [6, 0],         // v0.52: El Rey Completo (src/jefe.js)
+  ataque_patada: [8, 0],   // v0.59: Care Sapo (src/caresapo.js deja quieto el cuadro)
+  ataque_porra: [8, 0],    // v0.59
+  ataque_silbato: [8, 0],  // v0.59
+  ataque_eructo: [8, 0]    // v0.59
 };
 const SPRITES_NUEVOS_ORDEN = ['idle', 'caminar', 'correr', 'ataque', 'especial', 'silbato', 'dano', 'muerte'];
 
@@ -51,6 +57,7 @@ const SPRITES_NUEVOS = {
   nuevo_quiltroBravo: { nombre: 'Quiltro bravo', datos: () => (typeof QUILTRO_BRAVO_SPRITE !== 'undefined' ? QUILTRO_BRAVO_SPRITE : null) }, // v0.53
   nuevo_manada: { nombre: 'Manada', datos: () => (typeof MANADA_SPRITE !== 'undefined' ? MANADA_SPRITE : null) }, // v0.45
   nuevo_jefePlaza: { nombre: 'Jefe de la Plaza', datos: () => (typeof JEFE_PLAZA_SPRITE !== 'undefined' ? JEFE_PLAZA_SPRITE : null) }, // v0.52: El Rey Completo
+  nuevo_careSapo: { nombre: 'Care Sapo', datos: () => (typeof CARE_SAPO_SPRITE !== 'undefined' ? CARE_SAPO_SPRITE : null) }, // v0.59
   nuevo_tripa_seca: { nombre: 'Tripa seca', datos: () => (typeof TRIPA_SECA_SPRITE !== 'undefined' ? TRIPA_SECA_SPRITE : null) },
   nuevo_pastor: { nombre: 'Pastor alemán', datos: () => (typeof PERROS_NUEVOS_SPRITES !== 'undefined' ? PERROS_NUEVOS_SPRITES.pastor || null : null) },
   nuevo_salchicha: { nombre: 'Salchicha', datos: () => (typeof PERROS_NUEVOS_SPRITES !== 'undefined' ? PERROS_NUEVOS_SPRITES.salchicha || null : null) },

@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.57';
+const VERSION_JUEGO = '0.59';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -46,7 +46,7 @@ const CONFIG = {
     PROBABILIDAD_DROP: 1.0,     // probabilidad de que un enemigo común suelte sus huesos (1 = siempre, como antes de v0.21;
                                 // en v0.21 era 0.35). Después se aplica la de la raza (HUESO_PROBABILIDAD) a cada hueso.
                                 // Los jefes, los élites y los TIPOS_SIEMPRE sueltan siempre.
-    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera // enemigos especiales que siempre sueltan sus huesos
+    TIPOS_SIEMPRE: ['personalPerrera', 'tripaseca', 'careSapo'], // v0.33: + El Tripa Seca; v0.54: la perrera ahora es personalPerrera; v0.59: + Care Sapo // enemigos especiales que siempre sueltan sus huesos
     XP_MULT: 0.65               // v0.22: la experiencia de cada hueso se multiplica por esto (HUESO_XP × XP_MULT).
                                 // 0.65 = cada hueso da 35% menos experiencia que en v0.20. 1 = como antes
   },
@@ -809,6 +809,52 @@ const CONFIG = {
       FURIA_BRAZO_ALCANCE: 240, // el brazo llega más lejos...
       FURIA_BRAZO_ESPERA_MS: 1500, // ...y lo lanza más seguido
       FURIA_TINTE: 0xff8a80     // se ve rojizo
+    },
+
+    // --- v0.59: Care Sapo, mini jefe de la Feria ---
+    // NO sale con los enemigos comunes: llega como evento del motor de mini jefes
+    // (sección MINIJEFES.careSapo, más abajo; código en src/minijefes.js y src/caresapo.js).
+    // Números tomados de los que ya hay: Tripa Seca (VIDA 180, VEL 100, DANO 22, brazo 16,
+    // estirón 22), Personal de la Perrera (VIDA 110) y corte del Malandra (18). Todos llevan
+    // los multiplicadores de siempre (fase de la noche, mapa, dificultad y cooperativo; el daño
+    // también DANIO_MOBS_COMUNES_MULT) en crearEnemigo / recibirGolpe: aquí van sin multiplicar.
+    careSapo: {
+      COLOR: 0x4caf50,          // no se usa: tiene dibujo propio
+      SPRITE: 'nuevo_careSapo', // 48x48 (src/sprites_careSapo.js)
+      ESCALA: 2,                // 96 px: más grande que el Tripa (1.75) y que los humanos de 48 (1.5)
+      RADIO: 26,                // área opaca ~1141 px (Tripa 795 px, RADIO 20, escala 1.75)
+      VIDA: 140,                // Tripa 180, Perrera 110
+      VELOCIDAD: 90,            // Tripa 100
+      DANO: 8,                  // al tocarlo pega poco: manda el palo
+      HUESOS: 8,                // Tripa 10 (siempre los suelta: TIPOS_SIEMPRE)
+      PESO: 0,                  // no sale con los enemigos comunes (solo como evento)
+      MAXIMO: 1,                // nunca más de uno a la vez
+      SOLO_EVENTO: true,        // tampoco como élite ni en el círculo de la tecla T (la T lo trae con su aviso)
+      MINIJEFE: true,           // marca para el motor src/minijefes.js y para que Chow chow / Gran danés lo traten como grande
+      COMPORTAMIENTO: 'careSapo',
+      MASA: 20,                 // los perros chicos casi no lo empujan al chocar (igual que el Tripa)
+      MAPAS: ['feria'],
+      // Golpes cercanos: si el perro está a menos de esto desde su borde, elige uno al azar
+      // (ponderado por su _PESO). La dirección se fija al avisar: moverse lo esquiva.
+      CERCA_DISTANCIA: 70,      // desde su borde
+      // Bofetada: rápida y débil
+      BOFETADA_AVISO_MS: 350, BOFETADA_ALCANCE: 60, BOFETADA_ANGULO: 100, BOFETADA_DANO: 9, BOFETADA_PESO: 5,
+      // Patada: arco angosto y largo; si pega, empuja al perro hacia atrás (Inamovible la aguanta)
+      PATADA_AVISO_MS: 450, PATADA_ALCANCE: 85, PATADA_ANGULO: 60, PATADA_DANO: 12, PATADA_PESO: 3,
+      PATADA_EMPUJE_VELOCIDAD: 420, PATADA_EMPUJE_MS: 180,
+      // Porra: aviso largo, arco ancho, la más fuerte
+      PORRA_AVISO_MS: 650, PORRA_ALCANCE: 75, PORRA_ANGULO: 120, PORRA_DANO: 18, PORRA_PESO: 2, // Malandra corta 18
+      ESPERA_ENTRE_ATAQUES_MS: 1000, // después de cualquier ataque espera esto antes del siguiente
+      ATAQUE_MS: 300,           // queda quieto mostrando el golpe
+      // Silbato (media distancia): se detiene, onda amarilla de aviso, y los perros dentro del
+      // radio quedan asustados: no muerden ni ladran (sí se mueven y hacen sprint)
+      SILBATO_CADA_MS: 9000, SILBATO_DISTANCIA_MIN: 100, SILBATO_DISTANCIA_MAX: 380, SILBATO_AVISO_MS: 600,
+      SILBATO_RADIO: 260, SILBATO_ASUSTA_MS: 1500, // el Gorro de lana lo acorta (bonusColeccion('gorro', 'MENOS_LENTITUD'))
+      // Eructo (cerca): aviso corto y deja una nube verde delante que daña a cada rato
+      ERUCTO_CADA_MS: 11000, ERUCTO_DISTANCIA_MAX: 240, ERUCTO_AVISO_MS: 500,
+      NUBE_RADIO: 80, NUBE_MS: 2500, NUBE_TICK_MS: 600, NUBE_DANO: 4, NUBE_DISTANCIA: 70,
+      // Furia: bajo la mitad de la vida, más rápido y con esperas más cortas
+      FURIA_EN: 0.5, FURIA_VELOCIDAD_MULT: 1.2, FURIA_ESPERA_MULT: 0.7, FURIA_TINTE: 0xff8a80
     }
   },
 
@@ -1113,6 +1159,31 @@ const CONFIG = {
     VECES_POR_NOCHE: 1,         // cuántas veces llega por noche
     AVISO_MS: 2500,             // cuánto se ve el aviso antes de que aparezca
     MAPAS: ['plaza', 'terminal', 'feria'] // todos los mapas (si se agrega uno nuevo, súmalo aquí)
+  },
+
+  // ---------------------------------------------------------------
+  //  MINI JEFES (nuevo en v0.59, src/minijefes.js): motor genérico de los
+  //  mini jefes que llegan como evento de la noche (con aviso y barra de vida).
+  //  Una clave por mini jefe (el id es el de CONFIG.ENEMIGOS); sus números de
+  //  pelea están en ENEMIGOS.<id>. El Tripa Seca NO usa este motor (TRIPA_SECA,
+  //  arriba), pero nunca llegan dos mini jefes a la vez (ni encima de él).
+  //  Tecla de prueba: T (trae los del mapa actual, con su aviso)
+  // ---------------------------------------------------------------
+  MINIJEFES: {
+    ACTIVO: true,             // false = ningún mini jefe nuevo aparece (El Tripa Seca se maneja aparte en TRIPA_SECA)
+    REINTENTO_MS: 2500,       // si no puede llegar (otro evento o mini jefe), reintenta a este rato
+    BARRA_SEPARACION: 40,     // px entre una barra de vida de mini jefe y la siguiente
+    careSapo: {
+      DESDE_SEGUNDOS: 150,    // desde las 2:30...
+      VARIACION_SEGUNDOS: 20, // ...hasta las 2:50, al azar (la Perrera sale 3:30 y el Malandra 3:00 en la Feria)
+      HASTA_SEGUNDOS: 420,    // si no pudo llegar antes de las 7:00, ya no viene esa noche
+      VECES_POR_NOCHE: 1,     // cuántas veces llega por noche
+      AVISO_MS: 2500,         // cuánto se ve el aviso antes de que aparezca
+      NOMBRE: 'Care Sapo',    // en la barra de vida
+      TEXTO_AVISO: 'Se oye un silbato...',
+      COLOR: '#a5d6a7',       // del aviso y del nombre en la barra
+      MAPAS: ['feria']
+    }
   },
 
   // ---------------------------------------------------------------

@@ -226,6 +226,7 @@ class GameScene extends Phaser.Scene {
     // Ataques secundarios, evoluciones y el curao al volante (src/ataques.js)
     iniciarAtaques(this);
     iniciarTripaSeca(this); // v0.33: El Tripa Seca, mini jefe de la noche (src/tripaseca.js)
+    iniciarMiniJefes(this); // v0.59: motor de mini jefes (Care Sapo; src/minijefes.js)
 
     // Cooperativo local (src/coop.js): segundo perro y cámara compartida. En 1 jugador no hace nada.
     iniciarCoop(this);
@@ -356,6 +357,7 @@ class GameScene extends Phaser.Scene {
     this.moverAguasJabon(delta);  // v0.30: agua jabonosa del limpiavidrios
     this.moverRedes(delta);       // v0.32: red del Personal de la Perrera
     moverBotellas(this, delta);   // v0.37: botellas del borracho (src/borracho.js)
+    moverNubesGas(this, delta);   // v0.59: nube del eructo del Care Sapo (src/minijefes.js)
     if (this.jefeVivo() && !this.amaneciendo) actualizarJefe(this, this.jefe);
     frenarEnemigosEnBarro(this);
     frenarEnemigosChow(this);     // v0.35: Nube de pelo y Lengua de intimidación (src/chowchow.js)
@@ -387,6 +389,7 @@ class GameScene extends Phaser.Scene {
     actualizarJauria(this, delta);
     if (this.gameOver) return;
     actualizarTripaSeca(this, delta); // v0.33: llega una vez por noche (src/tripaseca.js)
+    actualizarMiniJefes(this, delta); // v0.59: mini jefes del motor, como el Care Sapo (src/minijefes.js)
 
     // Enemigo élite cada cierto tiempo (al amanecer ya no llegan más)
     if (this.tiempoSobrevivido >= this.proximoElite) {
@@ -693,8 +696,10 @@ class GameScene extends Phaser.Scene {
 
   // No puede atacar dentro de la Zona de miedo ni durante el desafío "Sin morder"
   // (cooperativo: tampoco si el perro está caído)
+  // (v0.59: tampoco mientras está asustado por el silbato del Care Sapo, perro.asustadoHasta)
   puedeAtacar() {
-    return !this.perro.caido && !this.efectoZona.miedo && !desafioSinAtacar(this);
+    return !this.perro.caido && !this.efectoZona.miedo && !desafioSinAtacar(this) &&
+      !(this.tiempoSobrevivido < (this.perro.asustadoHasta || 0)); // v0.59
   }
 
   // Cargar el poder (si tiene espera). No carga mientras está en sprint.
@@ -831,6 +836,7 @@ class GameScene extends Phaser.Scene {
     this.avisos.clear();
     this.brillos.clear();
     this.dibujarMojados(ahora);
+    this.dibujarAsustados(ahora); // v0.59
 
     this.enemigos.getChildren().forEach((enemigo) => {
       const cfg = enemigo.cfg;
@@ -841,6 +847,10 @@ class GameScene extends Phaser.Scene {
 
       if (cfg.COMPORTAMIENTO === 'tripaseca' && (ahora < enemigo.empujadoHasta || ahora < enemigo.aturdidoHasta ||
         ahora < enemigo.huyendoHasta)) cortarAtaqueTripaSeca(this, enemigo); // v0.33: vuelve a su forma
+      if (cfg.MINIJEFE && (ahora < enemigo.empujadoHasta || ahora < enemigo.aturdidoHasta ||
+        ahora < enemigo.huyendoHasta)) { // v0.59: mini jefes del motor (src/minijefes.js)
+        if (cfg.COMPORTAMIENTO === 'careSapo') cortarAtaqueCareSapo(this, enemigo);
+      }
       if (ahora < enemigo.empujadoHasta) {
         // Lo empujó un ladrido: lo dejamos volar un momento
         enemigo.estado = 'acercarse';
@@ -866,6 +876,8 @@ class GameScene extends Phaser.Scene {
         avisando = this.moverPersonalPerrera(enemigo, ahora); // v0.32
       } else if (cfg.COMPORTAMIENTO === 'tripaseca') {
         avisando = moverTripaSeca(this, enemigo, ahora); // v0.33 (src/tripaseca.js)
+      } else if (cfg.COMPORTAMIENTO === 'careSapo') {
+        avisando = moverCareSapo(this, enemigo, ahora); // v0.59 (src/caresapo.js)
       } else if (cfg.COMPORTAMIENTO === 'acompanante') {
         this.moverAcompanante(enemigo, ahora); // v0.30 (perro del limpiavidrios y, v0.31, del Malandra)
       } else if (cfg.COMPORTAMIENTO === 'pandilla') {
@@ -890,6 +902,8 @@ class GameScene extends Phaser.Scene {
           // v0.37: el borracho levanta la botella y pega (src/borracho.js)
         } else if (animarGato(this, enemigo, ahora)) {
           // v0.43: el gato se agacha y salta (src/gato.js)
+        } else if (animarCareSapo(this, enemigo, ahora)) {
+          // v0.59: el Care Sapo avisa y pega con el cuadro de cada ataque (src/caresapo.js)
         } else if (enemigo.estado === 'silbar' && !dano && this.anims.exists(enemigo.texture.key + '_silbato')) {
           // v0.32: Personal de la Perrera tocando el silbato
           const clave = enemigo.texture.key + '_silbato';
@@ -1360,6 +1374,15 @@ class GameScene extends Phaser.Scene {
     });
   }
 
+  // v0.59: anillo amarillo en los pies del perro asustado (silbato del Care Sapo: no muerde ni ladra)
+  dibujarAsustados(ahora) {
+    this.perrosEnJuego().forEach((perro) => {
+      if (!(ahora < (perro.asustadoHasta || 0)) || perro.caido) return;
+      this.avisos.lineStyle(3, 0xfff176, Math.floor(ahora / 150) % 2 === 0 ? 0.85 : 0.55);
+      this.avisos.strokeEllipse(perro.x, perro.y + 14, 58, 20);
+    });
+  }
+
   // Los perros de la partida (1 o 2 en cooperativo)
   perrosEnJuego() {
     return this.jugador2 && this.perrosCoop ? this.perrosCoop : [this.perro];
@@ -1710,6 +1733,7 @@ class GameScene extends Phaser.Scene {
     const tipos = Object.keys(CONFIG.ENEMIGOS).filter((id) => this.enemigoDelMapa(id) &&
       !CONFIG.ENEMIGOS[id].SOLO_CON_DUENO && !CONFIG.ENEMIGOS[id].SOLO_EVENTO);
     pruebaTripaSeca(this); // v0.33: el Tripa Seca llega con su aviso (src/tripaseca.js)
+    pruebaMiniJefes(this); // v0.59: los mini jefes del mapa llegan con su aviso (src/minijefes.js)
     tipos.forEach((tipo, i) => {
       const angulo = (i / tipos.length) * Math.PI * 2;
       const x = Phaser.Math.Clamp(this.perro.x + Math.cos(angulo) * 220, 20, CONFIG.MAPA_ANCHO - 20);
@@ -2826,6 +2850,7 @@ class GameScene extends Phaser.Scene {
     (this.redes || []).forEach((r) => r.g.destroy()); // v0.32: redes del Personal de la Perrera
     this.redes = [];
     limpiarBotellas(this);        // v0.37: botellas del borracho
+    limpiarMiniJefes(this);       // v0.59: barras, avisos y nubes de los mini jefes (src/minijefes.js)
     if (this.coop) {
       // Cooperativo: lo mismo con lo de J2 y el círculo de revivir (src/coop.js)
       conJugador2(this, () => {

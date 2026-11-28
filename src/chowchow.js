@@ -50,7 +50,7 @@ function rugirChow(escena) {
   escena.enemigos.getChildren().slice().forEach((en) => {
     if (!en.active) return;
     if (Phaser.Math.Distance.Between(p.x, p.y, en.x, en.y) > radio + (en.radio || 0)) return;
-    const grande = en.esJefe || (en.cfg && en.cfg.COMPORTAMIENTO === 'tripaseca');
+    const grande = en.esJefe || (en.cfg && en.cfg.COMPORTAMIENTO === 'tripaseca') || (en.cfg && en.cfg.MINIJEFE); // v0.59: + mini jefes
     if (grande) {
       escena.danarEnemigo(en, (B.RUGIDO_DANO_JEFE || 0) + danoLeon); // no huyen: les duele
       return;

@@ -91,7 +91,7 @@ function cartasComoJugar(t) {
     },
     {
       titulo: 'Peligros de la noche',
-      iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla', 'nuevo_tripa_seca'],
+      iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla', 'nuevo_tripa_seca', 'nuevo_careSapo'], // v0.59: + Care Sapo
       lineas: [
         ['La noche se pone más difícil por fases: ' + fases + '.', blanco],
         ['El curao al volante (aviso rojo) y la jauría (carril amarillo): ¡sal del camino!', rojo],
@@ -100,7 +100,8 @@ function cartasComoJugar(t) {
         ['Después llegan otros: el Limpiavidrios y su perro te mojan y te dejan lento (Plaza y Terminal); ' +
           'El Malandra corta con su cuchilla, aléjate cuando brille el filo (Feria); ' +
           'la Señora da carterazos y su perrito te embiste (Plaza); ' +
-          'y El Tripa Seca es un mini jefe de brazos largos.', amarillo]
+          'El Tripa Seca es un mini jefe de brazos largos; ' +
+          'y el Care Sapo, mini jefe de la Feria, asusta con su silbato.', amarillo] // v0.59
       ]
     },
     {

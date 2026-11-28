@@ -193,8 +193,11 @@ function actualizarDesafios(escena, delta) {
       '   ·   quedan ' + segundosRestantes(escena, d) + ' s');
     escena.textoDesafio.setColor(d.hasta - ahora < 10000 && Math.floor(ahora / 300) % 2 === 0 ? '#ff8a80' : '#ffe082');
     // si está la barra del jefe (o, v0.33, la del Tripa Seca, src/tripaseca.js), más abajo
+    // (v0.59: con varias barras de mini jefe sin el Jefe, debajo de la última; src/minijefes.js)
     const conBarra = escena.jefeVivo() || (typeof tripaSecaViva === 'function' && !!tripaSecaViva(escena));
-    escena.textoDesafio.setY(conBarra ? 90 : 72);
+    const barras = typeof cantidadBarrasMiniJefes === 'function' ? cantidadBarrasMiniJefes(escena) : 0;
+    const extra = !escena.jefeVivo() && barras > 1 ? (barras - 1) * ((CONFIG.MINIJEFES || {}).BARRA_SEPARACION || 40) : 0;
+    escena.textoDesafio.setY((conBarra || barras > 0 ? 90 : 72) + extra);
     escena.textoDesafio.setVisible(true);
     dibujarFlechasDesafio(escena, d);
   }

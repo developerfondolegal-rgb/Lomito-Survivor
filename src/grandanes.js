@@ -93,7 +93,7 @@ function frenarEnemigosGranDanes(escena) {
   const perrosTipos = CONFIG.ARBOL.SOMBRA_PERROS_TIPOS || [];
   escena.enemigos.getChildren().forEach((en) => {
     if (!en.active || !en.body || ahora < en.empujadoHasta) return;
-    const grande = en.esJefe || (en.cfg && en.cfg.COMPORTAMIENTO === 'tripaseca');
+    const grande = en.esJefe || (en.cfg && en.cfg.COMPORTAMIENTO === 'tripaseca') || (en.cfg && en.cfg.MINIJEFE); // v0.59: + mini jefes
     let lentitud = 0;
     conos.forEach((c) => {
       if (!dentroDelCono(c, en)) return;
