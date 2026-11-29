@@ -2614,7 +2614,8 @@ class GameScene extends Phaser.Scene {
       subtitulo: subtitulo.toUpperCase(),
       cartas: opciones.map((op) => datosCartaV2(this, op)), // filasCartaV2 + nombresLedsV2 (src/cartas_v2.js)
       equipo: equipoV2(this),
-      espaciosUsados: espaciosAtaqueUsados(this)
+      espaciosUsados: espaciosAtaqueUsados(this),
+      razaId: this.razaId // v0.68: la mascota (en cooperativo, la raza de quien elige; fuera de conJugador2 ya no vale para J2)
     };
     const v2 = mostrarCartasV2(this, opciones, this.datosCartasV2);
     this.cartas = opciones.slice();

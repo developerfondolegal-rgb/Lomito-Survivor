@@ -23,9 +23,51 @@
 // CARTAS_V2_DEF). Ejemplo: grunido: { onom: '¡GRRR!', cara: [6, 5, 3.4, 0.9, 'enojado'], efecto: 'ondas' }
 const CARTAS_V2_EXTRA = {};
 
+// v0.68: fondos de mapas nuevos (o retoques de uno existente) mientras no se regenere
+// src/cartas_v2_datos.js, que NO se edita a mano. Se mezclan encima de FONDOS_CARTAS al cargar.
+// Ejemplo: cerro: { nombre: 'El cerro', cielo: ['#..', '#..', '#..'], sol: ['#..', '#..'], piso: '#..', ...,
+//          objetos: [{ id: 'arbol', x: -14, y: 332, k: 7 }] }   (lo que falte lo pone el barrio: completarFondoV2)
+const FONDOS_CARTAS_EXTRA = {};
+Object.keys(FONDOS_CARTAS_EXTRA).forEach((id) => {
+  FONDOS_CARTAS[id] = Object.assign({}, FONDOS_CARTAS[id] || {}, FONDOS_CARTAS_EXTRA[id]);
+});
+
 // ===============================================================
 //  PARTE A — pura
 // ===============================================================
+
+// v0.68: fondo de la pantalla de cartas del mapa en que se juega. Sin entrada (mapa generado,
+// mapa futuro, id inventado o undefined) = el barrio neón, sin error ni aviso.
+// CONFIG.CARTAS_V2.FONDO_POR_MAPA = false = siempre el barrio.
+function fondoCartasV2(mapaId) {
+  const C = CONFIG.CARTAS_V2 || {};
+  const tiene = C.FONDO_POR_MAPA !== false && typeof mapaId === 'string' &&
+    Object.prototype.hasOwnProperty.call(FONDOS_CARTAS, mapaId) && FONDOS_CARTAS[mapaId];
+  return tiene ? FONDOS_CARTAS[mapaId] : FONDOS_CARTAS.barrio;
+}
+
+// Lo que es propio de cada fondo y NO se hereda del barrio si falta (skyline, franja amarilla,
+// colores derivados del piso, props): sin 'edificios' = franja de horizonte; sin 'piso_hi' = 'piso'.
+const FONDO_V2_PROPIO = ['nombre', 'edificios', 'edificio', 'ventanas', 'franja_seguridad', 'piso_h0', 'piso_hi', 'props'];
+
+// Una entrada de FONDOS_CARTAS con todo lo que la función de dibujo lee. Lo que falte (cielo,
+// sol, piso, chispas, rayos, objetos...) sale del barrio. 'sol: null' es a propósito (reloj).
+// Sin 'props': solo los huesos del barrio (marca del juego, en todos los mapas: fondos_mapa.py).
+function completarFondoV2(entrada) {
+  const e = entrada && typeof entrada === 'object' ? entrada : {};
+  const b = FONDOS_CARTAS.barrio || {};
+  const f = {};
+  Object.keys(b).forEach((k) => { if (FONDO_V2_PROPIO.indexOf(k) < 0) f[k] = b[k]; });
+  Object.keys(e).forEach((k) => { if (e[k] !== undefined) f[k] = e[k]; });
+  if (!Array.isArray(f.cielo) || f.cielo.length < 3) f.cielo = b.cielo || ['#0a0620', '#1e0a34', '#320e48'];
+  if (f.sol !== null && (!Array.isArray(f.sol) || f.sol.length < 2)) f.sol = b.sol || null;
+  if (!Array.isArray(f.chispas) || !f.chispas.length) f.chispas = b.chispas || ['#ffffff'];
+  if (!Array.isArray(f.objetos)) f.objetos = b.objetos || [];
+  if (!Array.isArray(f.props)) f.props = (b.props || []).filter((p) => p.id === 'hueso');
+  ['piso', 'horizonte', 'halo', 'sombra_horizonte', 'rayos'].forEach((k) => { if (typeof f[k] !== 'string') f[k] = b[k] || '#ffffff'; });
+  if (!f.nombre) f.nombre = 'fondo';
+  return f;
+}
 
 // 'ataque' | 'mejora' | 'fusion' | 'evolucion' a partir de la opción de carta del juego
 function tipoCartaV2(op) {
@@ -1256,6 +1298,7 @@ function enfocarCartaV2(escena, i) {
   });
   capa.cartasCont.bringToTop(capa.cartas[i].raiz);
   marcarEquipoV2(escena, capa.cartas[i]);
+  reaccionHoverMascotaV2(escena, i); // v0.68: la mascota mira, salta un poquito y a veces pregunta
 }
 
 function desenfocarCartaV2(escena) {
@@ -1446,7 +1489,8 @@ function texturaFondoV2(escena, fondo, clave) {
       ctx.fillStyle = fondo.edificio || '#120a28';
       ctx.fillRect(x0, hz - h, w, h);
       (ven || []).forEach(([vx, vy]) => {
-        ctx.fillStyle = (vx + vy) % 3 ? fondo.ventanas[0] : fondo.ventanas[1];
+        const vent = fondo.ventanas || ['#ffcf5a', '#6ad4ff']; // las del barrio, si un skyline nuevo no trae las suyas
+        ctx.fillStyle = (vx + vy) % 3 ? vent[0] : vent[1];
         ctx.fillRect(x0 + vx, hz - h + vy, 3, 3);
       });
     });
@@ -1504,12 +1548,16 @@ function texturaRayosFondoV2(escena) {
   c.tex.refresh();
 }
 
-// Dibuja el fondo de la pantalla de cartas a partir de una entrada de FONDOS_CARTAS (genérico: sin if por mapa)
-function crearFondoCartasV2(escena, fondo) {
+// Dibuja el fondo de la pantalla de cartas a partir de una entrada de FONDOS_CARTAS (genérico: sin if por mapa;
+// lo que cambia entre mapas son solo DATOS: cielo, sol o reloj (sol: null), skyline ('edificios'), franja de
+// seguridad ('franja_seguridad'), objetos, props, chispas y rayos). La textura quieta se genera UNA vez por mapa
+// ('cv2_fondo_<mapa>'): al reabrir las cartas en el mismo mapa no se vuelve a dibujar.
+function crearFondoCartasV2(escena, entrada) {
   const C = CONFIG.CARTAS_V2;
   const capa = escena.capaCartasV2;
   const w = escena.scale.width, h = escena.scale.height;
-  const clave = 'cv2_fondo_' + claveFondoV2(fondo);
+  const clave = 'cv2_fondo_' + claveFondoV2(entrada || {});
+  const fondo = completarFondoV2(entrada); // v0.68: una entrada incompleta no revienta (lo que falte, del barrio)
   texturaFondoV2(escena, fondo, clave);
   texturaRayosFondoV2(escena);
   const velo = escena.add.rectangle(w / 2, h / 2, w, h, 0x000000, C.VELO_ALPHA);
@@ -1735,6 +1783,7 @@ function cerrarCartasV2(escena) {
   const capa = escena.capaCartasV2;
   // v0.67: los pools de una apertura que no llegó a usarse se van con ella
   if (escena.efectosV2 && !escena.efectosV2.activo) cerrarEfectosV2(escena);
+  if (escena.mascotaV2 && !escena.mascotaV2.enEfectos) cerrarMascotaV2(escena, escena.mascotaV2); // v0.68
   if (!capa) return;
   capa.tweens.forEach((tw) => { if (tw) tw.stop(); });
   capa.tweens = [];
@@ -1752,7 +1801,7 @@ function cerrarCartasV2(escena) {
 function mostrarCartasV2(escena, opciones, datos) {
   crearTexturasCartasV2(escena);
   const capa = abrirCapaCartasV2(escena);
-  crearFondoCartasV2(escena, FONDOS_CARTAS.barrio); // v0.68: FONDOS_CARTAS[mapaId] || FONDOS_CARTAS.barrio
+  crearFondoCartasV2(escena, fondoCartasV2(escena.mapaId)); // v0.68: el fondo del mapa (sin entrada = barrio neón)
   // rayos del fondo detrás de la carta de fusión/evolución (si hay), si no detrás de la del medio
   const pos = posicionesCartasV2(opciones.length, escena.scale.width);
   const dorada = opciones.findIndex((o) => o.fusion || o.evolucion);
@@ -1763,6 +1812,7 @@ function mostrarCartasV2(escena, opciones, datos) {
   capa.raiz.add(capa.cartasCont);
   opciones.forEach((op, i) => crearCartaV2(escena, op, i, pos[i].x, pos[i].y, pos[i].giro, datos.cartas[i]));
   crearFranjaEquipoV2(escena, datos.equipo);
+  crearMascotaCartasV2(escena, datos); // v0.68: el perro que elige, abajo a la izquierda (debajo de la franja)
   terminarCapaCartasV2(escena);
   crearPoolsCartasV2(escena); // v0.67: pedazos, confeti y globos de la elección (escondidos hasta elegir)
   return { raiz: capa.raiz, posiciones: pos };
@@ -1916,6 +1966,7 @@ function introCartasV2(escena, cartas, opciones) {
     capa.fondo.rayos.setAlpha(0);
     tw({ targets: capa.fondo.rayos, alpha: 1, delay: L.rayos[0], duration: L.rayos[1] - L.rayos[0], ease: 'Linear' });
   }
+  entrarMascotaV2(escena, L.factor); // v0.68: la mascota asoma desde abajo (intro.gif: 1,6-2,0 s)
   if (capa.franja) {
     capa.franja.y = C.INTRO_FRANJA_SUBE;
     tw({ targets: capa.franja, y: 0, delay: L.franja[0], duration: L.franja[1] - L.franja[0], ease: 'Back.easeOut' });
@@ -2003,6 +2054,7 @@ function separarEfectosV2(escena) {
     capa.franja = null;
     capa.casilleros = [];
   }
+  separarMascotaV2(escena, ef); // v0.68: debajo de la franja, termina su salto encima del juego
 }
 
 // ---------------- Elegir ----------------
@@ -2037,6 +2089,7 @@ function elegirAnimadoV2(escena, indice, despues) {
   capa.tweens.push(escena.tweens.add({ targets: carta.flash, alpha: 0, duration: L.anticipacion, ease: 'Linear' }));
   capa.tweens.push(escena.tweens.add({ targets: carta.raiz, alpha: 0, delay: L.anticipacion / 2, duration: L.anticipacion / 2, ease: 'Linear' }));
 
+  saltoElegirMascotaV2(escena); // v0.68: salto alto y globo con una frase
   separarEfectosV2(escena);
 
   // las otras cartas caen fuera de pantalla (se pasan a la raíz de efectos, debajo de todo)
@@ -2226,7 +2279,9 @@ function actualizarEfectosV2(escena, delta) {
   });
 
   // la franja se va al final
-  if (ef.franja) ef.franja.setAlpha(1 - triV2(t, C.FRANJA_SALE_S[0], C.FRANJA_SALE_S[1]));
+  const sale = 1 - triV2(t, C.FRANJA_SALE_S[0], C.FRANJA_SALE_S[1]);
+  if (ef.franja) ef.franja.setAlpha(sale);
+  if (ef.mascota && ef.mascota.cont.scene) ef.mascota.cont.setAlpha(sale); // v0.68: la mascota se va con la franja
 }
 
 // Destruye la raíz de efectos (al terminar, al reabrir cartas, al morir o al salir de la escena)
@@ -2234,6 +2289,8 @@ function cerrarEfectosV2(escena) {
   const ef = escena && escena.efectosV2;
   if (!ef) return;
   escena.efectosV2 = null;
+  cerrarMascotaV2(escena, ef.mascota); // v0.68: la mascota terminó su salto encima del juego
+  ef.mascota = null;
   try {
     if (escena.tweens) {
       if (ef.estrella) escena.tweens.killTweensOf(ef.estrella);
@@ -2245,4 +2302,223 @@ function cerrarEfectosV2(escena) {
   }
   ef.otras = [];
   ef.casilleros = [];
+}
+
+// ===============================================================
+//  PARTE D (v0.68) — mascota: el perro que elige, abajo a la izquierda
+//  Referencia: escena_v2.py (mascota) y NOTAS_v2.md ("Mascota"). Números en CONFIG.CARTAS_V2.MASCOTA_*.
+//  Se asoma por detrás de la franja "Tu equipo" (debajo de ella en la raíz, encima del fondo), mira a
+//  las cartas, salta un poquito al cambiar de carta y salta alto al elegir. Todo con tweens y un
+//  temporizador (la animación 'idle' queda en pausa con anims.pauseAll mientras se eligen cartas).
+//  Al elegir pasa a la raíz de efectos junto con la franja (vive hasta ELEGIR_MS y se va con ella).
+// ===============================================================
+
+// Crea la mascota. datos.razaId se capturó DENTRO de mostrarCartasPerro (en cooperativo, dentro de
+// conJugador2: la raza de quien elige). Sin sprite o con error: sin mascota y sin error.
+function crearMascotaCartasV2(escena, datos) {
+  const C = CONFIG.CARTAS_V2;
+  const capa = escena.capaCartasV2;
+  cerrarMascotaV2(escena, escena.mascotaV2);
+  if (!capa || !datos || !datos.razaId || typeof dibujarPerro !== 'function') return null;
+  let M = null;
+  let sprite = null;
+  try {
+    sprite = dibujarPerro(escena, 0, 0, datos.razaId);
+    if (!sprite || !sprite.frame) { if (sprite && sprite.destroy) sprite.destroy(); return null; }
+    if (sprite.anims) sprite.anims.stop(); // se mueve con tweens; el cuadro se cambia a mano
+    const altoCuadro = sprite.frame.realHeight || sprite.height || 32;
+    const escala = Math.min(RAZAS_SPRITE_ESCALA, C.MASCOTA_ALTO_MAX / altoCuadro);
+    sprite.setOrigin(0.5, 1).setScale(escala).setPosition(0, 0);
+    if ((C.MASCOTA_MIRA_IZQUIERDA || []).indexOf(datos.razaId) >= 0) sprite.setFlipX(true); // que mire a las cartas
+    const ancho = (sprite.frame.realWidth || 32) * escala, alto = altoCuadro * escala;
+    const x = C.MASCOTA_X + (escena.scale.width - 960) / 2;
+    const cont = escena.add.container(x, C.MASCOTA_PIES_Y);
+    const S = C.MASCOTA_SOMBRA;
+    const sombra = escena.add.ellipse(0, 0, ancho * S[0], S[1], 0x000000, S[2]);
+    const cuerpo = escena.add.container(0, 0);          // balanceo y ladeo (giran desde los pies)
+    const salto = escena.add.container(0, 0, [sprite]); // saltos
+    cuerpo.add(salto);
+    // globo (uno solo, se reusa): Press Start 2P 14 sobre la cabeza
+    const G = C.GLOBO_MASCOTA;
+    const gg = escena.add.graphics();
+    const gt = textoV2(escena, 0, 1, ' ', 'titulo', G.TAM, G.LETRA).setOrigin(0.5);
+    const globo = escena.add.container(G.DX, -alto + G.DY, [gg, gt]).setAngle(G.GIRO).setVisible(false);
+    cont.add([sombra, cuerpo, globo]);
+    M = {
+      cont, cuerpo, salto, sprite, sombra, globo: { cont: globo, g: gg, t: gt }, ancho, alto, escala,
+      razaId: datos.razaId, limitado: capa.limitado, tweens: [], timer: null, globoTimer: null,
+      ultimoGlobo: -Infinity, eligio: false, enEfectos: false, entra: null, ojos: null, ojosCont: null
+    };
+    // debajo de la franja (si ya está), encima del fondo y de las cartas
+    const i = capa.franja ? capa.raiz.getIndex(capa.franja) : -1;
+    if (i >= 0) capa.raiz.addAt(cont, i);
+    else capa.raiz.add(cont);
+    escena.mascotaV2 = M;
+    // balanceo vertical (seno de ~2 s) y ladeo de ±2°
+    const B = C.MASCOTA_BALANCEO, L = C.MASCOTA_LADEO;
+    cuerpo.y = B[0];
+    cuerpo.angle = -L[0];
+    M.tweens.push(escena.tweens.add({ targets: cuerpo, y: -B[0], duration: B[1] / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
+    M.tweens.push(escena.tweens.add({ targets: cuerpo, angle: L[0], duration: L[1] / 2, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }));
+    // cuadros de 'idle' a mano (la animación global está en pausa)
+    const anim = escena.anims.get(sprite.texture.key + '_idle');
+    const cuadros = anim && anim.frames ? anim.frames.map((f) => f.frame && f.frame.name).filter((n) => n !== undefined && n !== null) : [];
+    if (cuadros.length > 1) {
+      let k = 0;
+      sprite.setFrame(cuadros[0]);
+      M.timer = escena.time.addEvent({ delay: C.MASCOTA_CUADRO_MS, loop: true, callback: () => {
+        if (!sprite.scene) return;
+        k = (k + 1) % cuadros.length;
+        sprite.setFrame(cuadros[k]);
+      } });
+    }
+    // ojos saltones encima (solo si la raza trae sus coordenadas en OJOS_MASCOTA, y no en celular)
+    if (!M.limitado && C.OJOS_MASCOTA && C.OJOS_MASCOTA[datos.razaId]) {
+      M.ojosCont = escena.add.container(0, -alto / 2);
+      salto.add(M.ojosCont);
+      ojosMascotaV2(escena, M, null);
+    }
+    sinScrollV2(cont);
+    return M;
+  } catch (e) {
+    if (M) cerrarMascotaV2(escena, M);
+    else if (sprite && sprite.scene) sprite.destroy();
+    return null;
+  }
+}
+
+// Dibuja (o vuelve a dibujar) los ojos de OJOS_MASCOTA mirando hacia la carta (con tope de OJOS_MASCOTA_TOPE px)
+function ojosMascotaV2(escena, M, carta) {
+  const C = CONFIG.CARTAS_V2;
+  const o = C.OJOS_MASCOTA && C.OJOS_MASCOTA[M.razaId];
+  if (!o || !M.ojosCont) return;
+  if (M.ojos && M.ojos.g) M.ojos.g.destroy();
+  const fw = M.sprite.frame.realWidth || 32;
+  const ox = M.sprite.flipX ? fw - o[0] : o[0];
+  let mirar = null;
+  if (carta) {
+    const rr = Math.max(4, Math.floor(o[3] * M.escala * 0.9 + 3));
+    const libre = Math.max(1, rr - Math.max(2, Math.floor(rr / 2)));
+    const dx = carta.x - M.cont.x, dy = carta.y - (M.cont.y - M.alto / 2);
+    const d = Math.sqrt(dx * dx + dy * dy) || 1;
+    const f = Math.min(1, C.OJOS_MASCOTA_TOPE / libre);
+    mirar = [dx / d * f, dy / d * f];
+  }
+  M.ojos = ojosV2(escena, M.ojosCont, M.escala, [ox, o[1], o[2], o[3], 'normal', mirar], M.ancho, M.alto);
+  if (M.ojos && M.ojos.g) M.ojos.g.setScrollFactor(0);
+}
+
+// Entrada de la intro: asoma desde abajo con Back.easeOut (f = factor de la intro: corta si vienen encadenadas)
+function entrarMascotaV2(escena, f) {
+  const C = CONFIG.CARTAS_V2;
+  const M = escena.mascotaV2;
+  if (!M || M.enEfectos) return;
+  const base = C.MASCOTA_PIES_Y;
+  M.cont.y = base + C.MASCOTA_ENTRA_SUBE;
+  M.cont.setVisible(false);
+  M.entra = escena.tweens.add({
+    targets: M.cont, y: base, delay: C.MASCOTA_ENTRA_INICIO_MS * f, duration: C.MASCOTA_ENTRA_MS * f, ease: 'Back.easeOut',
+    onStart: () => M.cont.setVisible(true), onComplete: () => { M.entra = null; }
+  });
+  M.tweens.push(M.entra);
+}
+
+// Si la entrada no terminó (se eligió antes), la mascota queda en su lugar de una vez
+function terminarEntradaMascotaV2(M) {
+  if (!M || !M.entra) return;
+  M.entra.stop();
+  M.entra = null;
+  M.cont.setVisible(true);
+  M.cont.y = CONFIG.CARTAS_V2.MASCOTA_PIES_Y;
+}
+
+function saltarMascotaV2(escena, M, alto, subeMs, bajaMs, easeBaja) {
+  escena.tweens.killTweensOf(M.salto);
+  M.salto.y = 0;
+  M.tweens.push(escena.tweens.add({
+    targets: M.salto, y: -alto, duration: subeMs, ease: 'Quad.easeOut',
+    onComplete: () => {
+      if (!M.salto.scene) return;
+      M.tweens.push(escena.tweens.add({ targets: M.salto, y: 0, duration: bajaMs, ease: easeBaja }));
+    }
+  }));
+  if (M.tweens.length > 24) M.tweens = M.tweens.filter((tw) => tw && tw.isPlaying && tw.isPlaying()); // sin crecer con el hover
+}
+
+function globoMascotaV2(escena, M, texto, ms) {
+  const G = CONFIG.CARTAS_V2.GLOBO_MASCOTA;
+  const b = M.globo;
+  b.t.setText(texto);
+  const w = b.t.width + G.PAD * 2 + 10;
+  dibujarGloboV2(b.g, w, G.TAM + G.PAD * 2 + 6, G.PUNTAS, G.FONDO);
+  // que no se salga por la izquierda de la pantalla
+  const izq = M.cont.x + G.DX - w / 2;
+  b.cont.x = G.DX + Math.max(0, 4 - izq);
+  escena.tweens.killTweensOf(b.cont);
+  b.cont.setVisible(true).setScale(0.3);
+  M.tweens.push(escena.tweens.add({ targets: b.cont, scale: 1, duration: 160, ease: 'Back.easeOut' }));
+  if (M.globoTimer) M.globoTimer.remove(false);
+  M.globoTimer = escena.time.delayedCall(ms, () => { if (b.cont.scene) b.cont.setVisible(false); M.globoTimer = null; });
+  M.ultimoGlobo = escena.time.now;
+}
+
+function fraseMascotaV2() {
+  const F = CONFIG.CARTAS_V2.FRASES_MASCOTA || [];
+  return F.length ? F[Math.floor(Math.random() * F.length)] : '¡GUAU!';
+}
+
+// Hover (solo PC; en cooperativo también cuando J1/J2 mueven la selección): salto de emoción, ojos
+// hacia la carta y a veces un globo ('¿ESA?' o una frase), máximo uno a la vez y con enfriamiento.
+function reaccionHoverMascotaV2(escena, i) {
+  const C = CONFIG.CARTAS_V2;
+  const M = escena.mascotaV2;
+  const capa = escena.capaCartasV2;
+  if (!M || M.eligio || M.enEfectos || M.limitado || modoTactil()) return;
+  if (M.entra) return; // todavía asomándose
+  saltarMascotaV2(escena, M, C.MASCOTA_SALTO_HOVER, C.MASCOTA_SALTO_HOVER_MS / 2, C.MASCOTA_SALTO_HOVER_MS / 2, 'Quad.easeIn');
+  const carta = capa && capa.cartas[i];
+  if (carta) ojosMascotaV2(escena, M, carta);
+  if (escena.time.now - M.ultimoGlobo < C.GLOBO_HOVER_ENFRIAMIENTO_MS) return;
+  globoMascotaV2(escena, M, Math.random() < 0.5 ? '¿ESA?' : fraseMascotaV2(), C.GLOBO_MASCOTA_MS);
+}
+
+// Al elegir: salto alto (sube en 180 ms y cae con rebote en 350 ms) y un globo con una frase al azar
+// (en celular, solo el salto)
+function saltoElegirMascotaV2(escena) {
+  const C = CONFIG.CARTAS_V2;
+  const M = escena.mascotaV2;
+  if (!M || M.eligio) return;
+  M.eligio = true;
+  terminarEntradaMascotaV2(M);
+  const T = C.MASCOTA_SALTO_ELEGIR_MS;
+  saltarMascotaV2(escena, M, C.MASCOTA_SALTO_ELEGIR, T[0], T[1], 'Bounce.easeOut');
+  if (!M.limitado) globoMascotaV2(escena, M, fraseMascotaV2(), C.GLOBO_MASCOTA_MS);
+  else M.globo.cont.setVisible(false);
+}
+
+// La mascota pasa a la raíz de efectos (debajo de la franja) para terminar el salto encima del juego
+function separarMascotaV2(escena, ef) {
+  const M = escena.mascotaV2;
+  if (!M || !ef || !M.cont.scene) return;
+  ef.capaFranja.addAt(M.cont, 0);
+  M.enEfectos = true;
+  ef.mascota = M;
+}
+
+// Destruye la mascota: tweens, temporizadores y objetos. Sin mascota: no hace nada.
+function cerrarMascotaV2(escena, M) {
+  if (!M) return;
+  try {
+    M.tweens.forEach((tw) => { if (tw) tw.stop(); });
+    M.tweens = [];
+    if (escena.tweens) [M.cont, M.cuerpo, M.salto, M.globo && M.globo.cont].forEach((o) => { if (o) escena.tweens.killTweensOf(o); });
+    if (M.timer) M.timer.remove(false);
+    if (M.globoTimer) M.globoTimer.remove(false);
+    M.timer = null;
+    M.globoTimer = null;
+    if (M.cont && M.cont.scene) M.cont.destroy();
+  } catch (e) {
+    // la escena ya se estaba apagando
+  }
+  if (escena.mascotaV2 === M) escena.mascotaV2 = null;
 }

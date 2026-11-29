@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.67';
+const VERSION_JUEGO = '0.68';
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -2210,7 +2210,7 @@ const CONFIG = {
     OTRAS_OSCURAS: 0.62,               // las cartas que no tienen el mouse (velo negro de la maqueta)
     BRILLO_CADA_MS: 800,               // barrido de brillo diagonal en hover (maqueta: 800 ms)
     APARECER_MS: 220, APARECER_ENTRE_MS: 60, APARECER_SUBE: 20, // fundido simple (v0.67 pone la intro con caída)
-    FONDO_ALPHA: 0.94,                 // el fondo barrio neón deja ver un poco el juego congelado
+    FONDO_ALPHA: 0.94,                 // el fondo (barrio neón o el del mapa, v0.68) deja ver un poco el juego congelado
     VELO_ALPHA: 0.35,                  // velo negro sobre el juego, debajo del fondo (antes era un velo de 0.65 y nada más)
     CHISPAS: 70, CHISPAS_LIMITADO: 24, // chispas del fondo (maqueta: 70); en celular con muchos enemigos (efectosLimitados)
     EQUIPO_MAX: 6, EQUIPO_CASILLERO: 122, EQUIPO_PASO: 128, // franja "Tu equipo": la de la maqueta (5 de 134 px, paso 141) adaptada a 6
@@ -2254,7 +2254,24 @@ const CONFIG = {
       hover: [{ tipo: 'square', de: 660, a: 880, dura: 0.04, vol: 0.25 }],                         // muy bajito
       elegir: [{ tipo: 'sine', de: 300, a: 700, dura: 0.18 }, { tipo: 'ruido', dura: 0.15, vol: 0.6 }], // "boing" + "crash" de los pedazos
       nivel: [523, 659, 784, 1047].map((f, i) => ({ tipo: 'triangle', de: f, a: f, dura: 0.07, inicio: i * 0.07 })) // arpegio
-    }
+    },
+
+    // v0.68: mascota (el perro que elige, abajo a la izquierda) y fondo por mapa (src/cartas_v2.js, PARTE D)
+    MASCOTA_X: 68, MASCOTA_PIES_Y: 528, MASCOTA_ALTO_MAX: 100,   // espacio libre a la izquierda de la franja (x < 138; la franja va de y 466 a 536)
+    MASCOTA_ENTRA_INICIO_MS: 1600, MASCOTA_ENTRA_MS: 400, MASCOTA_ENTRA_SUBE: 130, // intro.gif: asoma desde 130 px más abajo entre 1,6 y 2,0 s (Back.easeOut)
+    MASCOTA_SALTO_HOVER: 10, MASCOTA_SALTO_ELEGIR: 60,           // px que sube al cambiar de carta / al elegir
+    MASCOTA_SALTO_HOVER_MS: 220,                                  // salto de emoción: sube y vuelve en 220 ms (Quad.easeOut)
+    MASCOTA_SALTO_ELEGIR_MS: [180, 350],                          // al elegir: sube en 180 ms (Quad.easeOut) y cae en 350 ms (Bounce.easeOut)
+    MASCOTA_BALANCEO: [3, 2000], MASCOTA_LADEO: [2, 2600],        // ±3 px en ~2 s (como el balanceo de 3 px del ícono de la carta) y ±2° (periodo distinto para que no vayan juntos)
+    MASCOTA_CUADRO_MS: 250,                                       // cambia el cuadro de 'idle' a mano (la animación está en pausa con anims.pauseAll)
+    MASCOTA_SOMBRA: [0.8, 10, 0.45],                              // sombra elíptica: ancho × ancho del perro, alto px, alpha (como las sombras de los objetos del fondo, 0,47)
+    MASCOTA_MIRA_IZQUIERDA: [],                                   // razas cuyo sprite mira a la izquierda (se dan vuelta). Hoy todos miran a la derecha (animarPerroRaza / animarCaminar)
+    GLOBO_MASCOTA_MS: 900, GLOBO_HOVER_ENFRIAMIENTO_MS: 700,      // globo de la mascota: cuánto dura y espera mínima entre globos de hover
+    GLOBO_MASCOTA: { TAM: 14, PAD: 8, PUNTAS: 10, FONDO: 0xffffff, LETRA: '#08061a', DX: 22, DY: -30, GIRO: -6 }, // Press Start 2P 14; sobre la cabeza (DY px arriba del alto del perro)
+    FRASES_MASCOTA: ['¡ESA!', '¡ÑAM!', '¡DALE!', '¡BIEN!'],     // al elegir (al azar); al pasar el mouse: '¿ESA?' o una de estas
+    OJOS_MASCOTA: {},                                            // por raza: [x, y, separación, radio] en px del sprite (vacío = sin ojos encima)
+    OJOS_MASCOTA_TOPE: 3,                                         // la pupila se mueve como mucho 3 px hacia la carta en foco
+    FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
   },
 
   // ---------------------------------------------------------------
