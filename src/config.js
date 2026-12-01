@@ -2288,8 +2288,8 @@ const CONFIG = {
     // La llave "anon" es pública: está hecha para ir en la página. La seguridad
     // la ponen las reglas (RLS) de la base de datos.
     // ¡NUNCA pongas aquí la llave service_role!
-    SUPABASE_URL: 'https://apxeyaveeeixskyashwb.supabase.co',
-    SUPABASE_LLAVE_ANON: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFweGV5YXZlZWVpeHNreWFzaHdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NzAzMTIsImV4cCI6MjExMTE0NjMxMn0.M8uZe9Y4J9w3VIUHbujrtN3Mt_vAT2cifjtTlxCUI0o',
+    SUPABASE_URL: 'https://dcucfiryrrbgiepwlwja.supabase.co',
+    SUPABASE_LLAVE_ANON: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRjdWNmaXJ5cnJiZ2llcHdsd2phIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTk4MzIsImV4cCI6MjExMTczNTgzMn0.g_iFeeODfvUnO1Ynvk7R5ZI96ni5nwrU1Xoew1fVJ4w',
 
     // Apodo: se elige la primera vez que entras (letras, números, espacio, _ . -)
     APODO_MIN: 3,
