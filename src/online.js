@@ -67,12 +67,25 @@ function iniciarOnline() {
   });
 
   ONLINE.cliente.auth.getSession()
-    .then(({ data }) => cambiarUsuario(data && data.session ? data.session.user : null))
+    .then(({ data }) => {
+      limpiarDireccion();
+      cambiarUsuario(data && data.session ? data.session.user : null);
+    })
     .catch((e) => {
       console.warn('No se pudo leer la sesión:', e);
       ONLINE.cargando = false;
       avisarCambioOnline();
     });
+}
+
+// Al volver de Google la dirección queda con un "#" al final (o con la sesión
+// en el #). Supabase ya la leyó, así que se quita sin recargar la página.
+function limpiarDireccion() {
+  const l = window.location;
+  if (!l.href.endsWith('#') && !/access_token=/.test(l.hash)) return;
+  try {
+    window.history.replaceState(null, '', l.pathname + l.search);
+  } catch (e) { /* no importa si no se puede */ }
 }
 
 // Guarda el usuario y busca su apodo (solo si cambió de verdad)
