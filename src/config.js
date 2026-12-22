@@ -1482,6 +1482,158 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
+  //  LA FERIA VIVA (src/feria_vida.js): gente, gatos y palomas, y sus 3 mecánicas:
+  //   - CARRETON: se arranca un carretón cargado y baja por un pasillo atropellando a todos.
+  //   - TORRES: cajones mal apilados; si pasas al lado se vuelcan y la fruta hace resbalar a todos.
+  //   - YAPA: un feriante te tira comida a un punto marcado; llega antes que el gato.
+  //  Todo se ubica con mapa.feria (pasillos, puestos y puntos). Dibujos: src/sprites_feria_gente.js.
+  //  Tecla de prueba: F (carretón, yapa y torre, por turnos)
+  // ---------------------------------------------------------------
+  FERIA_VIDA: {
+    ACTIVO: true,               // false = la feria vacía, como antes
+    SEMILLA: '_feria_vida',     // se suma a MAPA_SEMILLA: feriantes, gatos y torres siempre en los mismos lugares
+    MARGEN: 90,                 // px fuera de la pantalla donde todavía se mueven
+    REVISAR_MS: 220,            // cada cuánto mira qué puestos entraron a la pantalla
+
+    GENTE: {
+      FERIANTES_POOL: 22,       // feriantes dibujados a la vez (solo los de los puestos en pantalla)
+      FERIANTES_POOL_MOVIL: 12,
+      PROB_ATENDIDO: 0.85,      // parte de los puestos que tiene feriante
+      BUSTO: 0.72,              // puestos pegados unos a otros: se ve solo esta parte del feriante, de la cintura para arriba
+      MESON_ABAJO: 60, MESON_ARRIBA: 54, MESON_LADO: 40, // y asoma a esta distancia del borde de la calle (px)
+      PIES_DETRAS: 12,          // el feriante se para detrás del mesón: cuántos px de pies tapa el puesto
+      PROFUNDIDAD_DETRAS: 1.9,  // detrás del dibujo del puesto (2)
+      PROFUNDIDAD: 5,           // debajo de los enemigos (6) y del perro (10)
+      CASERAS: 12, CASERAS_MOVIL: 7,
+      CARGADORES: 6, CARGADORES_MOVIL: 3,
+      GATOS: 9, PALOMAS_GRUPOS: 4, PALOMAS_POR_GRUPO: 5,
+      VELOCIDAD: [34, 58],      // caseras (px por segundo)
+      VELOCIDAD_CARGADOR: [70, 95],
+      PAUSA_MS: [1200, 3800],   // se detienen a mirar
+      PROB_PAUSA: 0.5,          // al llegar a donde iban
+      TRAMO_PX: [160, 520],     // cuánto caminan antes de decidir de nuevo
+      PROB_DOBLAR: 0.4,         // en un cruce, cuántas veces cambian de pasillo
+      ESQUIVAR_DIST: 62, ESQUIVAR_PX: 30, ESQUIVAR_VEL: 130, // se corren si pasa el perro o el carretón
+      REUBICAR_MS: 1800, REUBICAR_PX: 330, // lejos de la pantalla este rato: vuelven a salir a esta distancia del borde
+      PALOMA_ASUSTA: 105, PALOMA_VUELA_MS: 1500
+    },
+
+    GLOBOS: {
+      MAXIMO: 3, MAXIMO_MOVIL: 2,
+      CADA_MS: [900, 2300],     // entre un grito y otro
+      DURA_MS: 2300,
+      DISTANCIA: [95, 430],     // solo grita quien está a esta distancia del perro (no encima de la pelea)
+      LETRA: 13, LETRA_MOVIL: 15,
+      PROB_CASERA: 0.25         // parte de los globos que son de las caseras
+    },
+
+    CARRETON: {
+      ACTIVO: true,
+      DESDE_SEGUNDOS: 40,
+      FRECUENCIA_POR_FASE: [0.7, 1, 1.25, 1.5], // se multiplica por DIFICULTAD.EVENTOS del mapa
+      ESPERA_MIN_MS: 30000, ESPERA_MAX_MS: 48000,
+      REINTENTO_MS: 2500,       // si viene un curao o una jauría, espera
+      AVISO_MS: 1900,
+      VELOCIDAD: 470,           // jauría 620, bus 380
+      ARRANQUE_MS: 600,         // parte lento y toma vuelo
+      LARGO: 100, ANCHO: 56,    // lo que golpea (en el suelo)
+      SALE_A: 640, SIGUE: 900,  // parte a esta distancia del perro y sigue esto más allá (menos si hay algo en el camino)
+      SALE_MIN: 380,            // si no hay al menos esto para verlo venir, no sale
+      BUSCAR_PX: 320,           // el pasillo tiene que estar a esta distancia del perro
+      DANO: 18,                 // × dificultad de DAÑO del mapa × regla del día (curao 45 sin dificultad, jauría 30)
+      EMPUJE: 560, EMPUJE_MS: 240, INVULNERABLE_MS: 900,
+      DANO_ENEMIGOS: 99999,     // como el curao y los buses
+      DANO_GRANDES: 180,        // jefe y mini jefes
+      AVISO_ATROPELLADOS: 3,
+      TEXTO_Y: 178, COLOR: 0xffb300, // la misma altura del curao: nunca salen juntos
+      CORREDOR_ATRAS: 118       // el dueño corre detrás
+    },
+
+    TORRES: {
+      ACTIVO: true,
+      CANTIDAD: 26, SEPARACION: 380,
+      LEJOS_INICIO: 170,
+      BUSCA_PARED: 90,          // van pegadas a un puesto: hasta cuánto más allá del pasillo se busca uno
+      TOCAR_PX: 40,             // el perro la pasa a llevar a esta distancia
+      TAMBALEA_MS: 520, CAE_MS: 240,
+      CAE_A: 78,                // el centro de la fruta reventada queda a esta distancia, hacia el pasillo
+      RADIO_X: 70, RADIO_Y: 46, // tamaño de la mancha
+      DURA_MS: 9000,
+      REPONE_MS: 40000,         // el feriante la vuelve a armar (cuando no la estás mirando)
+      DANO_ENEMIGOS: 14,        // a los que les cae o resbalan (una vez por mancha)
+      CAIDO_MS: 1100,           // enemigos en el suelo (élites: la mitad)
+      INERCIA_MS: 420,          // al perro le cuesta frenar y doblar; no recibe daño
+      IMPULSO: 1.12             // y va un poco más rápido
+    },
+
+    YAPA: {
+      ACTIVO: true,
+      DESDE_SEGUNDOS: 18,
+      ESPERA_MS: [22000, 36000],
+      GRITO_MS: 1000, VUELO_MS: 750,
+      DISTANCIA: [125, 360],    // del perro al punto marcado
+      TIEMPO_MS: 6500,          // lo que demora el gato en llegar
+      GATO_VELOCIDAD: 150,
+      GATO_ASUSTA: 58,          // si te cruzas con el gato, arranca y ganas EXTRA_MS
+      EXTRA_MS: 4000,
+      RADIO: 34,                // para agarrarla
+      CURA: 18,                 // vida (en el desafío "Estómago vacío" no cura)
+      HUESOS: 3,
+      PROB_GRANDE: 0.16         // yapa grande: además cae un objeto
+    },
+
+    AMBIENTE: {
+      VAPOR: 10, VAPOR_MS: 2200, VAPOR_SUBE: 46,
+      HOJAS: 8, VIENTO: 46,
+      AMPOLLETAS: 12, AMPOLLETAS_MOVIL: 5, // luz cálida de los puestos en pantalla (0 = sin ellas)
+      AMPOLLETA_ALFA: 0.3, AMPOLLETA_ESCALA: 3.4, AMPOLLETA_COLOR: 0xffb45c,
+      PROB_PARPADEA: 0.3,       // parte de las ampolletas que falla
+      FAROLES_QUE_PARPADEAN: 3, FAROL_CADA_MS: 14000, // fallan un rato corto cada tanto (seguido molestaría a la vista)
+      PARPADEO: [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1], PARPADEO_MS: 110
+    },
+
+    // Sonidos (mismo formato que SONIDOS.EFECTOS)
+    SONIDOS: {
+      feriaCampana: { VOL: 0.5, ESPERA: 300, IMPORTANTE: true, NOTAS: [
+        { tipo: 'triangulo', de: 1180, a: 1160, dura: 0.16, vol: 0.6 }, { tipo: 'triangulo', de: 1180, a: 1160, dura: 0.16, inicio: 0.2, vol: 0.6 },
+        { tipo: 'triangulo', de: 1180, a: 1150, dura: 0.4, inicio: 0.4, vol: 0.6 }] },
+      feriaRuedas: { VOL: 0.35, ESPERA: 90, VARIACION: 0.2, NOTAS: [
+        { tipo: 'ruido', dura: 0.09, vol: 0.8, filtro: 0.85 }, { tipo: 'cuadrada', de: 95, a: 60, dura: 0.06, vol: 0.35, filtro: 0.6 }] },
+      feriaCruje: { VOL: 0.4, ESPERA: 200, NOTAS: [
+        { tipo: 'sierra', de: 170, a: 240, dura: 0.12, vol: 0.4, filtro: 0.6 }, { tipo: 'sierra', de: 230, a: 150, dura: 0.16, inicio: 0.16, vol: 0.4, filtro: 0.6 }] },
+      feriaVuelco: { VOL: 0.65, ESPERA: 150, VARIACION: 0.1, NOTAS: [
+        { tipo: 'ruido', dura: 0.22, vol: 0.9, filtro: 0.55 }, { tipo: 'triangulo', de: 200, a: 60, dura: 0.14, vol: 0.8 },
+        { tipo: 'triangulo', de: 320, a: 120, dura: 0.08, inicio: 0.12, vol: 0.5 }, { tipo: 'triangulo', de: 260, a: 110, dura: 0.08, inicio: 0.2, vol: 0.4 }] },
+      feriaResbala: { VOL: 0.35, ESPERA: 160, VARIACION: 0.1, NOTAS: [{ tipo: 'seno', de: 420, a: 1150, dura: 0.16, vol: 0.6 }] },
+      feriaYapa: { VOL: 0.5, ESPERA: 200, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 587, dura: 0.09, vol: 0.3, filtro: 0.4 }, { tipo: 'cuadrada', de: 880, dura: 0.2, inicio: 0.09, vol: 0.3, filtro: 0.4 }] },
+      feriaMiau: { VOL: 0.4, ESPERA: 400, NOTAS: [
+        { tipo: 'sierra', de: 520, a: 820, dura: 0.12, vol: 0.35, filtro: 0.65 }, { tipo: 'sierra', de: 820, a: 430, dura: 0.24, inicio: 0.1, vol: 0.35, filtro: 0.65 }] }
+    },
+
+    // Lo que gritan. Una frase corta por globo (máximo unas 30 letras)
+    FRASES: {
+      verduras: ['¡La papa, casera, la papa!', '¡Lechuga fresca, no como el ex!', '¡Cilantro de yapa!', '¡Tomate firme como suegra!', '¡Zapallo por tajada!'],
+      frutas: ['¡Sandía calá, casera!', '¡Dulce la naranja, amargo yo!', '¡Palta pa\' la once!', '¡Dos kilos y me voy!', '¡Pruebe la uva, casera!'],
+      pescado: ['¡Fresquita la merluza!', '¡Pescao que todavía pestañea!', '¡El gato sabe, casera!', '¡Se va la reineta!'],
+      huevos: ['¡Huevos de campo, con diploma!', '¡La bandeja, la bandeja!', '¡Cuidao, que son de huevo!'],
+      flores: ['¡Flores pa\' la suegra!', '¿Se le olvidó el aniversario?', '¡Claveles, casero!'],
+      ropa: ['¡Todo a luca!', '¡Medio uso, casi limpio!', '¡Se lo prueba en la casa!', '¡Le queda pintao!'],
+      cachureos: ['¡Funciona, le falta un cable!', '¡Control sin tele, baratito!', '¡Antigüedad de ayer!', '¡Es original, casi!'],
+      comida: ['¡Sopaipilla con pebre!', '¡Mote con huesillo!', '¡La última y nos vamos!', '¡Calentito, casero!'],
+      quesos: ['¡Queso de campo!', '¡Pruebe sin compromiso!', '¡Quesillo, casera!'],
+      abarrotes: ['¡Porotos, lentejas y paciencia!', '¡Cochayuyo fresquito!', '¡Merkén del que pica!'],
+      casera: ['¿A cuánto el kilo?', '¡Muy caro, casero!', '¿Y la yapa?', '¿Está madura la palta?', '¡A la vuelta le compro!'],
+      perroCerca: ['¡Sale, perrito!', '¡Ese perro ya me conoce!', '¡Hola, lomito!', '¡Con la longaniza no!'],
+      yapa: ['¡Yapa pa\'l lomito!', '¡Toma, perrito!', '¡La yapa, la yapa!'],
+      gatoGana: ['¡Se la llevó el gato!'],
+      corredor: ['¡CUIDAOOO!', '¡PERMISOOO!', '¡SIN FRENOS!'],
+      vuelco: ['¡Mis cajones!', '¡Eso lo paga usted!', '¡La fruta, casero, la fruta!'],
+      escenario: ['¡Otra, otra!', '¡Esa cueca es mía!']
+    }
+  },
+
+  // ---------------------------------------------------------------
   //  EL TRIPA SECA (nuevo en v0.33, src/tripaseca.js): mini jefe que llega
   //  una vez por noche como evento (como el curao y la jauría), con aviso.
   //  Sus números de pelea están en ENEMIGOS.tripaseca.

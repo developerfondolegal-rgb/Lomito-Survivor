@@ -153,6 +153,7 @@ class GameScene extends Phaser.Scene {
     this.events.once('shutdown', () => { try { cerrarEfectosV2(this); cerrarCartasV2(this); } catch (e) { this.capaCartasV2 = null; this.efectosV2 = null; } this.animandoEleccionV2 = false; }); // v0.67: sin objetos colgando (src/cartas_v2.js)
     this.events.once('shutdown', () => { if (typeof limpiarVidaPlaza === 'function') limpiarVidaPlaza(this); }); // FASE 3 (src/plaza_vida.js)
     this.events.once('shutdown', () => { if (typeof limpiarVidaTerminal === 'function') limpiarVidaTerminal(this); }); // v0.63: Terminal viva (src/terminal_vida.js)
+    this.events.once('shutdown', () => { if (typeof limpiarVidaFeria === 'function') limpiarVidaFeria(this); }); // Feria viva (src/feria_vida.js)
 
     // Mapa y cámara (el tamaño depende del mapa elegido: CONFIG.MAPAS en config.js)
     aplicarTamanoMapa(this.mapaId);
@@ -163,6 +164,7 @@ class GameScene extends Phaser.Scene {
     if (typeof iniciarVidaTerminal === 'function') iniciarVidaTerminal(this, this.plaza); // v0.63: Terminal viva (solo hace algo en la terminal)
     if (typeof iniciarBusesTerminal === 'function') iniciarBusesTerminal(this); // v0.64: buses en movimiento (solo en la terminal)
     if (typeof iniciarGenteTerminal === 'function') iniciarGenteTerminal(this); // v0.65: multitudes (solo en la terminal)
+    if (typeof iniciarVidaFeria === 'function') iniciarVidaFeria(this, this.plaza); // Feria viva (solo hace algo si el mapa trae plaza.feria)
 
     // El perro (dibujo de su raza; el choque usa el RADIO de config.js)
     const inicio = this.plaza.buscarLibre(this.plaza.inicio.x, this.plaza.inicio.y, this.base.RADIO + 10);
@@ -223,6 +225,7 @@ class GameScene extends Phaser.Scene {
     this.teclaE = this.input.keyboard.addKey('E'); // modo de prueba: viene la jauría (estampida)
     this.teclaB = this.input.keyboard.addKey('B'); // v0.64: modo de prueba: un bus loco (solo en la Terminal)
     this.teclaH = this.input.keyboard.addKey('H'); // v0.65: modo de prueba: una multitud (solo en la Terminal)
+    this.teclaF = this.input.keyboard.addKey('F'); // modo de prueba: carretón, yapa y torre de cajones (solo en la Feria)
     this.teclaP = this.input.keyboard.addKey('P');   // menú de pausa
     this.teclaEsc = this.input.keyboard.addKey('ESC'); // menú de pausa
     this.teclasCartas = [
@@ -390,6 +393,15 @@ class GameScene extends Phaser.Scene {
         this.textoFlotante('Solo en la Terminal', '#b3e5fc');
       }
     }
+    // Modo de prueba: las mecánicas de la Feria, una por vez (src/feria_vida.js)
+    if (prueba(this.teclaF)) {
+      if (this.vidaFeria) {
+        this.partidaDePrueba = true;
+        pruebaFeria(this);
+      } else {
+        this.textoFlotante('Solo en la Feria', '#b3e5fc');
+      }
+    }
     // Modo de prueba: la jauría viene al tiro (src/ataques.js)
     if (prueba(this.teclaE) && !this.amaneciendo) {
       this.partidaDePrueba = true;
@@ -444,6 +456,8 @@ class GameScene extends Phaser.Scene {
     if (typeof actualizarBusesTerminal === 'function') actualizarBusesTerminal(this, delta); // v0.64: buses de la Terminal
     if (this.gameOver) return;
     if (typeof actualizarGenteTerminal === 'function') actualizarGenteTerminal(this, delta); // v0.65: multitudes de la Terminal
+    if (this.gameOver) return;
+    if (typeof actualizarVidaFeria === 'function') actualizarVidaFeria(this, delta); // Feria viva: gente, carretón, torres y yapa
     if (this.gameOver) return;
     actualizarTripaSeca(this, delta); // v0.33: llega una vez por noche (src/tripaseca.js)
     actualizarMiniJefes(this, delta); // v0.59: mini jefes del motor, como el Care Sapo (src/minijefes.js)
@@ -3035,6 +3049,7 @@ class GameScene extends Phaser.Scene {
     ocultarDesafio(this);
     limpiarAtaques(this);         // auto del curao, terrones, miras (src/ataques.js)
     if (typeof limpiarGenteTerminal === 'function') limpiarGenteTerminal(this); // v0.65: multitudes y su aviso
+    if (typeof terminarVidaFeria === 'function') terminarVidaFeria(this); // carretón, avisos y globos de la Feria
     (this.aguasJabon || []).forEach((a) => a.g.destroy()); // v0.30: agua del limpiavidrios
     this.aguasJabon = [];
     (this.redes || []).forEach((r) => r.g.destroy()); // v0.32: redes del Personal de la Perrera
