@@ -8,7 +8,7 @@
 //   2. En src/config.js, dentro de RAZAS, copia el bloque de otra
 //      raza con ese mismo id y cambia sus números.
 //   3. En PODER puedes reutilizar uno de los poderes existentes
-//      ('calle', 'mandibula', 'sprint', 'rastreo', 'melena', 'intimida') o dejar ''.
+//      ('calle', 'mandibula', 'sprint', 'rastreo', 'melena', 'intimida', 'arrugas') o dejar ''.
 //  El orden de esta lista es el orden de las cartas (teclas 1, 2, 3...).
 // ===============================================================
 const RAZAS = [
@@ -65,5 +65,14 @@ const RAZAS = [
     debilidades: 'Tan grande que es fácil pegarle.',
     poder: 'Sombra larga',
     poderTexto: 'Los enemigos delante de él van 25% más lento (el jefe, 12%).'
+  },
+  {
+    id: 'sharpei',
+    nombre: 'Shar pei',
+    frase: 'Guardián terco: le sobra pellejo y no perdona una.',
+    fortalezas: 'Mientras más le pegan, más fuerte responde.',
+    debilidades: 'Con las arrugas llenas queda sin defensa.',
+    poder: 'Arrugas · Sacudida [Espacio]',
+    poderTexto: 'La mitad de cada golpe se queda en sus arrugas. Sacúdete y lo devuelves multiplicado a todos los de cerca.'
   }
 ];

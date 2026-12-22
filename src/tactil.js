@@ -205,8 +205,8 @@ function crearControlesTactiles(escena) {
   escena.tactil = t;
 
   // v0.35: el Chow chow usa el mismo botón para rugir ("RUGIR")
-  if (escena.poder === 'sprint' || escena.poder === 'melena') {
-    t.sprint = botonTactil(escena, escena.poder === 'melena' ? 'RUGIR' : 'SPRINT', 0xffe082, () => { escena.pidioSprint = true; });
+  if (PODERES_CON_TECLA[escena.poder]) { // (src/esquive.js; el Shar pei: "SACUDIR")
+    t.sprint = botonTactil(escena, PODERES_CON_TECLA[escena.poder], 0xffe082, () => { escena.pidioSprint = true; });
     t.sprint.carga = () => escena.poderCarga / escena.poderEsperaTotal;
     t.botones.push(t.sprint);
   }

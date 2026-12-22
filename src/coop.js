@@ -45,7 +45,8 @@ const COOP_CLAVES = [
   // v0.36: Gran danés (src/grandanes.js)
   'estatuaHasta', 'estatuaListaEn', 'esperaEsquina', 'tocandoPaso', 'ladridoGrave', 'graficoSombra',
   // v0.75: esquive (src/esquive.js)
-  'esquiveHasta', 'esquiveCarga', 'direccionEsquive', 'esquiveContado'
+  'esquiveHasta', 'esquiveCarga', 'direccionEsquive', 'esquiveContado',
+  ...SHARPEI_CLAVES // Shar pei (src/sharpei.js)
 ];
 
 // ¿El cooperativo está activado? (lo cambia la tecla del menú o ?coop=1)
@@ -243,6 +244,7 @@ function iniciarCoop(escena) {
     ...estadoEsquive() // v0.75
   };
   escena.enJ2 = false;
+  conJugador2(escena, () => iniciarSharpei(escena)); // Arrugas, si J2 es un Shar pei
   escena.turnoCartas = 1;       // v0.27: quién elige la próxima carta (1 o 2)
   escena.eligeJ2 = false;       // true mientras J2 está eligiendo carta
   // Círculo de progreso para revivir (sobre la oscuridad)
@@ -565,8 +567,8 @@ function actualizarHUDCoop(escena) {
     const carga = Math.min(1, j2.poderCarga / j2.poderEsperaTotal);
     const listo = j2.poderCarga >= j2.poderEsperaTotal;
     barraNoche(g, x, yp, ancho, 8, carga, listo && !j2.perro.caido ? NOCHE_UI.ambar : 0x9a96c4);
-    const tecla = j2.poder === 'sprint' || j2.poder === 'melena' ? ' [Enter]' : '';
-    const estado = listo ? '¡Listo!' + tecla : ((j2.poderEsperaTotal - j2.poderCarga) / 1000).toFixed(1) + ' s';
+    const tecla = PODERES_CON_TECLA[j2.poder] ? ' [Enter]' : '';
+    const estado = j2.poder === 'arrugas' ? textoArrugas(j2, tecla) : listo ? '¡Listo!' + tecla : ((j2.poderEsperaTotal - j2.poderCarga) / 1000).toFixed(1) + ' s';
     escena.textoPoderJ2.setPosition(x - 6, yp + 4).setText(nombrePoder + ': ' + estado)
       .setColor(listo ? '#ffe082' : '#bbbbbb');
   } else {

@@ -8,7 +8,7 @@
 // Abajo de las ramas está "Colmillos afilados" (v0.22): mejora general para todas
 // las razas, por niveles (↓ desde la última rama para elegirla).
 //
-// Teclado: ← → mejora · ↑ ↓ rama · Q / E (o 1 a 6) raza · Enter o Espacio comprar
+// Teclado: ← → mejora · ↑ ↓ rama · Q / E (o 1 a 7) raza · Enter o Espacio comprar
 //          R reiniciar el árbol de la raza · Esc o G volver
 
 const ARBOL_BLOQUEADO = 0x39437a;  // borde de las mejoras bloqueadas
@@ -36,7 +36,7 @@ class ArbolScene extends Phaser.Scene {
     this.razaIndice = Math.max(0, this.razas.findIndex((r) => r.id === this.razaPedida));
     this.elegirPrimerNodo();
 
-    const teclas = ['ESC', 'G', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'Q', 'E', 'ENTER', 'SPACE', 'R', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'];
+    const teclas = ['ESC', 'G', 'LEFT', 'RIGHT', 'UP', 'DOWN', 'Q', 'E', 'ENTER', 'SPACE', 'R', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'];
     this.teclas = {};
     teclas.forEach((t) => { this.teclas[t] = this.input.keyboard.addKey(t); });
 
@@ -56,7 +56,7 @@ class ArbolScene extends Phaser.Scene {
     if (t('ESC') || t('G')) { this.scene.start('MenuScene'); return; }
     if (t('Q')) this.cambiarRaza(-1);
     if (t('E')) this.cambiarRaza(1);
-    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX'].forEach((nombre, i) => {
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN'].forEach((nombre, i) => {
       if (t(nombre) && i < this.razas.length && i !== this.razaIndice) this.cambiarRaza(i - this.razaIndice);
     });
     if (t('LEFT')) this.moverSeleccion(-1, 0);

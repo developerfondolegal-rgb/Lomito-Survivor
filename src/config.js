@@ -369,7 +369,7 @@ const CONFIG = {
   //                      (1 = siempre, 0.75 = 3 de cada 4 veces)
   //  IMAN_EXTRA: alcance extra del imán de huesos
   //  PODER: qué poder especial usa ('calle', 'mandibula', 'sprint',
-  //         'rastreo', 'melena', 'intimida' o '' para ninguno)
+  //         'rastreo', 'melena', 'intimida', 'arrugas' o '' para ninguno)
   //  PODER_ESPERA_MS: tiempo de espera del poder (0 = poder pasivo)
   // ---------------------------------------------------------------
   RAZAS: {
@@ -472,6 +472,29 @@ const CONFIG = {
       SOMBRA_ANGULO: 80,        // ancho total del cono, en grados
       SOMBRA_LENTITUD: 0.25,    // los enemigos dentro del cono van 25% más lento
       SOMBRA_LENTITUD_JEFE: 0.12 // el Jefe y El Tripa Seca se frenan solo 12%
+    },
+
+    // Shar pei: piel suelta. Poder "Arrugas" (src/sharpei.js): guarda parte del daño y lo devuelve al sacudirse
+    sharpei: {
+      COLOR: 0xdc923e,          // canela
+      VIDA: 80,                 // parece poca, pero sus arrugas se llevan la mitad de los golpes
+      VELOCIDAD: 185,
+      MORDIDA_DANO: 11,
+      MORDIDA_CADA_MS: 1100,
+      RADIO: 24,
+      HUESO_PROBABILIDAD: 0.75,
+      IMAN_EXTRA: 0,
+      PODER: 'arrugas',
+      PODER_ESPERA_MS: 0,       // no se recarga con el tiempo: se carga con los golpes que recibe
+      ARRUGAS_MAX: 30,          // cuánto daño cabe en las arrugas (llenas, ya no guardan más)
+      ARRUGAS_PARTE: 0.5,       // qué parte de cada golpe guardan (0.5 = la mitad)
+      ARRUGAS_MINIMO: 5,        // con menos que esto no se puede sacudir
+      SACUDIDA_DANO: 2.5,       // daño a cada enemigo por cada punto guardado (30 guardados = 75)
+      SACUDIDA_RADIO: 75,       // tamaño del círculo (px)...
+      SACUDIDA_RADIO_EXTRA: 2.2, // ...y cuánto crece por cada punto guardado (lleno = 141 px)
+      SACUDIDA_EMPUJE: 330,     // qué tan fuerte aparta a los enemigos (a los grandes no los mueve)
+      SACUDIDA_MS: 450,         // cuánto dura (en ese rato no recibe daño)
+      SACUDIDA_ESPERA_MS: 900   // espera mínima entre una y otra
     }
   },
 
@@ -1314,6 +1337,14 @@ const CONFIG = {
         MARCA_MS: 4000,         // cuánto dura la marca (mira roja)
         DANO_EXTRA: 0.5,        // los marcados reciben 50% más daño de todo
         RADIO_EXTRA: 30         // el ladrido llega más lejos
+      },
+      // Shar pei: "Perro mojado": la Sacudida da más de un latigazo, desde donde vayas caminando
+      perroMojado: {
+        RAZA: 'sharpei', INSTINTO: 'pellejoDuro', OBJETO: 'frazada', OBJETO_NIVEL: 1,
+        OLAS_EXTRA: 2,          // latigazos después del primero...
+        CADA_MS: 320,           // ...cada cuánto...
+        DANO: 0.6,              // ...y con qué parte del daño del primero
+        ARRUGAS_POR_DERROTA: 2  // arrugas que devuelve cada enemigo que cae con la Sacudida
       }
     }
   },
@@ -2080,6 +2111,33 @@ const CONFIG = {
                                                 // ESPECIAL "Dueño de la esquina": cada 12 s un ladrido grave
                                                 // automático (no ocupa espacio de ataque)
         ]
+      },
+      // Shar pei (src/sharpei.js)
+      sharpei: {
+        // Pellejo: guardar más y pegar más fuerte (esperar o soltar)
+        pellejo: [
+          { ARRUGAS_MAX: 10 },                  // caben 10 más (30 → 40)
+          { BABA_MS: 2000 },                    // los sacudidos quedan lentos 2 s (el freno es ATAQUES.ESCARBAR.LENTITUD)
+          { ONDA_RADIO: 0.25 },                 // la Sacudida llega 25% más lejos
+          { INTERES_DANO: 0.15, INTERES_TOPE: 0.9 } // ESPECIAL "Con intereses": cada segundo con las arrugas llenas, la
+                                                // próxima Sacudida pega 15% más (hasta 90%). Llenas no protegen: es a riesgo
+        ],
+        // Terco: aguantar sin soltar
+        terco: [
+          { VIDA: 15 },
+          { ONDA_LIMPIA: 1 },                   // la Sacudida te suelta de la red y te quita el agua jabonosa
+          { TENSO_MENOS_DANO: 0.12 },           // con las arrugas a la mitad o más, 12% menos daño
+          { NI_AHI_RECARGA_MS: 60000 }          // ESPECIAL "Ni ahí": el golpe que te iba a derrotar se queda entero en
+                                                // las arrugas (si no estaban llenas). Recarga 60 s
+        ],
+        // Calma: convertir lo guardado en vida
+        calma: [
+          { VIDA: 5, LENGUA_COMIDA: 0.25 },     // +5 de vida y la comida cura 25% más
+          { ONDA_CURA: 0.2 },                   // la Sacudida cura 20% de lo que tenías guardado
+          { MASCAR_ARRUGAS: 1 },                // cada mordida suma 1 arruga (hasta la mitad)
+          { RUMIAR_ESPERA_MS: 4000, RUMIAR_CADA_MS: 2500 } // ESPECIAL "Rumiar": tras 4 s sin golpes, cada 2,5 s
+                                                // 1 arruga se vuelve 1 de vida
+        ]
       }
     },
     // Lengua de intimidación (Chow chow): qué enemigos cuentan como "humanos"
@@ -2405,6 +2463,18 @@ const CONFIG = {
         { tipo: 'cuadrada', de: 300, a: 38, dura: 0.5, vol: 0.5, filtro: 0.4 },
         { tipo: 'triangulo', de: 660, a: 660, dura: 0.14, inicio: 0.3, vol: 0.5 },
         { tipo: 'triangulo', de: 990, a: 990, dura: 0.3, inicio: 0.42, vol: 0.5 }] },
+      // Shar pei: la piel que se estira al guardar un golpe, el aviso de arrugas llenas y el sacudón
+      pliegue: { VOL: 0.4, ESPERA: 90, VARIACION: 0.06, NOTAS: [
+        { tipo: 'triangulo', de: 150, a: 330, dura: 0.09, vol: 0.9 },
+        { tipo: 'seno', de: 330, a: 210, dura: 0.08, inicio: 0.07, vol: 0.6 }] },
+      arrugasLlenas: { VOL: 0.5, ESPERA: 400, IMPORTANTE: true, NOTAS: [
+        { tipo: 'triangulo', de: 220, a: 440, dura: 0.12, vol: 0.8 },
+        { tipo: 'cuadrada', de: 587, a: 587, dura: 0.09, inicio: 0.1, vol: 0.35, filtro: 0.4 },
+        { tipo: 'cuadrada', de: 784, a: 784, dura: 0.16, inicio: 0.18, vol: 0.35, filtro: 0.4 }] },
+      sacudida: { VOL: 0.75, ESPERA: 150, IMPORTANTE: true, VARIACION: 0.04, NOTAS: [0, 1, 2, 3, 4, 5].map((i) => (
+        { tipo: 'ruido', dura: 0.075, inicio: i * 0.062, vol: 1 - i * 0.1, filtro: i % 2 ? 0.78 : 0.6 })).concat([
+        { tipo: 'triangulo', de: 170, a: 48, dura: 0.24, vol: 0.9 },
+        { tipo: 'sierra', de: 95, a: 130, dura: 0.34, inicio: 0.03, vol: 0.3, filtro: 0.75 }]) },
       hueso: { VOL: 0.3, ESPERA: 35, NOTAS: [
         { tipo: 'triangulo', de: 660, a: 700, dura: 0.05, vol: 0.8 },
         { tipo: 'triangulo', de: 990, a: 990, dura: 0.09, inicio: 0.035, vol: 0.8 }] },

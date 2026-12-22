@@ -18,7 +18,8 @@ const EVOLUCIONES = [
   { id: 'rebote',    nombre: 'Mordida callejera',  frase: 'Cada mordida rebota y muerde a otros enemigos cercanos.' },
   { id: 'sacudida',  nombre: 'Agarre de pitbull',  frase: 'La Mandíbula de hierro sujeta y sacude al enemigo. Al soltarlo, daña en área.' },
   { id: 'embestida', nombre: 'Embestida de galgo', frase: 'El sprint es una embestida que daña y aparta a todo lo que atraviesas.' },
-  { id: 'marca',     nombre: 'Aullido rastreador', frase: 'El ladrido marca a los enemigos: reciben más daño de todo.' }
+  { id: 'marca',     nombre: 'Aullido rastreador', frase: 'El ladrido marca a los enemigos: reciben más daño de todo.' },
+  { id: 'perroMojado', nombre: 'Perro mojado',     frase: 'La Sacudida da tres latigazos mientras caminas. Los que caen te devuelven arrugas.' }
 ];
 
 // Texto del aviso del auto
@@ -621,8 +622,10 @@ function golpearPerroEvento(escena, op) {
   dano *= Math.max(0, 1 - escena.reduccionArbol());
   dano *= 1 - reduccionArmadura(escena); // Pelaje grueso (src/ataques_nuevos.js)
   dano *= 1 - reduccionMelena(escena);   // v0.35: Melena del Chow chow (src/chowchow.js)
+  dano *= 1 - reduccionPellejo(escena);  // Pellejo tenso (Shar pei, src/sharpei.js)
   dano = Math.max(1, Math.round(dano));
   dano = absorberTrono(escena, dano);    // v0.35: escudo del Trono (Chow chow)
+  dano = guardarEnArrugas(escena, dano); // Shar pei: la mitad del golpe se queda en las arrugas
   if (dano <= 0) {
     escena.invulnerableHasta = ahora + op.invulnerableMs;
     return 0;
@@ -1240,7 +1243,7 @@ function filasAtaquesStats(escena) {
 
   if (e.poderEsperaTotal > 0) {
     filas.push({ id: 'poder', nombre: sinTeclas(e.textosRaza.poder || 'Poder'), valor: 'poder',
-      detalle: 'Se recarga en ' + s(e.poderEsperaTotal) });
+      detalle: e.poder === 'arrugas' ? detalleArrugas(e) : 'Se recarga en ' + s(e.poderEsperaTotal) });
   }
 
   const nvL = e.instintos.ladrido || 0;

@@ -191,6 +191,36 @@ const ARBOL_RAMAS = {
         { nombre: 'Dueño de la esquina', texto: 'ESPECIAL: cada {ESQUINA_CADA_MSs} un ladrido grave automático ({ESQUINA_DANO} de daño, {ESQUINA_RADIO} px). No ocupa espacio de ataque.' }
       ]
     }
+  ],
+  // Shar pei (lo que hacen está en src/sharpei.js)
+  sharpei: [
+    {
+      id: 'pellejo', nombre: 'Pellejo', color: 0xffa24a, icono: 'pellejo',
+      nodos: [
+        { nombre: 'Talla de más', texto: 'En tus arrugas caben +{ARRUGAS_MAX} de daño.' },
+        { nombre: 'Baba pegajosa', texto: 'La Sacudida deja lentos a los enemigos por {BABA_MSs}.' },
+        { nombre: 'Belfos al viento', texto: 'La Sacudida llega {ONDA_RADIO%} más lejos.' },
+        { nombre: 'Con intereses', texto: 'ESPECIAL: cada segundo que aguantas con las arrugas llenas, la próxima Sacudida pega {INTERES_DANO%} más (hasta {INTERES_TOPE%}).' }
+      ]
+    },
+    {
+      id: 'terco', nombre: 'Terco', color: 0xe57373, icono: 'terco',
+      nodos: [
+        { nombre: 'Cogote ancho', texto: '+{VIDA} de vida máxima.' },
+        { nombre: 'Suéltenme', texto: 'Al sacudirte te sueltas de la red de la Perrera y te quitas el agua jabonosa.' },
+        { nombre: 'Pellejo tenso', texto: 'Con las arrugas a la mitad o más, recibes {TENSO_MENOS_DANO%} menos daño.' },
+        { nombre: 'Ni ahí', texto: 'ESPECIAL: el golpe que te iba a derrotar se queda entero en tus arrugas, si no estaban llenas. Recarga {NI_AHI_RECARGA_MSs}.' }
+      ]
+    },
+    {
+      id: 'calma', nombre: 'Calma', color: 0x80cbc4, icono: 'calma',
+      nodos: [
+        { nombre: 'Hocicón', texto: '+{VIDA} de vida máxima y la comida cura {LENGUA_COMIDA%} más.' },
+        { nombre: 'Sacudirse las penas', texto: 'La Sacudida te cura {ONDA_CURA%} del daño que tenías guardado.' },
+        { nombre: 'Mascar rabia', texto: 'Cada mordida suma {MASCAR_ARRUGAS} a tus arrugas, hasta la mitad.' },
+        { nombre: 'Rumiar', texto: 'ESPECIAL: si pasas {RUMIAR_ESPERA_MSs} sin golpes, cada {RUMIAR_CADA_MSs} 1 de lo guardado se vuelve vida.' }
+      ]
+    }
   ]
 };
 
@@ -461,6 +491,7 @@ function actualizarArbol(escena, delta, puedeAtacar) {
   actualizarChow(escena, delta, puedeAtacar);
   // v0.36: Paso pesado, Estatua y Dueño de la esquina (Gran danés, src/grandanes.js)
   actualizarGranDanes(escena, delta, puedeAtacar);
+  actualizarSharpei(escena, delta); // Arrugas del Shar pei (src/sharpei.js)
 
   if (escena.amaneciendo) return;
 
@@ -548,6 +579,13 @@ function partesArbolStats(escena) {
   if (A('SOMBRA_ANCHO')) p.push('sombra +' + pct(A('SOMBRA_ANCHO')) + ' más ancha');
   if (A('LADRIDO_GRAVE')) p.push('ladrido grave: +1 nivel de radio' + (escena.ladridoGrave ? '' : ' (aún sin elegir)'));
   if (A('SOMBRA_PERROS')) p.push('perros en la sombra −' + pct(A('SOMBRA_PERROS')) + ' más');
+  // Shar pei
+  if (A('ARRUGAS_MAX')) p.push('+' + A('ARRUGAS_MAX') + ' en las arrugas');
+  if (A('BABA_MS')) p.push('baba: lentos ' + numeroArbol(A('BABA_MS') / 1000) + ' s');
+  if (A('ONDA_RADIO')) p.push('sacudida +' + pct(A('ONDA_RADIO')) + ' de radio');
+  if (A('ONDA_LIMPIA')) p.push('la sacudida suelta de la red');
+  if (A('ONDA_CURA')) p.push('la sacudida cura ' + pct(A('ONDA_CURA')) + ' de lo guardado');
+  if (A('MASCAR_ARRUGAS')) p.push('+' + A('MASCAR_ARRUGAS') + ' arruga por mordida');
   // Especiales (4º nodo de cada rama)
   ramasDeRaza(escena.razaId).forEach((rama) => {
     if (nivelRama(escena.razaId, rama.id) >= ARBOL_NODOS) {
@@ -580,6 +618,9 @@ const ICONOS_ARBOL = {
   altura: ['...##...', '..####..', '.######.', '...##...', '...##...', '...##...', '...##...', '..####..'],
   guardia: ['########', '#.####.#', '########', '########', '.######.', '.######.', '..####..', '...##...'],
   presencia: ['........', '.######.', '#......#', '#.##.##.', '#.##.##.', '#......#', '.######.', '........'],
+  pellejo: ['#......#', '##....##', '.##..##.', '..####..', '#......#', '##....##', '.##..##.', '..####..'],
+  terco: ['##....##', '###..###', '.######.', '.#.##.#.', '.######.', '########', '#.####.#', '.######.'],
+  calma: ['......##', '.....##.', '.######.', '##....##', '#.####.#', '########', '.######.', '..####..'],
   candado: ['..####..', '.#....#.', '.#....#.', '########', '###..###', '###..###', '########', '........'],
   estrella: ['...#....', '..###...', '#######.', '.#####..', '.##.##..', '#.....#.', '........', '........']
 };
