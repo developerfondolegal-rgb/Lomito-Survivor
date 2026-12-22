@@ -35,7 +35,8 @@ const CARTAS_V2_DEF = {
   rebote: { onom: '¡BOING!' },
   sacudida: { onom: '¡SAC SAC!' },
   embestida: { onom: '¡ZAS!' },
-  marca: { onom: '¡TE VI!' }
+  marca: { onom: '¡TE VI!' },
+  perroMojado: { onom: '¡BRRRRR!' }
 };
 
 // Si una carta nueva no tiene grito propio, usa el de su tipo

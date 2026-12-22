@@ -5,8 +5,8 @@
 //  RAZAS_SPRITES[raza] = { paleta, anims: { idle (4), correr (6), dano (1), ataque (2) } }
 //  Cada cuadro: 32 filas de 32 letras. "." = transparente; cada letra es un
 //  color de la paleta de ESA raza ("Z" = sombra del piso, semitransparente).
-//  Jugables hoy: quiltro, pitbull, galgo, beagle y (v0.35) chowchow. sharpei
-//  queda listo para el futuro (todavía no se usa).
+//  Jugables hoy: quiltro, pitbull, galgo, beagle y (v0.35) chowchow y
+//  sharpei (estos son los dibujos viejos; los nuevos están en src/personajes_hd.js).
 //  v0.36: el Gran danés usa el dibujo del artista (src/sprites_perros_artista.js,
 //  PERROS_ARTISTA_SPRITES.gran_danes), con el mismo formato y tamaño (32 x 32).
 //  Las texturas y animaciones se crean con crearSpritesRazas (más abajo).
@@ -2750,7 +2750,7 @@ const RAZAS_SPRITES = {
 // ---------------------------------------------------------------
 
 // Razas jugables que usan estos sprites (id de src/razas.js -> sprite de arriba)
-const RAZAS_SPRITE_DE = { quiltro: 'quiltro', pitbull: 'pitbull', galgo: 'galgo', beagle: 'beagle', chowchow: 'chowchow', grandanes: 'gran_danes' };
+const RAZAS_SPRITE_DE = { quiltro: 'quiltro', pitbull: 'pitbull', galgo: 'galgo', beagle: 'beagle', chowchow: 'chowchow', grandanes: 'gran_danes', sharpei: 'sharpei' };
 
 // v0.36: dibujos de raza que vienen de otro archivo (se cargan después de este)
 function datosSpriteRaza(id) {
@@ -2768,7 +2768,8 @@ const RAZAS_SPRITE_ANIMS = [      // nombre, cuadros por segundo, se repite
   ['idle', 6, -1],
   ['correr', 12, -1],
   ['dano', 1, 0],
-  ['ataque', 12, 0]
+  ['ataque', 12, 0],
+  ['sacudida', 18, -1]            // solo el Shar pei (perro.sacudiendo, src/sharpei.js)
 ];
 
 // Clave de la textura de una raza ('raza_quiltro'), o null si no tiene sprite nuevo
@@ -2842,7 +2843,8 @@ function crearSpritesRazas(escena) {
 function animarPerroRaza(perro, vx, vy, dano, ataque) {
   const clave = perro.texture.key;
   let nombre = 'idle';
-  if (dano) nombre = 'dano';
+  if (perro.sacudiendo && perro.scene.anims.exists(clave + '_sacudida')) nombre = 'sacudida';
+  else if (dano) nombre = 'dano';
   else if (ataque) nombre = 'ataque';
   else if (vx * vx + vy * vy > 25) nombre = 'correr';
   if (vx < -5) perro.setFlipX(true);

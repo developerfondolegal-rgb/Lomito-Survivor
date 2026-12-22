@@ -27,6 +27,81 @@ B['chowchow']=dict(pelaje=Q['negro'],patas=['#13162d','#1f2440','#2e3455','#434d
 B['grandanes']=dict(pelaje=Q['leon'],linea='#5a3320',cont='#24121a',cad=(13.4,23.6),pecho=(27.0,22.6),rc=5.2,rp=7.2,lomo=[(.40,-.6,4.8)],cab=(34.0,11.0),rh=4.9,craneo=[(-1.4,.4,4.6)],pata=(3.2,1.7),calcetin=0,cuello=(5.4,3.9),sep=3.2,sepd=4.4,atrasd=1.4,zanc=.6,
  cola=[(0,0,1.6),(-3.4,4,1.4),(-4.6,10,1.1),(-3.4,15,.7)],angulo=.78,collar=('placa','rojo'),oreja=dict(t='caida',x=-2.2,y=-2.4,l=5.8,r=2.0,p=Q['masc']),hocico=dict(l=5.8,a=.05,r0=3.5,r1=3.3,y=1.5,p=Q['masc']),
  cabm=[(lambda x,y:(x>2.8)&(y>.2),'masc')],ojo=(1.4,-.9),iris='#c87a20',cejac='#fde2aa',punta=Q['leon'],boca=0)
+# Shar pei: la cabeza (hocico de hipopótamo, orejitas dobladas, ceño y papada) se dibuja a mano, píxel por píxel, sobre la del esqueleto
+Q['canela']=['#8f4c22','#b86d2c','#dc923e','#efae56','#ffd592']
+SHARPEI_PAL=dict(zip('12345',Q['canela']));SHARPEI_PAL.update(o='#4a2013',q='#6b3318',r='#94501f',R='#b8702c',s='#c98440',b='#8c4c24',c='#b06a34',d='#cd8a48',e='#e3a661',f='#f6c98a',n='#4a1f16',N='#7a3a28',W='#d09a84',k='#1a0f1c',i='#6a3418',w='#ffffff',m='#4a1626',t='#5c4a8c',T='#8a74c0',D='#fff6e0',u='#cfe0ea')
+SHARPEI_CARA=['.......34455443..........',
+              '....345515555154qRR......',
+              '...344455111115554rRr....',
+              '..34445555555555143rr....',
+              '..344415555555114543.....',
+              '.3344441111111555443.....',
+              '.3344444555555541143443..',
+              '.3334444441155551433eed..',
+              '.333444441kkkkq34deffnNn.',
+              '.2333344431kwiq3deefnNWNn',
+              '.2333344332qkkq3deeennNNn',
+              '.12333444322112ddeeeennn.',
+              '.1233444332333cddeeeeeond',
+              '..123334433213cddeeeeeode',
+              '..122333322121cddddeeeode',
+              '...11233332121bccddddeode',
+              '....1122221111bbccccddocd']
+SHARPEI_BOCA=[['.....1112211..obbccccccob',
+               '......111111...oobbbbboo.',
+               '................obbbbbo..',
+               '.................ooooo...'],
+              ['.....1112211..obbcccccoob',
+               '......111111..oobbbboomo.',
+               '...............ommmtTTmo.',
+               '...............obmttTTo..',
+               '................obbbbo...',
+               '.................oooo....'],
+              ['.....1112211..obbccccoob.',
+               '......111111..ooDbboomDo.',
+               '...............ommmmmmmo.',
+               '...............ommmtTTmo.',
+               '...............obDttTTDo.',
+               '................obbbbbo..',
+               '.................ooooo...']]
+SHARPEI_OREJA=['.qqqqq...',
+               'qRssRRqq.',
+               'qRRssRRRq',
+               '.qRRRRRrq',
+               '.qrRRRrq.',
+               '..qrrrq..',
+               '...qrq...',
+               '....q....']
+def arrugas(L,zona,x,y,x1,y1):
+    if zona!='cuerpo':return
+    m=getattr(L,'meneo',0)*1.5                 # al sacudirse, los rollos van de lado a lado
+    for d,a,z in((-14.4,-6.4,.6),):     # rollo del lomo: un surco con la luz al lado
+        for k in range(14):
+            t=k/13;X=int(round(x1+d-math.sin(t*3.1)*1.7+m*(1-t)));Y=int(round(y1+a+(z-a)*t))
+            if L.a[Y,X] and L.a[Y,X+1]:L.c[Y,X]=hx('#8f4c22' if t<.85 else '#b86d2c');L.c[Y,X+1]=hx(Q['canela'][4 if t<.4 else 3 if t<.8 else 2])
+def cara_sharpei(L,x,y,px_,py,b):
+    pose,f,boca,parp=L.gesto;m=getattr(L,'meneo',0);x0,y0=math.floor(x-12.5),math.floor(y-10.5)
+    for k in range(13):                        # rollo grande del cogote, sobre el hombro
+        t=k/12;X=int(round(x0-1.4-math.sin(t*3.14)*1.8+t*3+m*1.6));Y=int(round(y0+10.4+t*11))
+        if 1<=X<46 and L.a[Y,X] and L.a[Y,X+1]:L.c[Y,X]=hx('#a35a26');L.c[Y,X+1]=hx(Q['canela'][4 if t<.35 else 3 if t<.8 else 2])
+    for ax,ay,bx,by,h in((3.5,18.6,12,22.6,1.2),(5,22.4,16,24.4,1.6)):   # papada: dos pliegues que cuelgan bajo el hocico
+        for i in range(25):
+            t=i/24;X=int(round(x0+ax+(bx-ax)*t+m*1.4));Y=int(round(y0+ay+(by-ay)*t+math.sin(t*3.14)*h))
+            if 1<=X<47 and 1<=Y<46 and L.a[Y,X] and L.a[Y+1,X]:
+                L.c[Y,X]=hx('#7d3f1c')
+                if .12<t<.8:L.c[Y+1,X]=hx(Q['canela'][2 if t<.5 else 1])
+    C=list(SHARPEI_CARA);cierra=parp or pose=='sacudida'
+    if cierra:C[8]='.333444441333343deeffnNn.';C[9]='.2333344431111q3deefnNWNn' if pose!='dano' else '.23333444kk111q3deefnNWNn';C[10]='.2333344332kkkk3deeennNNn' if pose!='dano' else '.233334433kkkk13deeennNNn'
+    if pose=='ataque':C[7]='.33344444qqq555114 3eed..'.replace(' ','3');C[8]='.333444441qqqqq34deffnNn.'
+    filas=C+SHARPEI_BOCA[min(boca,2)]
+    for j,r in enumerate(filas):               # al sacudirse, los belfos quedan atrás y la frente adelante
+        L.sello(x0+int(round(m*(8-j)*.38)),y0+j,[r],SHARPEI_PAL)
+    if pose=='idle' and f>1:L.sello(x0+15,y0+len(filas)-1,['u','u','w'][:f],SHARPEI_PAL)      # la baba de la portada
+    alza=round(math.sin(f/6*2*math.pi+1)*1.2) if pose=='correr' else {'dano':-1,'ataque':-1,'sacudida':-round(abs(m)*2)}.get(pose,0)
+    L.sello(x0+1+int(round(m*3)),y0+1+alza,SHARPEI_OREJA,SHARPEI_PAL)
+B['sharpei']=dict(pelaje=Q['canela'],linea='#844520',cont='#26120e',cad=(14.6,29.2),pecho=(26.4,29.0),rc=6.4,rp=7.6,lomo=[(.5,.0,6.6)],cab=(32.6,19.6),rh=4.6,pata=(3.7,2.1),calcetin=0,cuello=(7.0,6.0),sepd=4.2,atrasd=2.2,zanc=.52,
+ cola=[(1.8,-1.6,2.1),(-1.4,-5.4,2.2),(1.0,-9.0,2.0),(4.4,-7.6,1.6),(3.6,-5.0,1.0)],melena=[(-6.6,7.0,5.2),(-4.8,3.0,5.0)],
+ oreja=dict(t='caida',x=-3,y=-1,l=2,r=1.5),hocico=dict(l=2.0,a=.06,r0=2.4,r1=2.2,y=1.0),lengua=['#4a1626','#4a1626'],ojo=(1.8,-1.4),boca=0,parp=1,pliegues=arrugas,extra=cara_sharpei)
 B['perroJabon']=dict(pelaje=Q['vainilla'],linea='#7a5a3a',cont='#2c1c1c',cad=(15.6,28.4),pecho=(28.0,27.8),rc=5.8,rp=7.0,lomo=[(.5,.4,5.9)],cab=(33.4,17.4),rh=6.4,pata=(3.4,2.0),calcetin=0,pelo=.55,
  cola=[(0,0,2.2),(-4.6,-1.4,2.9),(-8.4,-4.8,2.2)],collar=('panuelo','verde'),oreja=dict(t='caida',x=-2.8,y=-2.6,l=8.4,r=2.8,p=['#7a5836','#a57e4c','#c9a266','#e2c288','#f6dfb0']),hocico=dict(l=5.0,a=.08,r0=3.8,r1=3.0,y=2.0,p=Q['crema']),
  cabm=[(lambda x,y:(x>2.6)&(y>1.4),'crema')],ojo=(1.6,-1.2),iris='#5a3214',cejac='#fff3cf',fiero=1,ceja='#7a5a3a',boca=1)

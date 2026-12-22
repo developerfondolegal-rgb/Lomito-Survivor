@@ -66,6 +66,7 @@ class GameScene extends Phaser.Scene {
     iniciarArbol(this);           // árbol de habilidades de la raza (src/arbol.js)
     iniciarChow(this);            // v0.35: Rugido, Trono y nubes de pelo del Chow chow (src/chowchow.js)
     iniciarGranDanes(this);       // v0.36: Sombra larga y árbol del Gran danés (src/grandanes.js)
+    iniciarSharpei(this);         // Arrugas del Shar pei (src/sharpei.js)
     this.vidaMax = Math.round((this.base.VIDA + bonusColeccion('sweater', 'VIDA') + bonusArbol(this, 'VIDA')) * reglaDiario(this, 'VIDA_PERRO'));
     this.vida = this.vidaMax;
     this.tiempoSobrevivido = 0;   // reloj del juego en ms (se detiene en pausa)
@@ -776,7 +777,7 @@ class GameScene extends Phaser.Scene {
   // Capa de superhéroe: se recarga más rápido
   cargarPoder(delta) {
     cargarEsquive(this, delta); // v0.75
-    if (this.poderEsperaTotal > 0 && !this.enSprint()) {
+    if (this.poderEsperaTotal > 0 && !this.enSprint() && this.poder !== 'arrugas') { // las arrugas se cargan con golpes
       // Árbol: Mandíbula ansiosa (Pitbull) y Pulmones de atleta (Galgo)
       const rapidez = 1 + bonusColeccion('capa', 'RECARGA') + bonusArbol(this, 'MANDIBULA_RECARGA') + bonusArbol(this, 'SPRINT_RECARGA') +
         bonusArbol(this, 'RUGIDO_RECARGA'); // v0.35: Sacudida de pelo (Chow chow)
@@ -2021,6 +2022,7 @@ class GameScene extends Phaser.Scene {
       .map((o) => o.enemigo);
     if (lebrel && objetivos.length > 0) this.lebrelListo = false;
     if (objetivos.length > 0) {
+      mascarRabia(this); // Shar pei (src/sharpei.js)
       this.marcarAtaqueVisual();
       sonido(this, 'mordida');
     }
@@ -2954,9 +2956,11 @@ class GameScene extends Phaser.Scene {
     dano *= 1 - reduccionArmadura(this); // Pelaje grueso (src/ataques_nuevos.js)
     dano *= 1 - reduccionMelena(this);   // v0.35: Melena del Chow chow (src/chowchow.js)
     dano *= 1 - reduccionFarol(this, enemigo); // v0.36: Farol andante (Gran danés, src/grandanes.js)
+    dano *= 1 - reduccionPellejo(this);        // Pellejo tenso (Shar pei, src/sharpei.js)
     dano = Math.max(1, Math.round(dano));
     // v0.35: el escudo del Trono (Chow chow) se lleva el golpe primero
     dano = absorberTrono(this, dano);
+    dano = guardarEnArrugas(this, dano);       // Shar pei: parte del golpe se queda en las arrugas
     if (dano <= 0) {
       this.invulnerableHasta = this.tiempoSobrevivido + CONFIG.PERRO_INVULNERABLE_MS;
       return;
@@ -3209,8 +3213,12 @@ class GameScene extends Phaser.Scene {
       this.barraPoder.clear();
       barraNoche(this.barraPoder, m + 4, 73 + this.margenHudExtra, 106, 8, carga, listo ? NOCHE_UI.ambar : 0x9a96c4);
 
-      if (listo) {
-        this.textoPoder.setText(this.poder === 'sprint' || this.poder === 'melena' ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
+      if (this.poder === 'arrugas') {
+        this.textoPoder.setText(textoArrugas(this, sinTeclas(' [Espacio]')));
+        this.textoPoder.setScale(Math.min(1, 92 / this.textoPoder.width));
+        colorTexto(this.textoPoder, listo ? '#ff9d5c' : carga > 0 ? '#ffc46e' : '#cfcaf5');
+      } else if (listo) {
+        this.textoPoder.setText(PODERES_CON_TECLA[this.poder] ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
         this.textoPoder.setScale(Math.min(1, 92 / this.textoPoder.width)); // que no se salga del panel
         colorTexto(this.textoPoder, '#ffc46e');
       } else {

@@ -205,10 +205,11 @@ function crearControlesTactiles(escena) {
   };
   escena.tactil = t;
 
-  // v0.35: el Chow chow usa el mismo botón para rugir
-  if (escena.poder === 'sprint' || escena.poder === 'melena') {
-    t.sprint = botonTactil(escena, escena.poder === 'melena' ? 'rugir' : 'sprint', NOCHE_UI.ambar, () => { escena.pidioSprint = true; });
+  // v0.35: el Chow chow usa el mismo botón para rugir; v0.76: el Shar pei, para sacudirse (PODERES_CON_TECLA, src/esquive.js)
+  if (PODERES_CON_TECLA[escena.poder]) {
+    t.sprint = botonTactil(escena, PODERES_CON_TECLA[escena.poder].toLowerCase(), NOCHE_UI.ambar, () => { escena.pidioSprint = true; });
     t.sprint.carga = () => escena.poderCarga / escena.poderEsperaTotal;
+    if (escena.poder === 'arrugas') t.sprint.listo = () => puedeSacudirse(escena); // no espera a estar lleno (src/sharpei.js)
     t.botones.push(t.sprint);
   }
   // v0.75: esquive (src/esquive.js). Con el Chow chow va al lado de RUGIR; con los demás, en el lugar grande
@@ -363,9 +364,10 @@ function actualizarControlesTactiles(escena) {
   // Botones (Sprint, Rugir y Esquivar muestran su carga)
   t.botones.forEach((b) => {
     const carga = b.carga ? b.carga() : 1;
-    dibujarBotonTactil(g, b, carga, alfa);
-    b.icono.setAlpha(carga >= 1 ? 1 : 0.55);
-    b.texto.setAlpha(carga >= 1 ? 1 : 0.6);
+    const listo = b.listo ? b.listo() : carga >= 1; // el Shar pei se sacude sin esperar a llenarse
+    dibujarBotonTactil(g, b, carga, alfa, listo);
+    b.icono.setAlpha(listo ? 1 : 0.55);
+    b.texto.setAlpha(listo ? 1 : 0.6);
   });
 }
 
