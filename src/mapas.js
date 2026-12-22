@@ -110,46 +110,23 @@ const MAPAS = [
     id: 'feria',
     nombre: 'Feria libre',
     lugar: 'la feria',
-    descripcion: 'Corridas de puestos, toldos y cajones. Huele a cilantro y a pelea.',
-    obstaculos: ['puestos', 'toldos', 'cajones'],
+    descripcion: 'Calles de puestos, pescadería, cocinería y la cola de los cachureos. Huele a cilantro y a pelea.',
+    obstaculos: ['puestos', 'camiones', 'mesas', 'cajones'],
     ultraRaros: ['yapa', 'carro'],
     dificultad: CONFIG.MAPAS.feria.DIFICULTAD,
     paleta: {
       fondo: 0x3a3a40,
-      vereda: [0x6b6864, 0x5f5c58, 0x5f5c58], junta: 0x4a4744,
-      asfalto: [0x323238, 0x3c3c44, 0x28282e],
-      solera: '#9a9a9a',
-      lineaCalle: '#d0d0d0',    // líneas blancas de la calle
-      manchas: ['#a07848', '#8a6438', '#4f8a3a', '#6aa848'], // cartones y hojas de lechuga
-      madera: [0xa8743a, 0x7a5228],            // mesones y cajones [claro, oscuro]
-      // Toldos a rayas: [color 1, color 2]
-      toldos: [
-        [0x1f63c8, 0xeeeeee],   // azul y blanco
-        [0xd63c3c, 0xeeeeee],   // rojo y blanco
-        [0x2e7d32, 0xf2d64b],   // verde y amarillo
-        [0xef6c00, 0x5c3b8a]    // naranjo y morado
-      ],
-      // Frutas y verduras de los puestos y cajones: [color, sombra]
-      verduras: [
-        [0xe53935, 0x9e1f1c],   // tomates
-        [0xff9800, 0xb86a00],   // naranjas
-        [0x7cb342, 0x4c7a20],   // lechugas
-        [0xfdd835, 0xb59a10],   // limones
-        [0x4e342e, 0x2e1d18],   // paltas
-        [0x8e24aa, 0x5c1470]    // betarragas
-      ]
+      // colores del suelo en la miniatura de la pantalla de mapas (mapa.zonasMini)
+      mini: { vereda: 0x6b6864, pescaderia: 0x9ab8c8, carga: 0x4a463e, cancha: 0x2f6a5a, cocineria: 0x7a5a40, cola: 0x6a5a44 }
     },
-    crearTexturas: (escena, p) => crearTexturasFeria(escena, p),
-    generar: () => generarFeria(),
-    pintarSuelo: (h, mapa, p) => pintarSueloFeria(h, mapa, p)
+    crearTexturas: () => {},                                     // v0.76: sus dibujos los pide el plano (mapa.crearImagenes, src/feria_puestos.js)
+    generar: () => generarFeriaNueva(),                          // v0.76 (src/feria_generar.js)
+    pintarSuelo: (h, mapa, p) => pintarSueloFeriaNueva(h, mapa, p) // v0.76 (src/feria_suelo.js)
   }
 ];
 
 // Choques de los obstáculos nuevos (en píxeles de pantalla)
 const CHOQUE_BUS = { ANCHO: 46, ALTO: 122 };     // bus parado (trompa hacia abajo)
-const CHOQUE_PUESTO = { ANCHO: 92, ALTO: 34 };
-const CHOQUE_TOLDO = { ANCHO: 104, ALTO: 62 };
-const CHOQUE_CAJONES = { ANCHO: 30, ALTO: 30 };
 
 // ===============================================================
 //  De aquí para abajo está el código. No hace falta tocarlo para
@@ -290,7 +267,9 @@ function actualizarEventosMapa(escena, delta) {
 // Colores de cada tipo de obstáculo en la miniatura de la pantalla de mapas
 const COLORES_MINIATURA = {
   arbol: 0x1f4d22, banca: 0x8d5a34, basurero: 0x2e7d32, auto: 0xb3261e, pileta: 0x5f95d6,
-  bus: 0xe8e8e8, puesto: 0xa8743a, toldo: 0x1f63c8, cajones: 0xff9800,
+  bus: 0xe8e8e8, puesto: 0xc8543a, cajones: 0xff9800,
+  // v0.76: Feria renovada
+  casas: 0x55506a, escenario: 0xb04a8a, arco: 0xffd54f, ruma: 0x7cb342, cachureo: 0x8a6ab0, carrito: 0xffb04a, poste: 0x9e9e9e,
   // v0.62: Terminal renovada
   garita: 0x3c5a8a, muro: 0x5a5650, contenedor: 0x2e7d32, gas: 0xd8d8d0, caja: 0xa8743a, bodega: 0x6e7276,
   camion: 0xd6d0c0, pallet: 0x96603a, divisor: 0xe0b000, pilar: 0x6a6470, boleteria: 0x4a7ab0,
@@ -327,11 +306,6 @@ function dibujarMiniaturaMapa(g, id, x, y, w, h) {
   });
   mapa.faroles.forEach((f) => g.fillStyle(0xffd54f, 0.8).fillRect(x + f.x * ex - 1, y + f.y * ey - 1, 2, 2));
   g.lineStyle(2, 0x000000, 1).strokeRect(x, y, w, h);
-}
-
-// Fila de "n" letras iguales (para armar dibujos largos)
-function filaRepetida(inicio, letra, n, fin) {
-  return inicio + letra.repeat(n) + fin;
 }
 
 // ---------------- Terminal de buses ----------------
@@ -474,210 +448,5 @@ function pintarSueloTerminal(h, mapa, p) {
       ctx.fillRect(x + i, Math.round(r.y / E) + 2, 2, 1);
       ctx.fillRect(x + i, Math.round((r.y + r.h) / E) - 3, 2, 1);
     }
-  });
-}
-
-// ---------------- Feria libre ----------------
-
-// Mesón de un puesto visto desde arriba (32 x 12): marco de madera y
-// 4 montoncitos de fruta o verdura (colores de paleta.verduras)
-function dibujoPuesto() {
-  const filas = ['KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK', filaRepetida('K', 'M', 30, 'K')];
-  for (let y = 0; y < 8; y++) {
-    let fila = 'KM';
-    for (let x = 0; x < 28; x++) {
-      const grupo = Math.floor(x / 7);           // 4 grupos de 7 píxeles
-      const borde = x % 7 === 6;                 // separación entre grupos
-      if (borde) fila += 'm';
-      else fila += (x + y) % 2 ? 'abcd'[grupo] : 'ABCD'[grupo]; // fruta con brillo y sombra
-    }
-    filas.push(fila + 'MK');
-  }
-  filas.push(filaRepetida('K', 'M', 30, 'K'), 'KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK');
-  return filas;
-}
-
-// Toldo de lona a rayas visto desde arriba (36 x 22), con el borde de abajo ondulado
-function dibujoToldo() {
-  const filas = [filaRepetida('', 'K', 36, '')];
-  for (let y = 0; y < 19; y++) {
-    let fila = 'K';
-    for (let x = 0; x < 34; x++) fila += Math.floor(x / 3) % 2 ? 'T' : 't';
-    filas.push(fila + 'K');
-  }
-  let onda1 = '';
-  let onda2 = '';
-  for (let x = 0; x < 36; x++) {
-    onda1 += x % 3 === 2 ? 'K' : Math.floor((x - 1) / 3) % 2 ? 'T' : 't';
-    onda2 += x % 3 === 1 ? 'K' : '.';
-  }
-  filas.push(onda1, onda2);
-  return filas;
-}
-
-// Pila de cajones de fruta (11 x 11): tablas de madera y fruta arriba
-const DIBUJO_CAJONES = [
-  'KKKKKKKKKKK',
-  'KMMMMMMMMMK',
-  'KMFfFfFfFMK',
-  'KMfFfFfFfMK',
-  'KMFfFfFfFMK',
-  'KMMMMMMMMMK',
-  'KmmmmmmmmmK',
-  'KMMMMMMMMMK',
-  'KmmmmmmmmmK',
-  'KMMMMMMMMMK',
-  'KKKKKKKKKKK'
-];
-
-function crearTexturasFeria(escena, p) {
-  tileRuido(escena, 'tile_feria_vereda', p.vereda, 0.12, 0, p.junta);
-  tileRuido(escena, 'tile_feria_asfalto', p.asfalto, 0.1, 0.1);
-  const madera = { M: p.madera[0], m: p.madera[1] };
-  const v = p.verduras;
-
-  // 3 mesones distintos (cada uno con otras verduras)
-  const puesto = dibujoPuesto();
-  for (let i = 0; i < 3; i++) {
-    if (escena.textures.exists('puesto_' + i)) continue;
-    const c = (n) => v[(i * 2 + n) % v.length];
-    crearTexturaPixel(escena, 'puesto_' + i, {
-      colores: Object.assign({
-        A: c(0)[0], a: c(0)[1], B: c(1)[0], b: c(1)[1], C: c(2)[0], c: c(2)[1], D: c(3)[0], d: c(3)[1]
-      }, madera),
-      cuadros: [puesto]
-    });
-  }
-  const toldo = dibujoToldo();
-  p.toldos.forEach((c, i) => {
-    if (escena.textures.exists('toldo_' + i)) return;
-    crearTexturaPixel(escena, 'toldo_' + i, { colores: { T: c[0], t: c[1] }, cuadros: [toldo] });
-  });
-  v.forEach((c, i) => {
-    if (escena.textures.exists('cajones_' + i)) return;
-    crearTexturaPixel(escena, 'cajones_' + i, { colores: Object.assign({ F: c[0], f: c[1] }, madera), cuadros: [DIBUJO_CAJONES] });
-  });
-}
-
-// Centro (en Y) de cada corrida de puestos
-function corridasFeria(cfg) {
-  const lista = [];
-  for (let i = 0; i < cfg.CORRIDAS; i++) {
-    lista.push(cfg.ALTO / 2 + (i - (cfg.CORRIDAS - 1) / 2) * cfg.CORRIDA_SEPARACION);
-  }
-  return lista;
-}
-
-function generarFeria() {
-  const cfg = CONFIG.MAPAS.feria;
-  const p = buscarMapa('feria').paleta;
-  const rnd = new Phaser.Math.RandomDataGenerator([String(CONFIG.MAPA_SEMILLA) + '_feria']);
-  const A = cfg.ANCHO;
-  const H = cfg.ALTO;
-  const ys = corridasFeria(cfg);
-  const mapa = mapaVacio(A / 2, H / 2, { x: A / 2, y: H / 2 + cfg.CORRIDA_SEPARACION / 2 });
-  const x0 = cfg.CORRIDA_MARGEN;
-  const x1 = A - cfg.CORRIDA_MARGEN;
-  const lejosDelInicio = (x, y, d) => Phaser.Math.Distance.Between(x, y, mapa.inicio.x, mapa.inicio.y) > d;
-
-  // Faroles en los pasillos entre corridas (y antes de la primera y después de la última)
-  const lugaresFaroles = [];
-  const pasillos = ys.map((y) => y + cfg.CORRIDA_SEPARACION / 2);
-  pasillos.unshift(ys[0] - cfg.CORRIDA_SEPARACION / 2);
-  pasillos.forEach((y) => {
-    if (y < cfg.VEREDA + 40 || y > H - cfg.VEREDA - 40) return;
-    for (let x = x0 + cfg.FAROL_CADA / 2; x < x1; x += cfg.FAROL_CADA) lugaresFaroles.push({ x, y });
-  });
-  ponerFaroles(mapa, rnd.shuffle(lugaresFaroles), cfg.FAROLES);
-
-  // Lugares de puestos en cada corrida (cada PASILLO_CADA queda uno libre para pasar)
-  const lugares = [];
-  ys.forEach((y) => {
-    let i = 0;
-    for (let x = x0 + cfg.PUESTO_SEPARACION / 2; x < x1; x += cfg.PUESTO_SEPARACION, i++) {
-      if (i % cfg.PASILLO_CADA === Math.floor(cfg.PASILLO_CADA / 2)) continue;
-      lugares.push({ x, y });
-    }
-  });
-
-  // Puestos (mesones). Detrás de algunos, un toldo.
-  const puestos = [];
-  rnd.shuffle(lugares).forEach((l) => {
-    if (puestos.length >= cfg.PUESTOS) return;
-    if (!lejosDelInicio(l.x, l.y, 140)) return;
-    if (!puntoLibre(mapa.solidos, l.x, l.y, 8)) return;
-    puestos.push(l);
-    mapa.solidos.push({ forma: 'rect', x: l.x, y: l.y, w: CHOQUE_PUESTO.ANCHO, h: CHOQUE_PUESTO.ALTO, tipo: 'puesto' });
-    mapa.adornos.push({ clave: 'puesto_' + rnd.between(0, 2), x: l.x, y: l.y, profundidad: 2 });
-  });
-  let toldos = 0;
-  rnd.shuffle(puestos.slice()).forEach((l) => {
-    if (toldos >= cfg.TOLDOS) return;
-    const y = l.y - CHOQUE_PUESTO.ALTO / 2 - CHOQUE_TOLDO.ALTO / 2 - 2;
-    if (!puntoLibre(mapa.solidos, l.x, y, 4)) return;
-    mapa.solidos.push({ forma: 'rect', x: l.x, y, w: CHOQUE_TOLDO.ANCHO, h: CHOQUE_TOLDO.ALTO, tipo: 'toldo' });
-    mapa.adornos.push({ clave: 'toldo_' + rnd.between(0, p.toldos.length - 1), x: l.x, y, profundidad: 11 });
-    toldos++;
-  });
-
-  // Cajones: a los lados de los puestos o sueltos en los pasillos. Sueltan comida (como los basureros).
-  let cajones = 0;
-  for (let intento = 0; intento < cfg.CAJONES * 40 && cajones < cfg.CAJONES; intento++) {
-    let x, y;
-    if (puestos.length > 0 && rnd.frac() < 0.6) {
-      const l = rnd.pick(puestos);
-      x = l.x + rnd.pick([-1, 1]) * (CHOQUE_PUESTO.ANCHO / 2 + 24);
-      y = l.y + rnd.between(-10, 30);
-    } else {
-      x = rnd.between(x0, x1);
-      y = rnd.pick(pasillos) + rnd.between(-120, 120);
-    }
-    if (!puntoLibre(mapa.solidos, x, y, CHOQUE_CAJONES.ANCHO / 2 + 26)) continue;
-    if (!lejosDelInicio(x, y, 120)) continue;
-    if (!mapa.faroles.every((f) => Phaser.Math.Distance.Between(x, y, f.x, f.y) > 34)) continue;
-    mapa.solidos.push({ forma: 'rect', x, y, w: CHOQUE_CAJONES.ANCHO, h: CHOQUE_CAJONES.ALTO, tipo: 'cajones' });
-    mapa.basureros.push({ x, y });
-    mapa.adornos.push({ clave: 'cajones_' + rnd.between(0, p.verduras.length - 1), x, y,
-      angulo: rnd.pick([0, 90, 180, 270]), profundidad: 2 });
-    cajones++;
-  }
-
-  // Cartones y hojas tiradas en el suelo (solo dibujo, no chocan)
-  mapa.manchas = [];
-  for (let i = 0; i < cfg.MANCHAS; i++) {
-    const carton = rnd.frac() < 0.5;
-    mapa.manchas.push({
-      x: rnd.between(cfg.VEREDA, A - cfg.VEREDA - 40), y: rnd.between(cfg.VEREDA, H - cfg.VEREDA - 40),
-      w: carton ? rnd.between(24, 42) : rnd.between(6, 12), h: carton ? rnd.between(18, 30) : rnd.between(6, 12),
-      color: carton ? rnd.pick(p.manchas.slice(0, 2)) : rnd.pick(p.manchas.slice(2))
-    });
-  }
-  return mapa;
-}
-
-function pintarSueloFeria(h, mapa, p) {
-  const cfg = CONFIG.MAPAS.feria;
-  const A = cfg.ANCHO;
-  const H = cfg.ALTO;
-  const v = cfg.VEREDA;
-  const E = ESCALA_PIXEL;
-  const ctx = h.ctx;
-
-  h.rect({ x: 0, y: 0, w: A, h: H }, h.patron('tile_feria_vereda'));
-  h.rect({ x: v, y: v, w: A - v * 2, h: H - v * 2 }, h.patron('tile_feria_asfalto'));
-  h.borde({ x: v, y: v, w: A - v * 2, h: H - v * 2 }, p.solera);
-
-  // Líneas blancas segmentadas en los pasillos entre corridas
-  ctx.fillStyle = p.lineaCalle;
-  const ys = corridasFeria(cfg);
-  ys.slice(0, -1).forEach((y) => {
-    const yy = Math.round((y + cfg.CORRIDA_SEPARACION / 2) / E);
-    for (let x = Math.round(v / E) + 4; x < Math.round((A - v) / E) - 4; x += 14) ctx.fillRect(x, yy, 7, 1);
-  });
-
-  // Cartones y hojas de lechuga
-  mapa.manchas.forEach((m) => {
-    ctx.fillStyle = m.color;
-    ctx.fillRect(Math.round(m.x / E), Math.round(m.y / E), Math.max(1, Math.round(m.w / E)), Math.max(1, Math.round(m.h / E)));
   });
 }

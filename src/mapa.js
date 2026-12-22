@@ -449,7 +449,7 @@ function pintarSueloPlaza(h, plaza, p) {
 // Pinta el suelo de todo el mapa en una sola imagen. Se pinta en tamaño chico y se agranda x3.
 // Solo se guarda el suelo del mapa actual (los otros se borran para no gastar memoria en el celular).
 function pintarSueloMapa(escena, def, mapa) {
-  const E = ESCALA_PIXEL;
+  const E = mapa.escala || ESCALA_PIXEL; // v0.76: la Feria usa píxeles más finos (2)
   const clave = 'suelo_' + def.id;
   escena.textures.getTextureKeys().forEach((k) => {
     if (k.indexOf('suelo_') === 0 && k !== clave) escena.textures.remove(k);
@@ -486,7 +486,7 @@ function pintarSueloMapa(escena, def, mapa) {
 //   buscarLibre(x, y, margen): el punto libre más cercano
 // ---------------------------------------------------------------
 // v0.48 (Plaza renovada FASE 2): cómo rodean los enemigos los objetos grandes.
-// Solo se activa en la plaza nueva (plaza.rodeoAgrupado); Terminal y Feria siguen igual.
+// Solo se activa en la plaza nueva (plaza.rodeoAgrupado); Terminal y Feria usan solo el mapa de caminos.
 //  - Un objeto hecho de varios círculos pegados (el kiosko) se rodea como una
 //    sola "cápsula": así los enemigos no se meten en las muescas entre círculos.
 //  - Si al rodear tocan otro obstáculo, giran alrededor del grupo (glorieta + bancas).
@@ -586,7 +586,7 @@ function chocarObstaculoAgrupado(escena, enemigo, zona, ahora) {
 }
 
 // ---------------------------------------------------------------
-// v0.48: "mapa de caminos" de la plaza renovada (v0.62: también la Terminal, plaza.usarCampo; la Feria no).
+// v0.48: "mapa de caminos" de la plaza renovada (v0.62: también la Terminal y v0.76 la Feria, plaza.usarCampo).
 // Una cuadrícula de 16 px marca por dónde se puede pasar. Cada 300 ms se calcula, desde
 // el perro, cuántos pasos faltan para llegar a cada casilla cercana. Un enemigo que no ve
 // al perro en línea recta sigue las casillas que acercan; así sale de rincones como el
@@ -727,9 +727,10 @@ function crearPlaza(escena, mapaId) {
   plaza.id = def.id;
   pintarSueloMapa(escena, def, plaza);
   if (plaza.compuestos && typeof tmCrearCompuestos === 'function') tmCrearCompuestos(escena, plaza); // v0.62: Terminal (muros, negocios...)
+  if (plaza.crearImagenes) plaza.crearImagenes(escena); // v0.76: Feria (src/feria_puestos.js)
 
   plaza.adornos.forEach((a) => {
-    a.imagen = escena.add.image(a.x, a.y, a.clave, a.cuadro).setScale(ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad); // v0.62: a.cuadro (sin cuadro = el de siempre)
+    a.imagen = escena.add.image(a.x, a.y, a.clave, a.cuadro).setScale(plaza.escala || ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad); // v0.62: a.cuadro (sin cuadro = el de siempre)
   });
   if (plaza.cables && typeof pzCrearCables === 'function') pzCrearCables(escena, plaza); // Plaza renovada FASE 2: cables entre postes
 
@@ -803,7 +804,22 @@ function crearOscuridad(escena) {
     .setOrigin(0).setScrollFactor(0).setDepth(800);
   const luz = (radio) => escena.make.image({ x: 0, y: 0, key: texturaLuz(escena, radio), add: false })
     .setScale(ESCALA_PIXEL);
-  return { capa, luzFarol: luz(CONFIG.LUZ_FAROL_RADIO), luzPerro: luz(CONFIG.LUZ_PERRO_RADIO) };
+  return { capa, luzFarol: luz(CONFIG.LUZ_FAROL_RADIO), luzPerro: luz(CONFIG.LUZ_PERRO_RADIO), luzSuave: luz(CONFIG.LUZ_FAROL_RADIO).setAlpha(CONFIG.LUZ_SUAVE_FUERZA) };
+}
+
+// v0.76: junta todas las luces del cuadro para borrarlas de una sola vez (capa.erase con la lista).
+// Antes cada luz cambiaba de lienzo por separado, y eso era lo más pesado de la noche.
+// Devuelve abrir(cual, x, y); las imágenes se guardan y se reutilizan.
+function prepararLuces(oscuridad) {
+  const usadas = { luzFarol: 0, luzPerro: 0, luzSuave: 0 };
+  oscuridad.abiertas = [];
+  return (cual, x, y) => {
+    const modelo = oscuridad[cual];
+    const lista = modelo.copias || (modelo.copias = [modelo]);
+    const n = usadas[cual]++;
+    if (!lista[n]) lista[n] = modelo.scene.make.image({ x: 0, y: 0, key: modelo.texture.key, add: false }).setScale(modelo.scaleX).setAlpha(modelo.alpha);
+    oscuridad.abiertas.push(lista[n].setPosition(x, y));
+  };
 }
 
 // Se llama en cada cuadro: oscurece todo y "abre" las luces visibles.
@@ -821,13 +837,20 @@ function actualizarOscuridad(escena, oscuridad, plaza, perro, alfa, luces) {
   const nivel = alfa === undefined ? CONFIG.OSCURIDAD : alfa;
   if (nivel <= 0) return; // de día: sin oscuridad
   capa.fill(0x05081a, nivel);
-  (luces || []).forEach((l) => capa.erase(oscuridad.luzPerro, l.x - cam.scrollX, l.y - cam.scrollY));
+  const abrir = prepararLuces(oscuridad);
+  (luces || []).forEach((l) => abrir('luzPerro', l.x - cam.scrollX, l.y - cam.scrollY));
   plaza.faroles.forEach((f) => {
     if (f.bajo) return; // FASE 3: farol parpadeando (src/plaza_vida.js)
     const sx = f.x - cam.scrollX;
     const sy = f.y - cam.scrollY;
     if (sx < -R || sy < -R || sx > w + R || sy > h + R) return; // fuera de pantalla
-    capa.erase(oscuridad.luzFarol, sx, sy);
+    abrir('luzFarol', sx, sy);
   });
-  capa.erase(oscuridad.luzPerro, perro.x - cam.scrollX, perro.y - cam.scrollY);
+  (plaza.lucesSuaves || []).forEach((f) => { // v0.76: los puestos de la Feria
+    const sx = f.x - cam.scrollX;
+    const sy = f.y - cam.scrollY;
+    if (sx > -R && sy > -R && sx < w + R && sy < h + R) abrir('luzSuave', sx, sy);
+  });
+  abrir('luzPerro', perro.x - cam.scrollX, perro.y - cam.scrollY);
+  capa.erase(oscuridad.abiertas);
 }

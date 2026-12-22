@@ -1,5 +1,5 @@
 // v0.72: Noche mojada. La luz, las sombras, los charcos y la lluvia de la partida.
-//  - Faroles altos con luz de color (cálida en la plaza y la feria, fría en la terminal)
+//  - Faroles altos con luz de color (cálida en la plaza y la feria, fría en la terminal; f.color = otro tono para esa luz)
 //  - Cada personaje proyecta su sombra lejos del farol más cercano y se le ilumina ese lado
 //  - Charcos que reflejan a los personajes y a los faroles (plaza y feria)
 //  - Lluvia o niebla, y destellos de luz en los golpes
@@ -294,7 +294,7 @@ function crearCharcos(escena, cuantos, movil) {
     if (!escena.plaza.libre(x, y, 46)) continue;
     if (c && Math.hypot(x - c.x, y - c.y) < CONFIG.PILETA_RADIO + 110) continue;
     const f = formas[k];
-    const E = ESCALA_PIXEL;
+    const E = escena.plaza.escala || ESCALA_PIXEL;
     escena.add.image(x, y, 'charco_' + k).setScale(E).setDepth(1.6);
     lu.charcos.push({ x, y, k, mw: f.w * E / 2, mh: f.h * E / 2 });
     i++;
@@ -347,12 +347,14 @@ function actualizarLuces(escena, delta) {
     cerca.push(f);
     f.titila = 1 + Math.sin(ahora / 420 + i * 2.1) * 0.05;
   });
+  // v0.76: ampolletas y letreros prendidos (Feria): se apagan al amanecer
+  if (escena.plaza.brillos && lu.nocheBrillos !== noche) { lu.nocheBrillos = noche; escena.plaza.brillos.forEach((b) => b.setAlpha(noche)); }
   for (let i = 0; i < lu.halos.length; i++) {
     const f = cerca[i];
     lu.halos[i].setVisible(!!f);
     lu.focos[i].setVisible(!!f && lu.conPostes);
     if (!f) continue;
-    lu.halos[i].setPosition(f.x, f.y).setScale(C.HALO_ESCALA, C.HALO_ESCALA * 0.8).setAlpha(C.HALO_ALFA * noche * f.titila);
+    lu.halos[i].setTint(f.color || lu.color).setPosition(f.x, f.y).setScale(C.HALO_ESCALA, C.HALO_ESCALA * 0.8).setAlpha(C.HALO_ALFA * noche * f.titila);
     if (lu.conPostes) lu.focos[i].setPosition(f.x, f.y - 92).setScale(2.1).setAlpha(0.75 * noche * f.titila);
   }
 
@@ -365,7 +367,7 @@ function actualizarLuces(escena, delta) {
     if (id !== lu.vistos) {
       lu.vistos = id;
       const g = lu.plantilla;
-      const E = ESCALA_PIXEL;
+      const E = escena.plaza.escala || ESCALA_PIXEL;
       g.clear();
       g.fillStyle(0xffffff, 1);
       vis.forEach((c) => CHARCO_FORMAS[c.k].filas.forEach(([x, w], y) => { if (w > 0) g.fillRect(c.x - c.mw + x * E, c.y - c.mh + y * E, w * E, E); }));
