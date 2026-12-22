@@ -331,7 +331,6 @@ class ArbolScene extends Phaser.Scene {
     if (this.capaConfirmar.length > 0) return;
     const raza = this.raza();
     const w = this.scale.width;
-    const h = this.scale.height;
     const gastado = gastadoEnRaza(raza.id);
     if (mejorasCompradas(raza.id) === 0 && gastado === 0) {
       avisoBreve(this, w / 2 + 70, 50, raza.nombre + ' todavía no tiene mejoras');
@@ -339,26 +338,14 @@ class ArbolScene extends Phaser.Scene {
     }
     const devolucion = CONFIG.ARBOL.DEVOLUCION === undefined ? 1 : CONFIG.ARBOL.DEVOLUCION;
     const devuelve = Math.floor(gastado * devolucion);
-    const capa = this.capaConfirmar;
     const tactil = modoTactil();
-
-    // El fondo oscuro tapa los toques a lo de atrás
-    capa.push(this.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.75).setInteractive());
-    const g = this.add.graphics();
-    marcoPixel(g, w / 2 - 270, h / 2 - 110, 540, 220, 0xef5350, 0x2b1d24);
-    capa.push(g);
-    capa.push(this.add.text(w / 2, h / 2 - 72, '¿Reiniciar el árbol de ' + raza.nombre + '?', {
-      fontFamily: FUENTE, fontSize: '24px', color: '#ef9a9a', fontStyle: 'bold'
-    }).setOrigin(0.5));
-    capa.push(this.add.text(w / 2, h / 2 - 22,
-      'Se quitan sus ' + mejorasCompradas(raza.id) + ' mejoras y te devolvemos\n' +
-      devuelve + ' huesitos (el ' + Math.round(devolucion * 100) + '% de lo gastado).\nLas otras razas no cambian.', {
-        fontFamily: FUENTE, fontSize: '15px', color: '#ffffff', align: 'center'
-      }).setOrigin(0.5));
-    capa.push(...botonPantalla(this, w / 2 - 125, h / 2 + 58, 210, 38, tactil ? 'Sí, reiniciar' : 'Sí, reiniciar (Enter)', 0xef5350,
-      () => this.confirmarReinicio(), 15));
-    capa.push(...botonPantalla(this, w / 2 + 125, h / 2 + 58, 210, 38, tactil ? 'Cancelar' : 'Cancelar (Esc)', 0xffb356,
-      () => this.cerrarConfirmar(), 15));
+    dialogoNoche(this, this.capaConfirmar, { // src/estilo.js
+      titulo: '¿Reiniciar el árbol?',
+      texto: 'Se quitan las ' + mejorasCompradas(raza.id) + ' mejoras de ' + raza.nombre + ' y te devolvemos ' +
+        devuelve + ' huesitos (el ' + Math.round(devolucion * 100) + '% de lo gastado).\nLas otras razas no cambian.',
+      si: tactil ? 'Sí, reiniciar' : 'Sí, reiniciar (Enter)', no: tactil ? 'Cancelar' : 'Cancelar (Esc)',
+      alSi: () => this.confirmarReinicio(), alNo: () => this.cerrarConfirmar()
+    });
   }
 
   confirmarReinicio() {

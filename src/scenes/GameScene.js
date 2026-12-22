@@ -201,8 +201,8 @@ class GameScene extends Phaser.Scene {
     // Avisos de ataque del jefe (encima de la oscuridad para que se vean siempre)
     this.avisosJefe = this.add.graphics().setDepth(801);
     // Luz anaranjada del amanecer (empieza invisible)
-    this.luzAmanecer = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffb74d, 1)
-      .setOrigin(0).setScrollFactor(0).setDepth(802).setAlpha(0);
+    this.luzAmanecer = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xff8a3d, 1)
+      .setOrigin(0).setScrollFactor(0).setDepth(802).setAlpha(0).setBlendMode(Phaser.BlendModes.ADD);
 
     // Controles
     this.cursors = this.input.keyboard.createCursorKeys();
@@ -2385,6 +2385,7 @@ class GameScene extends Phaser.Scene {
     const borde = this.add.image(0, 0, texturaBorde(this, textura), 0).setScale(escalaIcono).setTint(rareza.color);
     const icono = this.add.image(0, 0, textura, 0).setScale(escalaIcono);
     const cosa = this.add.container(x, y, [brillo, borde, icono]).setDepth(805);
+    if (rareza.luz) cosa.addAt(columnaDeLuz(this, rareza.luz, rareza.color), 0); // src/objetos.js
     cosa.objetoId = objeto.id;
     cosa.rarezaId = rareza.id;
     cosa.avisoLleno = false;

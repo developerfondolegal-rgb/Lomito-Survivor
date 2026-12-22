@@ -656,6 +656,7 @@ function actualizarColeccionables(escena, delta) {
     }
     const color = colorArcoiris(ahora, u.fase);
     u.brillo.setTint(color);
+    u.luz.setTint(color);
     u.borde.setTint(color);
     if (ahora >= u.proximaChispa) {
       u.proximaChispa = ahora + Phaser.Math.Between(120, 300);
@@ -746,7 +747,9 @@ function soltarUltra(escena, x, y, id) {
   const brillo = escena.add.image(0, 0, 'brillo_objeto').setScale(ESCALA_PIXEL * 1.4);
   const borde = escena.add.image(0, 0, texturaBorde(escena, clave), 0).setScale(2);
   const icono = escena.add.image(0, 0, clave, 0).setScale(2);
-  const cosa = escena.add.container(x, y, [brillo, borde, icono]).setDepth(805);
+  const luz = columnaDeLuz(escena, 170, 0xffffff); // src/objetos.js
+  const cosa = escena.add.container(x, y, [luz, brillo, borde, icono]).setDepth(805);
+  cosa.luz = luz;
   cosa.coleccionableId = datos.id;
   cosa.brillo = brillo;
   cosa.borde = borde;

@@ -400,11 +400,14 @@ function puntoBorde(escena, sx, sy, margen) {
   // sin meterse debajo del marcador: paneles de arriba, cartel de nivel e inventario
   const e = escena.margenHudExtra || 0;
   const w = cx * 2, h = cy * 2, L = 252 + e, R = w - 200 - e;
-  if (y < 142 + e && x < L) { if (y <= margen + 1) x = L; else y = 142 + e; }
+  if (y < 172 + e && x < L) { if (y <= margen + 1) x = L; else y = 172 + e; }
   const bajoReloj = (escena.coop ? 190 : 100) + e;
   if (y < bajoReloj && x > R) { if (y <= margen + 1) x = R - (escena.coop ? 46 : 0); else y = bajoReloj; }
-  if (y < 72 + e && Math.abs(x - cx) < 90) y = 72 + e;
-  if (y > h - 82 - e && Math.abs(x - cx) < 175) y = h - 82 - e;
+  if (Math.abs(x - cx) < 235) y = Math.max(y, alturaPila(escena, 'placa') + 28);
+  // abajo: sobre el inventario y sobre los avisos que estén saliendo
+  const avisos = (escena.avisosVisibles || []).filter((v) => v.active);
+  if (avisos.length && Math.abs(x - cx) < 235) avisos.forEach((v) => { y = Math.min(y, h - 82 - e, v.y - v.alto / 2 - 28); });
+  else if (Math.abs(x - cx) < 175) y = Math.min(y, h - 82 - e);
   return { x, y, a: Math.atan2(dy, dx) };
 }
 
@@ -430,8 +433,14 @@ function flechaEvento(g, escena, inicio, dir, color) {
   const w = escena.scale.width, h = escena.scale.height;
   const m = 30 + margenExtra();
   const s = pantallaDesdeMundo(escena, inicio.x, inicio.y); // con el zoom del cooperativo (src/coop.js)
-  const x = Phaser.Math.Clamp(s.x, m, w - m);
-  const y = Phaser.Math.Clamp(s.y, m, h - m);
+  let x = Phaser.Math.Clamp(s.x, m, w - m);
+  let y = Phaser.Math.Clamp(s.y, m, h - m);
+  // Avanza por su propio carril hasta salir de debajo del marcador, las barras y el inventario
+  const e = escena.margenHudExtra || 0;
+  const piso = alturaPila(escena, 'placa') + 58; // + la placa de peligro
+  const tapa = () => (y < 142 + e && x < 262 + e) || (y < (escena.coop ? 190 : 100) + e && x > w - 210 - e) ||
+    (y < piso && Math.abs(x - w / 2) < 245) || (y > h - 84 - e && Math.abs(x - w / 2) < 185);
+  for (let i = 0; i < 40 && tapa(); i++) { x += dir.x * 8; y += dir.y * 8; }
   const paso = (escena.time.now / 90) % 4;
   for (let i = 0; i < 3; i++) {
     const d = i * 24;
@@ -484,13 +493,13 @@ function pintarAmanecer(escena, parte) {
       const v = Math.max(0, 1 - lejos) * (0.8 + 0.28 * rayo);
       const n = Math.floor(v * 7 + zaTrama(x, y)) / 7;           // por escalones, como el resto del dibujo
       if (n <= 0) return null;
-      return [n > 0.7 ? 0xffe9b0 : n > 0.42 ? 0xffc06a : n > 0.2 ? 0xf58a5a : 0xc75f7a, Math.min(0.85, n)];
+      return [n > 0.7 ? 0xffdf9a : n > 0.42 ? 0xffb04a : n > 0.2 ? 0xff7f3a : 0xd8503a, Math.min(0.9, n)];
     });
     escena.solAmanecer = escena.add.image(0, 0, 'luz_amanecer').setOrigin(0).setScrollFactor(0).setDepth(802.5)
-      .setDisplaySize(escena.scale.width, escena.scale.height).setBlendMode(Phaser.BlendModes.SCREEN);
+      .setDisplaySize(escena.scale.width, escena.scale.height).setBlendMode(Phaser.BlendModes.ADD);
     escena.events.once('shutdown', () => { escena.solAmanecer = null; });
   }
-  escena.solAmanecer.setAlpha(Math.min(1, parte * 1.4) * 0.8);
+  escena.solAmanecer.setAlpha(Math.min(1, parte * 1.4) * 0.75);
 }
 
 // ---------------- Cooperativo ----------------

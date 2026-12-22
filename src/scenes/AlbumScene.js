@@ -1,7 +1,6 @@
 // Álbum de coleccionables ultra raros (se abre desde la pantalla de inicio
 // con el botón "Álbum" o la tecla A). Una vitrina por lugar (Q / E); flechas o toque para mirar cada tesoro.
 // Los coleccionables, sus textos, dibujos y el guardado están en src/coleccionables.js
-// (marcoPixel viene de src/pausa.js; FUENTE, de MenuScene.js)
 
 class AlbumScene extends Phaser.Scene {
   constructor() {
@@ -174,66 +173,29 @@ class AlbumScene extends Phaser.Scene {
     texto(yb + 37, info.max ? 'Al máximo, con ' + info.copias + ' copias' : info.progreso + ' de ' + info.necesita + ' copias para subir', 13, NOCHE_UI.suave);
   }
 
-  boton(cx, cy, ancho, texto, color, alHacerClic, capa) {
-    const lista = capa || this.capa;
-    const alto = 34;
-    const g = this.add.graphics();
-    const pintar = (encima) => {
-      g.clear();
-      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x2a3162 : 0x1b2148);
-    };
-    pintar(false);
-    const etiqueta = this.add.text(cx, cy, texto, {
-      fontFamily: FUENTE, fontSize: '16px', color: colorTextoCol(color), fontStyle: 'bold'
-    }).setOrigin(0.5);
-    const zona = this.add.zone(cx, cy, ancho, alto).setInteractive({ useHandCursor: true });
-    zona.on('pointerover', () => pintar(true));
-    zona.on('pointerout', () => pintar(false));
-    zona.on('pointerdown', alHacerClic);
-    lista.push(g, etiqueta, zona);
-    return [g, etiqueta, zona];
-  }
-
   // ---------------- Borrar progreso (pide confirmar) ----------------
 
   abrirConfirmar() {
     if (this.capaConfirmar.length > 0) return;
-    const w = this.scale.width;
-    const h = this.scale.height;
-    const capa = this.capaConfirmar;
-
-    // El fondo oscuro tapa los clics a lo de atrás
-    capa.push(this.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.75).setInteractive());
-    const g = this.add.graphics();
-    marcoPixel(g, w / 2 - 260, h / 2 - 110, 520, 220, 0xef5350, 0x2b1d24);
-    capa.push(g);
-    capa.push(this.add.text(w / 2, h / 2 - 70, '¿Borrar todo tu progreso?', {
-      fontFamily: FUENTE, fontSize: '26px', color: '#ef9a9a', fontStyle: 'bold'
-    }).setOrigin(0.5));
-    capa.push(this.add.text(w / 2, h / 2 - 20,
-      'Se perderán todos tus coleccionables, sus copias y niveles,\ntus huesitos guardados y el árbol de habilidades de todas las razas' + (ONLINE.usuario ? ',\ntambién en tu cuenta.' : '.') + '\nNo se puede deshacer.', {
-        fontFamily: FUENTE, fontSize: '15px', color: '#ffffff', align: 'center'
-      }).setOrigin(0.5));
-    this.boton(w / 2 - 120, h / 2 + 55, 200, 'Sí, borrar', 0xef5350, () => {
-      borrarColeccion();
-      borrarHuesitos(); // src/huesitos.js
-      borrarArbol();    // src/arbol.js
-      this.cerrarConfirmar();
-      this.dibujar();
-      this.avisoBorrado();
-    }, capa);
-    this.boton(w / 2 + 120, h / 2 + 55, 200, modoTactil() ? 'Cancelar' : 'Cancelar (Esc)', 0xffb356, () => this.cerrarConfirmar(), capa);
+    dialogoNoche(this, this.capaConfirmar, { // src/estilo.js
+      titulo: '¿Borrar todo tu progreso?',
+      texto: 'Se perderán todos tus coleccionables, sus copias y niveles, tus huesitos guardados y el árbol de habilidades de todas las razas' +
+        (ONLINE.usuario ? ', también en tu cuenta.' : '.') + '\nNo se puede deshacer.',
+      si: 'Sí, borrar', no: modoTactil() ? 'Cancelar' : 'Cancelar (Esc)',
+      alSi: () => {
+        borrarColeccion();
+        borrarHuesitos(); // src/huesitos.js
+        borrarArbol();    // src/arbol.js
+        this.cerrarConfirmar();
+        this.dibujar();
+        avisoBreve(this, this.scale.width / 2, this.scale.height / 2, 'Progreso borrado');
+      },
+      alNo: () => this.cerrarConfirmar()
+    });
   }
 
   cerrarConfirmar() {
     this.capaConfirmar.forEach((o) => o.destroy());
     this.capaConfirmar = [];
-  }
-
-  avisoBorrado() {
-    const t = this.add.text(this.scale.width / 2, this.scale.height / 2, 'Progreso borrado', {
-      fontFamily: FUENTE, fontSize: '28px', color: '#ef9a9a', fontStyle: 'bold', stroke: '#000000', strokeThickness: 5
-    }).setOrigin(0.5);
-    this.tweens.add({ targets: t, alpha: 0, delay: 1200, duration: 600, onComplete: () => t.destroy() });
   }
 }

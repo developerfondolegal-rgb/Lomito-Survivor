@@ -158,6 +158,29 @@ function botonNoche(escena, x, y, ancho, alto, texto, principal, alTocar, tam) {
   };
 }
 
+// Pregunta antes de borrar algo. Agrega todo a "capa" (la escena la destruye al cerrar).
+// d: { titulo, texto, si, no, alSi, alNo }. El botón ámbar es el que no borra nada
+function dialogoNoche(escena, capa, d) {
+  const w = escena.scale.width, h = escena.scale.height;
+  const ancho = 580;
+  capa.push(escena.add.rectangle(w / 2, h / 2, w, h, NOCHE_UI.tinta, 0.82).setInteractive()); // tapa los toques a lo de atrás
+  const g = escena.add.graphics();
+  const titulo = tituloNoche(escena, w / 2, 0, d.titulo, 21).setOrigin(0.5);
+  if (titulo.width > ancho - 40) titulo.setScale((ancho - 40) / titulo.width);
+  const texto = escena.add.text(w / 2, 0, d.texto, {
+    fontFamily: FUENTE, fontSize: '15px', color: NOCHE_UI.texto, align: 'center', lineSpacing: 4, wordWrap: { width: ancho - 60 }
+  }).setOrigin(0.5, 0);
+  const alto = Math.round(texto.height) + 162;
+  const y = Math.round(h / 2 - alto / 2);
+  panelNoche(g, w / 2 - ancho / 2, y, ancho, alto, true, 1);
+  g.fillStyle(NOCHE_UI.rojo, 1).fillRect(w / 2 - ancho / 2 + 2, y + 2, ancho - 4, 4); // franja roja: esto no se deshace
+  titulo.y = y + 38;
+  texto.y = y + 68;
+  capa.push(g, titulo, texto);
+  capa.push(...botonNoche(escena, w / 2 - 135, y + alto - 42, 246, 42, d.si, false, d.alSi, 14).objetos);
+  capa.push(...botonNoche(escena, w / 2 + 135, y + alto - 42, 246, 42, d.no, true, d.alNo, 14).objetos);
+}
+
 // Teclas al pie: [['Enter', 'Jugar'], ['Esc', 'Volver']]. En celular no se muestran.
 function leyendaTeclas(escena, lista) {
   if (modoTactil()) return [];
