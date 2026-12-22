@@ -45,7 +45,7 @@ function esperarFuentes(listo, maxMs) {
 }
 
 // Imágenes de los menús (las carga BienvenidaScene, la primera pantalla)
-const IMAGENES_MENU = ['barrio', 'plaza', 'terminal', 'feria'];
+const IMAGENES_MENU = ['barrio', 'plaza', 'terminal', 'feria', 'feria_puestos'];
 function cargarImagenesMenu(escena) {
   if (window.location.protocol === 'file:') return; // con doble clic el navegador bloquea las imágenes: fondo liso
   IMAGENES_MENU.forEach((n) => escena.load.image('menu_' + n, 'assets/img/' + n + '.jpg?v=' + VERSION_JUEGO));

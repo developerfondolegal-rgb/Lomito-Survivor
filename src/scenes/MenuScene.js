@@ -49,7 +49,7 @@ class MenuScene extends Phaser.Scene {
     crearTexturasObjetos(this);
     this.anims.resumeAll(); // por si venimos de un Game Over (animaciones en pausa)
 
-    fondoNoche(this, 'feria', 0.62);
+    fondoNoche(this, 'feria_puestos', 0.7); // sin el letrero, que chocaba con el título
     sombraLateral(this, 'izq', 620);
     const x0 = 46 + e;
 
