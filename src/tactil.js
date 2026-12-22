@@ -208,6 +208,7 @@ function crearControlesTactiles(escena) {
   if (PODERES_CON_TECLA[escena.poder]) { // (src/esquive.js; el Shar pei: "SACUDIR")
     t.sprint = botonTactil(escena, PODERES_CON_TECLA[escena.poder], 0xffe082, () => { escena.pidioSprint = true; });
     t.sprint.carga = () => escena.poderCarga / escena.poderEsperaTotal;
+    if (escena.poder === 'arrugas') t.sprint.listo = () => puedeSacudirse(escena); // no espera a estar lleno (src/sharpei.js)
     t.botones.push(t.sprint);
   }
   // v0.75: esquive (src/esquive.js). Con el Chow chow va al lado de RUGIR; con los demás, en el lugar grande
@@ -370,8 +371,8 @@ function actualizarControlesTactiles(escena) {
     let listo = true;
     if (b.carga) {
       const carga = b.carga();
-      listo = carga >= 1;
-      if (!listo) {
+      listo = b.listo ? b.listo() : carga >= 1;
+      if (carga < 1) {
         g.lineStyle(5, b.color, alfa + 0.2);
         g.beginPath();
         g.arc(b.x, b.y, b.r - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * carga);

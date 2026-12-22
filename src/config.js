@@ -1340,7 +1340,7 @@ const CONFIG = {
       },
       // Shar pei: "Perro mojado": la Sacudida da más de un latigazo, desde donde vayas caminando
       perroMojado: {
-        RAZA: 'sharpei', INSTINTO: 'pellejoDuro', OBJETO: 'frazada', OBJETO_NIVEL: 1,
+        RAZA: 'sharpei', INSTINTO: 'pellejoDuro', OBJETO: 'collar', OBJETO_NIVEL: 1,
         OLAS_EXTRA: 2,          // latigazos después del primero...
         CADA_MS: 320,           // ...cada cuánto...
         DANO: 0.6,              // ...y con qué parte del daño del primero

@@ -1156,6 +1156,7 @@ function terminarJauria(escena) {
 
 // Fin de la partida: borra todo lo de este archivo que quedó en pantalla
 function limpiarAtaques(escena) {
+  if (escena.graficoArrugas) escena.graficoArrugas.clear(); // anillo del Shar pei (src/sharpei.js)
   if (curaoEnCamino(escena) || escena.textoCurao) terminarCurao(escena);
   if (jauriaEnCamino(escena) || escena.textoJauria) terminarJauria(escena);
   escena.capaMarcas.clear();

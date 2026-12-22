@@ -22,7 +22,7 @@ function estadoSharpei() {
     sacudidaHasta: 0,        // mientras dura la animación
     sacudidaListaEn: 0,      // espera mínima entre dos sacudidas
     sacudidaOlas: [],        // evolución: las olas que faltan { en, dano, radio }
-    arrugasLlenasEn: null,   // desde cuándo están llenas (Con intereses)
+    arrugasLlenasEn: null,   // cuándo se llenaron (Con intereses; se borra al sacudirse)
     ultimoGolpeArrugas: 0,   // para Rumiar
     esperaRumiar: 0,
     niAhiListoEn: 0,         // Ni ahí: lista otra vez en este momento
@@ -51,7 +51,7 @@ function sumarArrugas(escena, cuantas) {
   if (cuantas <= 0 || arrugasLlenas(escena)) return;
   escena.poderCarga = Math.min(escena.poderEsperaTotal, escena.poderCarga + cuantas);
   if (!arrugasLlenas(escena)) return;
-  escena.arrugasLlenasEn = escena.tiempoSobrevivido;
+  if (escena.arrugasLlenasEn === null) escena.arrugasLlenasEn = escena.tiempoSobrevivido; // (Rumiar no borra los intereses)
   escena.textoFlotante('¡Arrugas llenas!', '#ffc46e');
   sonido(escena, 'arrugasLlenas');
 }
@@ -103,7 +103,7 @@ function mascarRabia(escena) {
 // Cuánto suma "Con intereses" ahora (0.3 = +30% de daño)
 function interesArrugas(escena) {
   const porSegundo = bonusArbol(escena, 'INTERES_DANO');
-  if (porSegundo <= 0 || escena.arrugasLlenasEn === null || !arrugasLlenas(escena)) return 0;
+  if (porSegundo <= 0 || escena.arrugasLlenasEn === null) return 0;
   return Math.min(bonusArbol(escena, 'INTERES_TOPE'), porSegundo * (escena.tiempoSobrevivido - escena.arrugasLlenasEn) / 1000);
 }
 
@@ -233,7 +233,6 @@ function actualizarSharpei(escena, delta) {
     if (escena.esperaRumiar >= A('RUMIAR_CADA_MS')) {
       escena.esperaRumiar = 0;
       escena.poderCarga -= 1;
-      escena.arrugasLlenasEn = null;
       escena.vida = Math.min(escena.vidaMax, escena.vida + 1);
     }
   }
