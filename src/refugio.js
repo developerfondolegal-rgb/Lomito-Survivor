@@ -313,10 +313,11 @@ function partesNuevasRefugio() {
   const nuevas = [];
   ADORNOS_REFUGIO.filter((a) => a.partes).forEach((a) => {
     const tiene = a.partes.map((p) => cumpleRefugio(p.pide, c));
+    let van = a.partes.filter((p, i) => tiene[i] && d.vistos[a.id + '.' + i]).length; // si llegan dos juntas: 1 de 4 y 2 de 4
     a.partes.forEach((p, i) => {
       if (!tiene[i] || d.vistos[a.id + '.' + i]) return;
       d.vistos[a.id + '.' + i] = 1;
-      nuevas.push({ adorno: a.nombre, nombre: p.nombre, tiene: tiene.filter(Boolean).length, de: a.partes.length });
+      nuevas.push({ adorno: a.nombre, nombre: p.nombre, tiene: ++van, de: a.partes.length });
     });
   });
   if (nuevas.length) guardarRefugio();
