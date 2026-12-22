@@ -93,7 +93,7 @@ class RefugioScene extends Phaser.Scene {
     // Al entrar: partes de tesoros nuevas (por si se ganaron sin pasar por la pantalla final), o qué hacer
     const nuevas = partesNuevasRefugio();
     if (nuevas.length) this.aviso(nuevas.length === 1 ? 'Parte nueva: ' + nuevas[0].nombre + ' de ' + nuevas[0].adorno : 'Tienes ' + nuevas.length + ' partes de tesoros nuevas. Míralas en Adornar');
-    else if (!PIEZAS_REFUGIO.some((p) => etapaPieza(p.id) > 0)) this.aviso('La casona está botada, pero tiene buena madera. Toca una pieza para arreglarla');
+    else if (!PIEZAS_REFUGIO.some((p) => etapaPieza(p.id) > 0)) this.aviso('La casona está botada. Toca una pieza para arreglarla');
     this.cameras.main.fadeIn(220, 11, 13, 32);
   }
 
@@ -179,7 +179,7 @@ class RefugioScene extends Phaser.Scene {
     this.boton(capa, x0 + 70, y, 140, 38, 'Adornar', false, () => this.abrirAdornar(), 15);
     this.boton(capa, x0 + 206, y, 108, 38, 'Menú', false, () => this.salir('MenuScene'), 15);
     this.boton(capa, w - 20 - e - 118, y - 2, 236, 44, 'Salir a la noche', true, () => this.salir('PerroScene'), 16);
-    leyendaTeclas(this, [['← ↑ ↓ →', 'Pieza'], ['Enter', 'Obra'], ['A', 'Adornar'], ['N', 'Salir'], ['Esc', 'Menú']]).forEach((ob) => { ob.x += x0 + 260; ob.y -= 4; this.poner(capa, ob); });
+    leyendaTeclas(this, [['← ↑ ↓ →', 'Pieza'], ['Enter', 'Obra'], ['A N T', 'Atajos']]).forEach((ob) => { ob.x += x0 + 260; ob.y -= 4; this.poner(capa, ob); });
   }
 
   salir(a) {
@@ -365,6 +365,7 @@ class RefugioScene extends Phaser.Scene {
     if (!o) return;
     const pieza = buscarPiezaRefugio(id);
     this.obraAbierta = id;
+    if (this.avisoBreveTexto && this.avisoBreveTexto.active) this.avisoBreveTexto.destroy();
     this.enmarcar(id);
     this.dibujarBase();
     this.dibujarMarcas();

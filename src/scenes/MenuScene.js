@@ -66,25 +66,30 @@ class MenuScene extends Phaser.Scene {
     // v0.75: desafío del día (src/diario.js), con un punto de luz si hoy falta cumplirlo
     const yDia = 206 + e / 2;
     botonNoche(this, x0 + 387, yDia, 142, 60, 'Desafío\ndel día', false, () => this.scene.start('DiarioScene'), 15);
-    if (!diarioCumplidoHoy()) {
+    const puntoDeLuz = (x, y) => {
       const punto = this.add.graphics();
-      punto.fillStyle(NOCHE_UI.tinta, 1).fillRect(x0 + 446, yDia - 38, 18, 18);
-      punto.fillStyle(NOCHE_UI.ambar, 1).fillRect(x0 + 449, yDia - 35, 12, 12);
+      punto.fillStyle(NOCHE_UI.tinta, 1).fillRect(x, y, 18, 18);
+      punto.fillStyle(NOCHE_UI.ambar, 1).fillRect(x + 3, y + 3, 12, 12);
       this.tweens.add({ targets: punto, alpha: 0.45, duration: 800, yoyo: true, repeat: -1 });
-    }
+    };
+    if (!diarioCumplidoHoy()) puntoDeLuz(x0 + 446, yDia - 38);
+    // v0.77: el refugio (src/scenes/RefugioScene.js), con el punto de luz si alcanza para algo o hay partes nuevas
+    const yRefugio = 270 + e / 2;
+    botonNoche(this, x0 + 150, yRefugio, 300, 44, 'Refugio', false, () => this.scene.start('RefugioScene'), 18);
+    if (refugioTieneAlgo()) puntoDeLuz(x0 + 288, yRefugio - 30);
+    botonNoche(this, x0 + 387, yRefugio, 142, 44, 'Mejorar perro', false, () => this.scene.start('ArbolScene'), 15);
     const chicos = [
-      ['Mejorar perro', () => this.scene.start('ArbolScene')],
       ['Álbum', () => this.scene.start('AlbumScene')],
       ['Logros', () => this.scene.start('LogrosScene')],
-      ['Apuestas', () => this.scene.start('ApuestasScene', { modo: 'fin' })],
-      ['Ranking', () => this.scene.start('RankingScene')],
-      ['Cómo jugar', () => this.scene.start('ComoJugarScene')]
+      ['Apuestas', () => this.scene.start('ApuestasScene', { modo: 'fin' })]
     ];
-    chicos.forEach(([t, f], i) => botonNoche(this, x0 + 71 + (i % 3) * 158, 278 + e / 2 + Math.floor(i / 3) * 58, 142, 44, t, false, f, 15));
+    chicos.forEach(([t, f], i) => botonNoche(this, x0 + 71 + i * 158, 323 + e / 2, 142, 42, t, false, f, 15));
+    botonNoche(this, x0 + 110.5, 374 + e / 2, 221, 40, 'Ranking', false, () => this.scene.start('RankingScene'), 15);
+    botonNoche(this, x0 + 347.5, 374 + e / 2, 221, 40, 'Cómo jugar', false, () => this.scene.start('ComoJugarScene'), 15);
 
     // Huesitos guardados (la moneda del juego)
-    this.add.image(x0 + 16, 392 + e / 2, 'hueso', 0).setScale(2.6);
-    this.textoHuesitos = this.add.text(x0 + 40, 392 + e / 2, '', { fontFamily: FUENTE, fontSize: '19px', color: '#fff3d6' }).setOrigin(0, 0.5);
+    this.add.image(x0 + 16, 414 + e / 2, 'hueso', 0).setScale(2.6);
+    this.textoHuesitos = this.add.text(x0 + 40, 414 + e / 2, '', { fontFamily: FUENTE, fontSize: '19px', color: '#fff3d6' }).setOrigin(0, 0.5);
     this.actualizarHuesitos();
 
     // v0.26: cooperativo local (src/coop.js)
@@ -98,7 +103,7 @@ class MenuScene extends Phaser.Scene {
         alternarPantallaCompleta(() => avisoBreve(this, w / 2, h - 84 - e, AVISO_IPHONE));
       }, 13);
     }
-    leyendaTeclas(this, [['Enter', 'Jugar'], [CONFIG.COOP.TECLA_MENU, coopActivo() ? 'Un jugador' : 'Dos jugadores'], ['D', 'Desafío del día'], ['G A O B L I', 'Atajos']]);
+    leyendaTeclas(this, [['Enter', 'Jugar'], [CONFIG.COOP.TECLA_MENU, coopActivo() ? 'Un jugador' : 'Dos jugadores'], ['D', 'Desafío del día'], ['R G A O B L I', 'Atajos']]);
 
     botonMusica(this, w - 24 - e, h - 46 - e); // v0.42 (src/musica.js)
     this.add.text(w - 10 - e, h - 8 - e, 'v' + VERSION_JUEGO, { fontFamily: FUENTE, fontSize: '13px', color: '#8d98d8' }).setOrigin(1, 1);
@@ -113,6 +118,7 @@ class MenuScene extends Phaser.Scene {
     teclado.on('keydown-ENTER', jugar);
     teclado.on('keydown-SPACE', jugar);
     this.teclaCoop = teclado.addKey(nombreTeclaPhaser(CONFIG.COOP.TECLA_MENU));
+    this.teclaRefugio = teclado.addKey('R'); // v0.77
     this.teclaAlbum = teclado.addKey('A');
     this.teclaRincon = teclado.addKey('B');
     this.teclaArbol = teclado.addKey('G');
@@ -137,7 +143,7 @@ class MenuScene extends Phaser.Scene {
     this.capaCoop.forEach((o) => o.destroy());
     this.capaCoop = [];
     const x = 46 + this.margenExtra;
-    const y = 418 + this.margenExtra / 2;
+    const y = 432 + this.margenExtra / 2;
     const estilo = (color) => ({ fontFamily: FUENTE, fontSize: '15px', color, lineSpacing: -2, wordWrap: { width: 330 } });
     if (!coopPermitido()) {
       this.capaCoop.push(this.add.text(x, y, 'De a dos se juega en PC, con teclado o control', estilo(NOCHE_UI.suave)));
@@ -218,7 +224,8 @@ class MenuScene extends Phaser.Scene {
     }
     const J = Phaser.Input.Keyboard.JustDown;
     if (J(this.teclaCoop) && coopPermitido()) { this.cambiarCoop(); return; }
-    if (J(this.teclaAlbum)) this.scene.start('AlbumScene');
+    if (J(this.teclaRefugio)) this.scene.start('RefugioScene');
+    else if (J(this.teclaAlbum)) this.scene.start('AlbumScene');
     else if (J(this.teclaRincon)) this.scene.start('ApuestasScene', { modo: 'fin' });
     else if (J(this.teclaArbol)) this.scene.start('ArbolScene');
     else if (J(this.teclaRanking)) this.scene.start('RankingScene');
