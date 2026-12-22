@@ -110,7 +110,9 @@ function avisoGrandeNoche(escena, titulo, subtitulo, color, op) {
   const w = escena.scale.width;
   const c = colorNumero(color);
   const alto = subtitulo ? 104 : 76;
-  const caja = escena.add.container(w / 2, 172).setScrollFactor(0).setDepth(1600);
+  // Debajo de las barras y del desafío, pero sin llegar al perro (centro de la pantalla)
+  const y = Phaser.Math.Clamp(alturaPila(escena, 'placa') + alto / 2 + 4, 172, 202 + (escena.margenHudExtra || 0) / 2);
+  const caja = escena.add.container(w / 2, y).setScrollFactor(0).setDepth(1600);
 
   // banda oscura que se desvanece hacia los lados, con dos filetes del color del aviso
   const g = escena.add.graphics();
