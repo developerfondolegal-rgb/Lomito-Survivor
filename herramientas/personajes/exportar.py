@@ -2,16 +2,20 @@
 import base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rig import cuadros, cuadros_paloma
-from razas import B
+from rig import cuadros, cuadros_paloma, cuadros_persona
+from razas import B, P
 # dibujo del juego -> (raza de razas.py, nombre que usa el juego para correr, animaciones que lleva)
 R = ['idle', 'correr', 'dano', 'ataque']
 E = ['idle', 'correr', 'ataque', 'dano', 'muerte']
+H = ['idle', 'caminar', 'ataque', 'dano', 'muerte']
 DEST = {
     'raza_quiltro': ('quiltro', 'correr', R), 'raza_pitbull': ('pitbull', 'correr', R), 'raza_galgo': ('galgo', 'correr', R),
     'raza_beagle': ('beagle', 'correr', R), 'raza_chowchow': ('chowchow', 'correr', R), 'raza_gran_danes': ('grandanes', 'correr', R),
     'nuevo_limpiavidrios_perro': ('perroJabon', 'correr', E), 'nuevo_cuchilla_perro': ('perroMalandra', 'correr', E),
     'nuevo_perroSenora': ('perroSenora', 'caminar', E), 'nuevo_jefePlaza': ('jefe', 'caminar', E + ['aullido']),
+    'nuevo_rival': ('rival', 'caminar', E), 'nuevo_manada': ('manada', 'caminar', E), 'nuevo_quiltroBravo': ('bravo', 'caminar', E),
+    'nuevo_pitbullPandilla': ('pitbullPandilla', 'caminar', E), 'nuevo_tipoR': ('borracho', 'caminar', H), 'nuevo_drogadicto': ('drogadicto', 'caminar', H),
+    'nuevo_auxiliar': ('auxiliar', 'caminar', H), 'nuevo_senora': ('senora', 'caminar', H),
     'nuevo_paloma': (None, 'caminar', ['idle', 'caminar', 'dano', 'muerte'])}
 def codificar(anims):
     fr = [f for v in anims.values() for f in v]; n = fr[0].shape[0]; todo = np.concatenate([f.reshape(-1, 4) for f in fr])
@@ -28,7 +32,7 @@ def codificar(anims):
     return dict(lado=n, cuadros=c, anims=a, paleta=''.join('%02x%02x%02x%02x' % tuple(p) for p in pal), datos=base64.b64encode(bytes(b)).decode())
 sal = {}
 for clave, (raza, corre, lista) in DEST.items():
-    c = cuadros_paloma() if raza is None else cuadros(B[raza])
+    c = cuadros_paloma() if raza is None else cuadros_persona(P[raza]) if raza in P else cuadros(B[raza])
     sal[clave] = codificar({(corre if k == 'correr' else k): c[k] for k in lista})
 ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'personajes_hd.js')
 with open(ruta, 'w', encoding='utf-8') as f:

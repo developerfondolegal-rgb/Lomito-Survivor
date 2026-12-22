@@ -89,7 +89,7 @@ def perro(b,pose='idle',f=0):
     cx-=est;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est
     rl=b['pata'];
     def pata(i,x,y,lejos,tras):
-        a=an[i];rp=q2 if not lejos else [q2[0],q2[0],q2[1],q2[2],q2[2]];rpn=pn if not lejos else [pn[0],pn[0],pn[1],pn[2],pn[2]]
+        a=an[i];rp=q2 if not lejos else [q2[0],q2[0],q2[0],q2[1],q2[1]];rpn=pn if not lejos else [pn[0],pn[0],pn[1],pn[1],pn[2]]
         largo=suelo-y-lev[i]-1.2;r0,r1=rl;pie=(x+a*largo*1.0,suelo-1.5-lev[i])
         if tras: rod=(x+a*largo*.35+2.0-abs(a),y+largo*.42);cor=(x+a*largo*.72-2.0,y+largo*.70)
         else: rod=(x+a*largo*.42+(.8 if lev[i]>1 else 0),y+largo*.45);cor=(x+a*largo*.8-(1.6 if lev[i]>1 else .1),y+largo*.78)
@@ -98,7 +98,7 @@ def perro(b,pose='idle',f=0):
         L.parte(cadena,rp,[(zona,rpn)],pelo=b.get('pelo',0)*.5,sem=i+3,linea=lin,luz=-.05)
         L.parte([(pie[0]+.2,pie[1]+.15,r1*1.02),(pie[0]+1.5,pie[1]+.35,r1*.94)],rpn,linea=None,grupo=L.n+100)
     dx=b.get('sep',2.6)
-    pata(1,cx+dx,cy+1.2,True,True);pata(3,px_+dx*.9,py+1.6,True,False)
+    pata(1,cx+dx,cy+1.2,True,True);pata(3,px_+b.get('sepd',dx*1.25),py+1.4,True,False)
     # cola
     c0=b['cola'];p0=(cx-b['rc']*.72,cy-b['rc']*.35);pts=[]
     for i,(x,y,r) in enumerate(c0):
@@ -114,7 +114,11 @@ def perro(b,pose='idle',f=0):
         for (a0,b0,r0),(a1,b1,r1) in zip(X,X[1:]):
             ux,uy=a1-a0,b1-b0;t=np.clip(((xx-a0)*ux+(yy-b0)*uy)/(ux*ux+uy*uy+1e-9),0,1);d=np.minimum(d,np.hypot(xx-a0-ux*t,yy-b0-uy*t)-(r0+(r1-r0)*t))
         z=m&(d<0);sh=np.clip((yy-(cy+b['rc']*.1))/6,0,1);T=np.where(sh>.75,1,np.where(sh>.45,2,3));L.c[z]=np.array([hx(c) for c in b['panza'][0]])[T][z]
-    pata(0,cx-.6,cy+1.4,False,True);pata(2,px_-.2,py+1.9,False,False)
+    if 'crin' in b:                           # pelos parados en el lomo
+        for i in range(6):
+            t=i/5;X=cx+(px_-cx)*t+1;Y=cy+(py-cy)*t-(b['rc']+(b['rp']-b['rc'])*t)*.86+(1.2 if 0<t<1 else .4)
+            L.forma([(X-1.8,Y+1.8),(X-2.6-(i%2)*.6,Y-2.6-(i%2)),(X+1.6,Y+1.4)],R[b['crin']],luz=.02)
+    pata(0,cx-.6,cy+1.4,False,True);pata(2,px_-b.get('atrasd',1.6),py+1.9,False,False)
     # cuello
     cu_=b.get('cuello',(5.2,4.4));L.parte([(px_-.4,py-2.2,cu_[0]),(hx_-1.6,hy+2.6,cu_[1])],b.get('cuellop',q),b.get('cuellom',lambda *a:[])(hx_,hy) if 'cuellom' in b else [],pelo=b.get('pelo',0),sem=12,linea=None,grupo=103+0)
     if 'melena' in b:
@@ -130,6 +134,7 @@ def perro(b,pose='idle',f=0):
     # oreja lejana, cabeza, hocico
     hr=b['rh'];ang=b.get('cabang',0);E=b['oreja']
     def oreja(lejos):
+        E=b['oreja2'] if lejos and 'oreja2' in b else b['oreja']
         ox,oy=hx_+E.get('x',-1)+(3.0 if lejos else 0),hy+E.get('y',-hr*.6)+(-.6 if lejos else 0);rp=E.get('p',q);rp=rp if not lejos else [rp[0],rp[0],rp[1],rp[2],rp[2]];bat=0
         if pose=='correr':bat=math.sin(f/6*2*math.pi+1)*.35
         if pose=='dano':bat=.5
@@ -138,7 +143,11 @@ def perro(b,pose='idle',f=0):
             L.parte([(ox,oy,E['r']*.72)]+[(ox+p[0],oy+p[1],E['r']*k) for p,k in((p1,.95),(p2,1.05),(p3,.85))],rp,linea=lin,luz=-.03)
         else:
             s=E['l'];w=E['r'];d=E.get('d',-.12)-bat*.6+(.10 if lejos else 0);g=lambda x,y:rot((x,y),d,(0,0));P=[(-w,1.6),(-w*.25,-s),(w,1.2)]
-            if E['t']=='doblada':P=[(-w,1.4),(-w*.8,-s*.45),(-w*.2,-s*.72),(w*.55,-s*.62),(w*1.75,-s*.02),(w*1.35,s*.12),(w*.5,-s*.12),(w*.6,1.2)]
+            if E['t']=='doblada':          # base parada y la punta que cae hacia adelante
+                L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in[(-w,1.6),(-w*.75,-s*.62),(w*.35,-s*.72),(w,1.4)]],rp,linea=lin,luz=-.08)
+                L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in[(-w*.95,-s*.66),(w*.3,-s*.95),(w*1.35,-s*.55),(w*1.9,s*.10),(w*.9,-s*.02),(w*.1,-s*.34)]],rp,linea=lin,luz=.16);return
+            if E['t']=='atras':            # galgo: pegada hacia atras
+                L.parte([(ox,oy,w),(ox-s*.55,oy-.8+bat,w*.8),(ox-s,oy+1.2+bat*2,w*.45)],rp,linea=lin);return
             L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in P],rp,linea=lin,luz=.05)
             if E['t']=='punta' and not lejos:L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in[(-w*.35,1.2),(-w*.1,-s*.6),(w*.55,1.1)]],E.get('in',R['rosa'])[:3]+E.get('in',R['rosa'])[1:3],linea=None)
     oreja(True)
@@ -212,3 +221,57 @@ def cuadros(b):
 def cuadros_paloma():
     o={'idle':[paloma('idle',f) for f in(0,1)],'caminar':[paloma('caminar',f) for f in(0,1)],'dano':[paloma('dano')]};d=o['dano'][0];o['muerte']=[girar(d,40,29),girar(d,110,29),girar(d,180,29)]
     return {k:[sombra(i,30,70) for i in v] for k,v in o.items()}
+
+
+# ---------------- Personas ----------------
+def persona(b,pose='idle',f=0):
+    """Persona de 48x48 mirando a la derecha. b: colores, pelo, ropa y lo que lleva en la mano"""
+    lienzo(48);L=Lienzo(b.get('cont','#160d1a'));piel=b['piel'];lin=b.get('linea','#2a1620');an=b.get('ancho',1.)
+    paso=0;dy=0;inc=b.get('inc',0);br=b.get('brazo',.25);brl=-.2;hy=0;hx_=0;ojo='normal';boca=0;sube=0
+    if pose=='idle':dy=[0,0,.6,.6][f];hy=[0,-.2,.3,.5][f];ojo='cerrado' if f==3 and b.get('parp',1) else 'normal'
+    if pose=='caminar':
+        t=f/6*2*math.pi;paso=math.sin(t);sube=math.cos(t);dy=-abs(math.sin(t))*-.5-.4;inc+=b.get('tambaleo',.05)*math.sin(t);br+=-paso*.35;brl=paso*.45;hy=-abs(paso)*.4
+    if pose=='ataque':k=f;br=[-1.0,1.12][k];inc+=[-.12,.22][k];hx_=[-1,1.6][k];ojo='enojo';boca=2;paso=[-.2,.7][k];dy=[0,.6][k]
+    if pose=='dano':inc-=.28;hx_=-1.6;hy=1;ojo='x';boca=2;br=.9;brl=-.9;paso=-.4
+    cx=22;cad=33.2+dy;alto=b.get('torso',11.5);hom=(cx+inc*alto+0,cad-alto)
+    # piernas
+    def pierna(s,lejos):
+        rp=b['pantalon'];rp=rp if not lejos else [rp[0],rp[0],rp[0],rp[1],rp[2]];z=b['zapato'];z=z if not lejos else [z[0],z[0],z[0],z[1],z[2]]
+        p=paso*s;lv=max(0,sube*s)*2.2 if pose=='caminar' else 0;x0=cx+(1.9 if lejos else -1.9)*an;px=x0+p*4.6;py=44.2-lv
+        L.parte([(x0,cad,3.0*an),(x0+p*2.6+.6,cad+5.2-lv*.3,2.3),(px,py-2.0,1.9)],rp,linea=lin,luz=-.03)
+        L.parte([(px-.6,py,1.75),(px+2.4,py+.3,1.5)],z,linea=lin)
+    def brazo(a,lejos):
+        rp=b['manga'];rp=rp if not lejos else [rp[0],rp[0],rp[1],rp[1],rp[2]];q=piel if not lejos else [piel[0],piel[0],piel[1],piel[2],piel[2]]
+        x0,y0=hom[0]+(2.6 if lejos else -2.6)*an,hom[1]+2.6;l1,l2=b.get('largo',(5.0,5.0));c=(x0+math.sin(a)*l1,y0+math.cos(a)*l1);a2=a+(.3 if a>1 else .55 if a>-.5 else .1);m=(c[0]+math.sin(a2)*l2,c[1]+math.cos(a2)*l2)
+        if b.get('corta'):L.parte([(c[0],c[1],1.6),(m[0],m[1],1.5)],q,linea=lin);L.parte([(x0,y0,2.5),(x0+(c[0]-x0)*.8,y0+(c[1]-y0)*.8,2.2)],rp,linea=lin)
+        else:L.parte([(x0,y0,2.5),(c[0],c[1],2.1),(m[0]-math.sin(a2)*1.4,m[1]-math.cos(a2)*1.4,1.9)],rp,linea=lin)
+        return m,a2
+    ml,al=brazo(brl+(.25 if pose!='caminar' else 0),True);L.parte([(ml[0],ml[1],1.6)],[piel[0],piel[0],piel[1],piel[2],piel[2]],linea=lin)
+    if 'lejos' in b:b['lejos'](L,ml,al,pose,f)
+    pierna(-1,True);pierna(1,False)
+    # torso
+    w=b.get('panza',0);mk=[(g(xx-hom[0]-(yy-hom[1])*-inc,yy-dy),rp) for g,rp in b.get('marcas',[])]
+    L.parte([(hom[0],hom[1]+3.2,4.9*an),(hom[0]*.5+cx*.5+w*.5,(hom[1]+cad)/2+.6,(5.0+w)*an),(cx,cad-.4,(4.4+w*.6)*an)],b['ropa'],mk,linea=lin)
+    if 'falda' in b:L.forma([(cx-6.4*an,cad-3),(cx+6.4*an,cad-3),(cx+8.2*an,cad+b['falda']),(cx-8.0*an,cad+b['falda'])],b['ropa'],linea=lin,luz=.02)
+    if 'detalle' in b:b['detalle'](L,cx,cad,hom,dy)
+    # cabeza
+    X,Y=hom[0]+hx_+.9+inc*5,hom[1]-6.0+hy+b.get('cuello',0);L.parte([(hom[0]+.6,hom[1]+.6,2.2),(X-.2,Y+4,2.2)],[piel[0],piel[0],piel[1],piel[2],piel[2]],linea=None)
+    if 'peloatras' in b:b['peloatras'](L,X,Y)
+    L.parte([(X,Y,6.4),(X+.8,Y+2.2,5.6)],piel,linea=lin,luz=.34,grupo=900);L.parte([(X+6.6,Y+1.6,1.35),(X+7.2,Y+2.1,1.2)],piel,linea=None,luz=.3,grupo=900)   # nariz
+    L.sello(X-2.6,Y+.6,['pp','ps','.p'],dict(p=piel[2],s=piel[1]))
+    ex,ey=X+2.6,Y-.6;d=dict(k='#1a0f1c',w='#ffffff',i=b.get('iris','#3a2214'),r=piel[1],o='#8a6a86',c=b.get('ceja','#1a0f1c'))
+    if ojo=='cerrado':L.sello(ex-1,ey,['....','kkkk'],d)
+    elif ojo=='x':L.sello(ex,ey-1,['k.k','.k.','k.k'],d)
+    else:L.sello(ex-1,ey-1,b.get('ojos',['wwkk','wwki','rrr.']),d);L.sello(ex-1,ey-3,['cc...','.cccc'] if ojo=='enojo' or b.get('serio') else ['.ccc.'],d)
+    if boca:L.sello(X+2.4,Y+4.2,['mmmm','mttm','.mm.'],dict(m='#4a1024',t='#ffffff'))
+    else:L.sello(X+2.8,Y+4.8,b.get('labios',['mmm']),dict(m=b.get('labio','#7a3028'),p='#e8607a'))
+    if 'cara' in b:b['cara'](L,X,Y)
+    b['pelo'](L,X,Y)
+    m,a2=brazo(br,False)
+    if 'mano' in b:b['mano'](L,m,a2,pose,f)
+    L.parte([(m[0],m[1],1.75)],piel,linea=lin)
+    return L.listo()
+def linea_(L,p,q,rampa,r,lin='#160d1a'):L.parte([(p[0],p[1],r),(q[0],q[1],r)],rampa,linea=lin)
+def cuadros_persona(b):
+    o={'idle':[persona(b,'idle',f) for f in range(4)],'caminar':[persona(b,'caminar',f) for f in range(6)],'ataque':[persona(b,'ataque',f) for f in range(2)],'dano':[persona(b,'dano')]};d=o['dano'][0]
+    o['muerte']=[girar(d,18,46),girar(d,55,46),girar(d,90,46)];return {k:[sombra(i,46) for i in v] for k,v in o.items()}
