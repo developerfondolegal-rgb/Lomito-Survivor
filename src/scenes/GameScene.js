@@ -260,11 +260,13 @@ class GameScene extends Phaser.Scene {
     iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
     iniciarLogros(this);  // v0.75: lo que suma esta partida a los logros (src/logros.js)
     iniciarDiario(this);  // v0.75: presenta el desafío del día, si es uno (src/diario.js)
+    iniciarTutorial(this); // consejos de la primera partida (src/tutorial.js)
   }
 
   update(time, delta) {
     actualizarCartasV2(this, delta);   // v0.66: animación de las cartas de nivel (src/cartas_v2.js; sin cartas no hace nada)
     actualizarControlesTactiles(this); // joystick y botones del celular (o los esconde)
+    actualizarTutorial(this, delta);   // consejos de la primera partida (src/tutorial.js; sin consejos no hace nada)
 
     if (this.gameOver) {
       if (Phaser.Input.Keyboard.JustDown(this.teclaR)) {
