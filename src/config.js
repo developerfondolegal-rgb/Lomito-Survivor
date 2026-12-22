@@ -1475,7 +1475,6 @@ const CONFIG = {
     INVULNERABLE_MS: 800,       // jauría 900
     MAX_SPRITES: 34,            // pool fijo de personas (2 multitudes × 16 + 2 de holgura)
     MARGEN_ANIMAR: 200,         // solo anima a la gente en pantalla + esto (como TERMINAL_BUSES.MARGEN_ANIMAR)
-    TEXTO_Y: 300,               // Y del texto de aviso: no pisa curao 178, Tripa 214, jauría 218, mini jefes 250 ni policía 286
     COLOR_AVISO: 0xffb300,      // franja ámbar (la jauría usa COLOR_JAURIA 0xffa000)
     PROFUNDIDAD: 11,            // encima del perro (10), como los buses en movimiento
     MAPAS: ['terminal']
@@ -1507,7 +1506,6 @@ const CONFIG = {
   MINIJEFES: {
     ACTIVO: true,             // false = ningún mini jefe nuevo aparece (El Tripa Seca se maneja aparte en TRIPA_SECA)
     REINTENTO_MS: 2500,       // si no puede llegar (otro evento o mini jefe), reintenta a este rato
-    BARRA_SEPARACION: 40,     // px entre una barra de vida de mini jefe y la siguiente
     careSapo: {
       DESDE_SEGUNDOS: 150,    // desde las 2:30...
       VARIACION_SEGUNDOS: 20, // ...hasta las 2:50, al azar (la Perrera sale 3:30 y el Malandra 3:00 en la Feria)

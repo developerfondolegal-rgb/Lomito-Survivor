@@ -201,8 +201,8 @@ class GameScene extends Phaser.Scene {
     // Avisos de ataque del jefe (encima de la oscuridad para que se vean siempre)
     this.avisosJefe = this.add.graphics().setDepth(801);
     // Luz anaranjada del amanecer (empieza invisible)
-    this.luzAmanecer = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffb74d, 0)
-      .setOrigin(0).setScrollFactor(0).setDepth(802);
+    this.luzAmanecer = this.add.rectangle(0, 0, this.scale.width, this.scale.height, 0xffb74d, 1)
+      .setOrigin(0).setScrollFactor(0).setDepth(802).setAlpha(0);
 
     // Controles
     this.cursors = this.input.keyboard.createCursorKeys();
@@ -508,6 +508,7 @@ class GameScene extends Phaser.Scene {
       const faros = lucesBusesTerminal(this);
       for (let i = 0; i < faros.length; i++) luces.push(faros[i]);
     }
+    lucesZonas(this, luces); // el suelo de las zonas también se ve de noche (src/zonas_arte.js)
     const cada = modoTactil() ? Math.max(1, CONFIG.MOVIL.OSCURIDAD_CADA_CUADROS) : 1;
     if (this.cuadro++ % cada === 0) {
       if (this.coop) actualizarOscuridadCoop(this, this.oscuridad, this.plaza, this.nivelOscuridad(), luces);
@@ -527,11 +528,12 @@ class GameScene extends Phaser.Scene {
       const primera = this.faseActual < 0;
       this.faseActual = fase;
       const nombre = datosFase(fase).NOMBRE;
+      const lunas = { fase, fases: CONFIG.NOCHE.FASES.length };
       if (primera) {
-        this.mostrarAvisoGrande(nombre, 'Sobrevive hasta las ' + horaDeLaNoche(duracionNocheMs()), '#b3e5fc');
+        this.mostrarAvisoGrande(nombre, 'Sobrevive hasta las ' + horaDeLaNoche(duracionNocheMs()), '#b3e5fc', lunas);
       } else if (nombre) {
         sonido(this, 'aviso');
-        this.mostrarAvisoGrande(nombre, '¡La noche se pone más peligrosa!', '#ffcc80');
+        this.mostrarAvisoGrande(nombre, '¡La noche se pone más peligrosa!', '#ffcc80', lunas);
       }
       if (!primera && CONFIG.APUESTAS.EN_CAMBIO_DE_FASE) this.abrirRincon();
     }
@@ -586,7 +588,7 @@ class GameScene extends Phaser.Scene {
     this.jefeAparecidoEn = this.tiempoSobrevivido;
     this.jefe = crearJefe(this);
     sonido(this, 'jefe');
-    this.mostrarAvisoGrande('¡' + NOMBRE_JEFE + '!', 'Un perro enorme llegó a ' + buscarMapa(this.mapaId).lugar, '#ff5252'); // "lugar" en src/mapas.js
+    this.mostrarAvisoGrande('¡' + NOMBRE_JEFE + '!', 'Un perro enorme llegó a ' + buscarMapa(this.mapaId).lugar, '#ff7a66', { retrato: this.jefe && this.jefe.texture.key }); // "lugar" en src/mapas.js
     this.cameras.main.shake(400, 0.008);
   }
 
@@ -616,6 +618,7 @@ class GameScene extends Phaser.Scene {
     this.amanecerMs += delta;
     const t = Math.min(1, this.amanecerMs / CONFIG.NOCHE.AMANECER_MS);
     this.luzAmanecer.setAlpha(CONFIG.NOCHE.AMANECER_LUZ * t);
+    pintarAmanecer(this, t); // src/avisos_noche.js
     // por si quedó alguno (por ejemplo, la manada del último aullido)
     this.enemigos.getChildren().forEach((e) => this.espantarEnemigo(e));
     if (t >= 1) {
@@ -624,26 +627,9 @@ class GameScene extends Phaser.Scene {
     }
   }
 
-  // Texto muy grande al centro de la pantalla (fases, jefe, amanecer)
-  mostrarAvisoGrande(titulo, subtitulo, color) {
-    if (this.capaAvisoGrande) this.capaAvisoGrande.forEach((t) => { this.tweens.killTweensOf(t); t.destroy(); });
-    const cx = this.scale.width / 2;
-    const cy = this.scale.height / 2 - 90;
-    const grande = this.add.text(cx, cy, titulo, {
-      fontFamily: FUENTE_TITULO, fontSize: '34px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
-    }).setOrigin(0.5);
-    const chico = this.add.text(cx, cy + 46, subtitulo || '', {
-      fontFamily: FUENTE, fontSize: '22px', color: '#ffffff', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5);
-    const capa = [grande, chico];
-    capa.forEach((t) => t.setScrollFactor(0).setDepth(1600));
-    this.capaAvisoGrande = capa;
-    grande.setScale(0.6);
-    this.tweens.add({ targets: grande, scale: 1, duration: 300, ease: 'Back.easeOut' });
-    this.tweens.add({
-      targets: capa, alpha: 0, delay: 2200, duration: 700,
-      onComplete: () => capa.forEach((t) => t.destroy())
-    });
+  // Cinta grande de lado a lado (fases, jefe, amanecer). op: ver avisoGrandeNoche (src/avisos_noche.js)
+  mostrarAvisoGrande(titulo, subtitulo, color, op) {
+    avisoGrandeNoche(this, titulo, subtitulo, color, op);
   }
 
   // ---------------- Valores que dependen de la raza y los instintos ----------------
@@ -1641,24 +1627,9 @@ class GameScene extends Phaser.Scene {
   // Triángulos en el borde de la pantalla apuntando a cada punto
   dibujarGrupoFlechas(fuera, color, margen) {
     const g = this.flechas;
-    const cx = this.scale.width / 2;
-    const cy = this.scale.height / 2;
-    g.fillStyle(color, 0.9);
     fuera.forEach((p) => {
-      const dx = p.sx - cx;
-      const dy = p.sy - cy;
-      // Punto en el borde de la pantalla en dirección al enemigo
-      const t = Math.min((cx - margen) / Math.max(Math.abs(dx), 0.001), (cy - margen) / Math.max(Math.abs(dy), 0.001));
-      const px = cx + dx * t;
-      const py = cy + dy * t;
-      const a = Math.atan2(dy, dx);
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      g.fillTriangle(
-        px + cos * 10, py + sin * 10,
-        px - cos * 7 - sin * 8, py - sin * 7 + cos * 8,
-        px - cos * 7 + sin * 8, py - sin * 7 - cos * 8
-      );
+      const b = puntoBorde(this, p.sx, p.sy, margen);
+      insigniaBorde(g, b.x, b.y, b.a, 6, color); // src/avisos_noche.js
     });
   }
 
@@ -1850,25 +1821,13 @@ class GameScene extends Phaser.Scene {
 
     const nombre = (ENEMIGOS.find((e) => e.id === tipo) || { nombre: tipo }).nombre;
     sonido(this, 'aviso');
-    this.mostrarAviso('¡Apareció un élite: ' + nombre + '!', '#ffc46e');
+    this.mostrarAviso('¡Apareció un élite!', '#ffc46e', nombre);
   }
 
   // Texto grande arriba al centro que se desvanece
-  mostrarAviso(texto, color) {
-    // si ya hay avisos en pantalla, el nuevo sale más abajo
-    this.avisosVisibles = (this.avisosVisibles || []).filter((a) => a.active);
-    const y = 120 + (this.margenHudExtra || 0) + this.avisosVisibles.length * 34;
-    const aviso = this.add.text(this.scale.width / 2, y, texto, {
-      fontFamily: FUENTE, fontSize: '26px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5).setScrollFactor(0).setDepth(1500);
-    this.avisosVisibles.push(aviso);
-    this.tweens.add({
-      targets: aviso,
-      alpha: 0,
-      delay: 1800,
-      duration: 600,
-      onComplete: () => aviso.destroy()
-    });
+  // detalle e icono (opcionales): segunda línea y clave de un dibujo chico (src/avisos_noche.js)
+  mostrarAviso(texto, color, detalle, icono) {
+    tostadaNoche(this, texto, color, detalle, icono);
   }
 
   // Modo de prueba (tecla Y): un objeto de cada rareza en un círculo
@@ -2913,7 +2872,7 @@ class GameScene extends Phaser.Scene {
     SINERGIAS.forEach((s) => {
       if (this.sinergiasActivas[s.id] || !sinergiaActiva(this, s)) return;
       this.sinergiasActivas[s.id] = true;
-      this.mostrarAviso('¡Sinergia: ' + s.nombre + '! ' + textoBonusSinergia(s), '#9ccc65');
+      this.mostrarAviso('¡Sinergia: ' + s.nombre + '!', '#8dffb0', textoBonusSinergia(s));
     });
   }
 
@@ -3237,10 +3196,11 @@ class GameScene extends Phaser.Scene {
 
       if (listo) {
         this.textoPoder.setText(this.poder === 'sprint' || this.poder === 'melena' ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
+        this.textoPoder.setScale(Math.min(1, 92 / this.textoPoder.width)); // que no se salga del panel
         this.textoPoder.setColor('#ffc46e');
       } else {
         const faltan = (this.poderEsperaTotal - this.poderCarga) / 1000;
-        this.textoPoder.setText(faltan.toFixed(1) + ' s');
+        this.textoPoder.setText(faltan.toFixed(1) + ' s').setScale(1);
         this.textoPoder.setColor('#cfcaf5');
       }
     }
@@ -3262,6 +3222,7 @@ class GameScene extends Phaser.Scene {
 
     // Cooperativo: barra de vida de J2 (src/coop.js)
     if (this.coop) actualizarHUDCoop(this);
+    acomodarPlacas(this); // src/avisos_noche.js
   }
 
   formatearTiempo(ms) {

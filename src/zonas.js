@@ -7,15 +7,14 @@
 //   - Barro (naranja): se mueve más lento. Los enemigos también.
 //   - Zona segura (celeste, rara): no recibe daño, pero no gana experiencia.
 //   - Zona de curación (verde, rara, solo en La Plaza): recupera vida de a poco.
-//  En La Plaza las zonas usan el dibujo nuevo de src/plaza_zonas.js (aura, ícono y
-//  anillo de aviso); en Terminal y Feria, el dibujo de siempre.
+//  El dibujo (suelo, borde, cartel) está en src/zonas_arte.js y es igual en todos los mapas.
 //  Los números (tamaño, duración, qué tan seguido) están en src/config.js
 //  (sección ZONAS). Lo usa src/scenes/GameScene.js.
 //
 //  Para agregar una zona nueva:
 //   1. Agrega sus números en CONFIG.ZONAS (src/config.js) con RADIO y PESO.
 //   2. Agrégala en la lista ZONAS de abajo (mismo id), con su nombre,
-//      color, frase y el dibujo de su ícono en SPRITES_ZONAS.
+//      color y frase, y dibújala en src/zonas_arte.js.
 //   3. Lo que HACE la zona hay que programarlo: revisa cómo se usan
 //      escena.efectoZona.miedo, .peligro, .barro y .segura en GameScene.js
 // ===============================================================
@@ -28,75 +27,6 @@ const ZONAS = [
   { id: 'curacion', nombre: 'Zona de curación', color: 0x5fe36a, colorTexto: '#a8f5ae', frase: 'Recuperas vida de a poco' } // FASE 4 (nueva)
 ];
 
-// Íconos de 10 x 10 (mismo formato que src/sprites.js: cada letra es un
-// píxel, "." es transparente y K es el borde casi negro)
-const SPRITES_ZONAS = {
-  // Fantasma morado
-  miedo: {
-    colores: { M: 0xb388ff },
-    cuadros: [[
-      '...KKKK...',
-      '..KMMMMK..',
-      '.KMMMMMMK.',
-      '.KMKMMKMK.',
-      '.KMKMMKMK.',
-      '.KMMMMMMK.',
-      '.KMMKKMMK.',
-      '.KMMMMMMK.',
-      '.KMKMMKMK.',
-      '..K.KK.K..'
-    ]]
-  },
-  // Triángulo rojo con signo de exclamación
-  peligro: {
-    colores: { R: 0xff5252 },
-    cuadros: [[
-      '....KK....',
-      '...KRRK...',
-      '...KRRK...',
-      '..KRWWRK..',
-      '..KRWWRK..',
-      '.KRRWWRRK.',
-      '.KRRRRRRK.',
-      'KRRRWWRRRK',
-      'KRRRRRRRRK',
-      '.KKKKKKKK.'
-    ]]
-  },
-  // Gotas y charco de barro (naranja)
-  barro: {
-    colores: { B: 0xff9a1f, b: 0xb8650c }, // v0.50: naranja (antes café)
-    cuadros: [[
-      '..........',
-      '...K......',
-      '..KBK.....',
-      '..KBK..K..',
-      '.KBBBK.KBK',
-      '.KBBBK.KBK',
-      '..KKK...K.',
-      '..KKKKKK..',
-      '.KbbBBbbK.',
-      '..KKKKKK..'
-    ]]
-  },
-  // Escudo celeste con una cruz
-  segura: {
-    colores: { G: 0x4fc3f7 }, // v0.50: celeste (antes verde)
-    cuadros: [[
-      '.KKKKKKKK.',
-      '.KGGGGGGK.',
-      '.KGGWWGGK.',
-      '.KGWWWWGK.',
-      '.KGGWWGGK.',
-      '.KGGWWGGK.',
-      '..KGGGGK..',
-      '..KGGGGK..',
-      '...KGGK...',
-      '....KK....'
-    ]]
-  }
-};
-
 function buscarZona(id) {
   return ZONAS.find((z) => z.id === id) || { id, nombre: id, color: 0xffffff, colorTexto: '#ffffff', frase: '' };
 }
@@ -106,18 +36,9 @@ function tiposDeZona() {
   return Object.keys(CONFIG.ZONAS || {});
 }
 
-// Crea los íconos (solo la primera vez). Se llaman "zona_" + id
-function crearTexturasZonas(escena) {
-  Object.keys(SPRITES_ZONAS).forEach((id) => {
-    const clave = 'zona_' + id;
-    if (!escena.textures.exists(clave)) crearTexturaPixel(escena, clave, SPRITES_ZONAS[id]);
-  });
-}
-
 // Estado inicial (al empezar la partida)
 function iniciarZonas(escena) {
-  crearTexturasZonas(escena);
-  if (typeof crearTexturasZonasNuevas === 'function') crearTexturasZonasNuevas(escena); // FASE 4
+  crearTexturasZonasArte(escena); // src/zonas_arte.js
   escena.zonas = [];
   escena.avisosZona = [];        // FASE 4: anillos de aviso (zona por aparecer)
   escena.proximaCuraZona = 0;    // FASE 4: curación
@@ -125,9 +46,9 @@ function iniciarZonas(escena) {
   escena.efectoZona = { miedo: false, peligro: false, barro: false, segura: false, curacion: false };
 }
 
-// FASE 4: aura nueva solo en la plaza (terminal y feria siguen con el dibujo de hoy)
+// Solo en La Plaza: la zona de curación y el anillo que avisa antes de que aparezca una zona
 function zonasNuevas(escena) {
-  return escena.mapaId === 'plaza' && typeof crearTexturaAuraZona === 'function';
+  return escena.mapaId === 'plaza';
 }
 
 // ¿Se puede poner una zona de radio r con centro en (x, y)?
@@ -167,9 +88,9 @@ function aparecerZonaAlAzar(escena, tipo) {
     const y = escena.perro.y + Math.sin(ang) * d;
     if (lugarZonaValido(escena, x, y, r)) {
       if (zonasNuevas(escena)) {   // FASE 4: primero un anillo de aviso; la zona sale en actualizarZonas
-        const aviso = escena.add.image(x, y, crearTexturaAvisoZona(escena, r), 0).setScale(ESCALA_PIXEL).setDepth(801)
-          .setTint(PZ_ZONAS_ESTILO[tipo] ? PZ_ZONAS_ESTILO[tipo].color : 0xffffff);
-        escena.avisosZona.push({ tipo, x, y, aviso, cuando: escena.tiempoSobrevivido + PZ_ZONAS_SUGERIDO.ZONA_AVISO_MS });
+        const clave = texturaAvisoZona(escena, tipo, Math.round(r / ZONAS_ARTE.ESCALA));
+        const aviso = escena.add.image(x, y, clave).setScale(ZONAS_ARTE.ESCALA).setDepth(801);
+        escena.avisosZona.push({ tipo, x, y, aviso, cuando: escena.tiempoSobrevivido + ZONAS_ARTE.AVISO_MS });
         return null;
       }
       return crearZona(escena, tipo, x, y);
@@ -178,41 +99,16 @@ function aparecerZonaAlAzar(escena, tipo) {
   return null;
 }
 
-// Dibuja la zona: relleno suave, borde punteado del color de la zona y el ícono.
-// Va encima de la oscuridad para que se vea de noche.
+// Pone la zona en el mapa (el dibujo: src/zonas_arte.js)
 function crearZona(escena, tipo, x, y) {
-  const datos = buscarZona(tipo);
   const r = CONFIG.ZONAS[tipo].RADIO;
-  const nueva = zonasNuevas(escena);
-  let g;
-  if (nueva) {   // FASE 4: aura con pulso y cuenta regresiva (src/plaza_zonas.js)
-    g = escena.add.image(x, y, crearTexturaAuraZona(escena, tipo, r), 0).setScale(ESCALA_PIXEL).setDepth(801);
-  } else {
-    g = escena.add.graphics({ x, y }).setDepth(801);
-    g.fillStyle(datos.color, 0.14);
-    g.fillCircle(0, 0, r);
-    // borde de "píxeles" cuadrados (estilo 8 bits)
-    const puntos = Math.round((Math.PI * 2 * r) / 14);
-    g.fillStyle(datos.color, 0.95);
-    for (let i = 0; i < puntos; i++) {
-      const a = (i / puntos) * Math.PI * 2;
-      g.fillRect(Math.cos(a) * r - 3, Math.sin(a) * r - 3, 6, 6);
-    }
-  }
-  const icono = escena.add.image(x, y, nueva ? 'pz_icono_' + tipo : 'zona_' + tipo, 0).setScale(ESCALA_PIXEL).setDepth(802).setAlpha(0.9);
-  const zona = { tipo, x, y, radio: r, grafico: g, icono, hasta: escena.tiempoSobrevivido + CONFIG.ZONA_DURACION_MS, dentro: false };
+  const zona = { tipo, x, y, radio: r, arte: crearArteZona(escena, tipo, x, y, r), hasta: escena.tiempoSobrevivido + CONFIG.ZONA_DURACION_MS, dentro: false };
   escena.zonas.push(zona);
-  // aparece creciendo
-  const escala = nueva ? ESCALA_PIXEL : 1;
-  g.setScale(0.2 * escala);
-  escena.tweens.add({ targets: g, scale: escala, duration: 350, ease: 'Back.easeOut' });
   return zona;
 }
 
 function borrarZona(escena, zona) {
-  escena.tweens.killTweensOf(zona.grafico);
-  zona.grafico.destroy();
-  zona.icono.destroy();
+  borrarArteZona(escena, zona.arte);
 }
 
 // ¿El punto (x, y) está dentro de alguna zona de este tipo?
@@ -231,25 +127,18 @@ function actualizarZonas(escena) {
     if (!escena.amaneciendo && escena.zonas.length + (escena.avisosZona || []).length < CONFIG.ZONAS_MAXIMAS) aparecerZonaAlAzar(escena);
   }
 
-  // FASE 4: los avisos giran y, cuando les toca, se vuelven zona
+  // FASE 4: los avisos parpadean y, cuando les toca, se vuelven zona
   escena.avisosZona = (escena.avisosZona || []).filter((a) => {
-    if (ahora < a.cuando) { a.aviso.setFrame(Math.floor(ahora / 120) % 4); return true; }
+    if (ahora < a.cuando) { a.aviso.setAlpha(Math.floor(ahora / 150) % 2 ? 0.95 : 0.55); return true; }
     a.aviso.destroy();
     if (!escena.amaneciendo) crearZona(escena, a.tipo, a.x, a.y);
     return false;
   });
 
-  // Quitar las que se acabaron; las que están por acabarse parpadean
+  // Quitar las que se acabaron; a las que les queda poco se les vacía el borde como un reloj
   escena.zonas = escena.zonas.filter((z) => {
     if (ahora >= z.hasta) { borrarZona(escena, z); return false; }
-    const falta = z.hasta - ahora;
-    const alfa = falta < CONFIG.ZONA_PARPADEO_MS && Math.floor(ahora / 200) % 2 === 0 ? 0.35 : 1;
-    z.grafico.setAlpha(alfa);
-    z.icono.setAlpha(0.9 * alfa);
-    if (z.grafico.type === 'Image') {   // FASE 4: pulso y borde que se apaga al final
-      z.grafico.setFrame(pzCuadroAura(ahora, falta, CONFIG.ZONA_PARPADEO_MS));
-      z.icono.setFrame(Math.floor(ahora / 400) % 2);
-    }
+    moverArteZona(z.arte, ahora, z.hasta - ahora, z.dentro);
     return true;
   });
 

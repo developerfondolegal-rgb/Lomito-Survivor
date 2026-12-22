@@ -22,7 +22,6 @@
 //  Tecla de prueba: T (trae los mini jefes del mapa, con su aviso).
 // ===============================================================
 
-const MINIJEFES_Y_AVISO = 250; // Y del texto de aviso (el curao usa 178, el Tripa 214 y la jauría 218)
 
 // Ids de los mini jefes del motor (las claves de CONFIG.MINIJEFES que son un objeto)
 function idsMiniJefes() {
@@ -123,7 +122,7 @@ function actualizarMiniJefes(escena, delta) {
 function avisarMiniJefe(escena, id) {
   const C = CONFIG.MINIJEFES[id];
   escena.miniJefes[id].avisoHasta = escena.tiempoSobrevivido + (C.AVISO_MS || 0);
-  mostrarTextoEvento(escena, claveTextoMiniJefe(id), C.TEXTO_AVISO || (C.NOMBRE || id) + '...', MINIJEFES_Y_AVISO, C.COLOR || '#ffffff');
+  mostrarTextoEvento(escena, claveTextoMiniJefe(id), C.TEXTO_AVISO || (C.NOMBRE || id) + '...', 0, C.COLOR || '#ffffff');
 }
 
 // Modo de prueba (tecla T): trae, con su aviso, los mini jefes del mapa actual que no estén
@@ -192,16 +191,14 @@ function aparecerMiniJefe(escena, id) {
 function dibujarBarrasMiniJefes(escena) {
   const estados = escena.miniJefes || {};
   const M = CONFIG.MINIJEFES || {};
-  const e = escena.margenHudExtra || 0;
-  let y = (escena.jefeVivo() ? 140 : 64) + e;
-  const sep = M.BARRA_SEPARACION || 40;
+  let y = alturaPila(escena, 'mini'); // src/avisos_noche.js
+  const sep = AVISOS.ALTO_MINI;
   if (typeof tripaSecaViva === 'function' && tripaSecaViva(escena)) y += sep;
   Object.keys(estados).forEach((id) => {
     const est = estados[id];
     const en = escena.gameOver ? null : miniJefeVivo(escena, id);
     if (!en || !en.vidaMax) {
-      if (est.barra) est.barra.clear();
-      if (est.textoBarra) est.textoBarra.setVisible(false);
+      esconderBarraVida(est.barra, est.textoBarra);
       return;
     }
     const C = M[id] || {};
@@ -211,10 +208,9 @@ function dibujarBarrasMiniJefes(escena) {
         fontFamily: FUENTE, fontSize: '16px', color: C.COLOR || '#ffcc80', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
       }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(1001);
     }
-    est.textoBarra.setPosition(escena.scale.width / 2, y - 22);
     est.barra.clear();
     pintarBarraVida(est.barra, est.textoBarra, en, {
-      ancho: 340, alto: 12, x: escena.scale.width / 2, y,
+      ancho: 350, alto: 11, x: escena.scale.width / 2, y,
       furiaEn: en.cfg.FURIA_EN || 0.5, texto: (C.NOMBRE || id) + (en.furia ? '  ¡FURIOSO!' : '')
     });
     y += sep;

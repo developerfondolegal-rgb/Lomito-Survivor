@@ -756,7 +756,7 @@ function soltarUltra(escena, x, y, id) {
   escena.tweens.add({ targets: [borde, icono], y: -5, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   escena.tweens.add({ targets: brillo, alpha: 0.45, scale: ESCALA_PIXEL * 1.8, duration: 380, yoyo: true, repeat: -1 });
   escena.ultrasSuelo.push(cosa);
-  escena.mostrarAviso('✦ ¡Cayó un ULTRA RARO! ✦', RAREZA_ULTRA.colorTexto);
+  escena.mostrarAviso('¡Cayó un ultra raro!', '#ff9ecb', datos.nombre, claveColeccionable(datos.id));
   return cosa;
 }
 
@@ -792,60 +792,66 @@ function recogerUltra(escena, id) {
   return datos.nombre;
 }
 
-// Aviso grande especial con brillo arcoíris al recoger un ultra raro
+// Tarjeta con rayos de luz al recoger un ultra raro. Va sobre el perro, para no taparlo
 function mostrarAvisoUltra(escena, datos, estado, nivel) {
   if (escena.capaAvisoUltra) escena.capaAvisoUltra.forEach((o) => { escena.tweens.killTweensOf(o); o.destroy(); });
-  const w = escena.scale.width;
-  const cx = w / 2;
-  const arriba = escena.scale.height / 2 - 40;
-  const ancho = 560;
-  const alto = 214;
+  const ancho = 470, alto = 128;
+  const caja = escena.add.container(escena.scale.width / 2, 158 + (escena.margenHudExtra || 0)).setScrollFactor(0).setDepth(1700);
+  const izq = -ancho / 2;
+  const ix = izq + 66;                              // centro del dibujo
 
+  const halo = escena.add.image(ix, 0, 'brillo_objeto').setScale(7).setAlpha(0.35).setBlendMode(Phaser.BlendModes.ADD);
   const marco = escena.add.graphics();
-  const brillo = escena.add.image(cx, arriba + 64, 'brillo_objeto').setScale(ESCALA_PIXEL * 2.6);
-  const icono = escena.add.image(cx, arriba + 64, claveColeccionable(datos.id), 0).setScale(4);
-  const estilo = (tam, color, extra) => ({
-    fontFamily: FUENTE, fontSize: tam + 'px', color, stroke: '#000000', strokeThickness: 4, align: 'center',
-    wordWrap: { width: ancho - 30 }, ...extra
-  });
-  const etiqueta = escena.add.text(cx, arriba + 16, '✦ ULTRA RARO ✦', estilo(16, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5);
-  const nombre = escena.add.text(cx, arriba + 118, datos.nombre, estilo(30, '#ffffff', { fontStyle: 'bold' })).setOrigin(0.5);
-  const textoEstado = escena.add.text(cx, arriba + 150, estado, estilo(20, '#ffe082', { fontStyle: 'bold' })).setOrigin(0.5);
-  const textoNivel = escena.add.text(cx, arriba + 175, nivel, estilo(14, '#c5e1a5')).setOrigin(0.5);
-  const frase = escena.add.text(cx, arriba + 198, datos.frase, estilo(13, '#e0e0e0', { fontStyle: 'italic', strokeThickness: 3 })).setOrigin(0.5);
+  panelNoche(marco, izq, -alto / 2, ancho, alto, true, 0.95);
+  marco.fillStyle(0x2b1d4e, 1).fillRect(izq + 2, -alto / 2 + 2, 128, alto - 4);
+  const rayos = escena.add.graphics();
+  const icono = escena.add.image(ix, 0, claveColeccionable(datos.id), 0);
+  const escalaIcono = Math.max(2, Math.floor(76 / Math.max(icono.width, icono.height)));
+  const tx = izq + 148;
+  const linea = (y, texto, fuente, tam, color) => {
+    const t = escena.add.text(tx, y, texto, { fontFamily: fuente, fontSize: tam + 'px', color }).setOrigin(0, 0.5);
+    if (t.width > ancho - 164) t.setScale((ancho - 164) / t.width);
+    return t;
+  };
+  const etiqueta = linea(-46, 'ULTRA RARO', FUENTE_TITULO, 13, '#ffffff');
+  const nombre = linea(-22, datos.nombre, FUENTE_TITULO, 21, NOCHE_UI.titulo);
+  const textoEstado = linea(5, estado, FUENTE, 17, NOCHE_UI.texto);
+  const textoNivel = linea(26, nivel, FUENTE, 14, '#8dffb0');
+  const frase = linea(47, datos.frase, FUENTE, 13, NOCHE_UI.suave);
+  caja.add([halo, marco, rayos, icono, etiqueta, nombre, textoEstado, textoNivel, frase]);
+  escena.capaAvisoUltra = [caja];
 
-  const capa = [marco, brillo, icono, etiqueta, nombre, textoEstado, textoNivel, frase];
-  capa.forEach((o) => o.setScrollFactor(0).setDepth(1700));
-  escena.capaAvisoUltra = capa;
-
-  // Todo cambia de color como un arcoíris
+  // Los rayos giran y cambian de color dentro del cuadro del dibujo
   const pintar = (t) => {
     const color = colorArcoiris(t, 0);
-    marco.clear();
-    marco.fillStyle(0x000000, 0.7);
-    marco.fillRect(cx - ancho / 2, arriba, ancho, alto + 4);
-    marco.lineStyle(4, color, 1);
-    marco.strokeRect(cx - ancho / 2, arriba, ancho, alto + 4);
-    brillo.setTint(color);
-    nombre.setColor(colorTextoCol(colorArcoiris(t, 0.5)));
-    etiqueta.setColor(colorTextoCol(colorArcoiris(t, 0.25)));
+    rayos.clear();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10 + t / 14000) * Math.PI * 2;
+      const borde = (b) => { // hasta el borde del cuadro, sin salirse
+        const k = 62 / Math.max(Math.abs(Math.cos(b)), Math.abs(Math.sin(b)));
+        return { x: ix + Math.cos(b) * k, y: Math.sin(b) * k };
+      };
+      rayos.fillStyle(i % 2 ? color : colorArcoiris(t, 0.3), 0.38);
+      rayos.fillPoints([{ x: ix, y: 0 }, borde(a), borde(a + 0.3)], true);
+    }
+    rayos.lineStyle(2, color, 1).strokeRect(izq + 1, -alto / 2 + 1, ancho - 2, alto - 2);
+    halo.setTint(color);
+    etiqueta.setColor(colorTextoCol(color));
   };
   pintar(0);
   const contador = escena.tweens.addCounter({
-    from: 0, to: 1400, duration: 1400, repeat: -1,
-    onUpdate: (tw) => { if (marco.active) pintar(tw.getValue()); }
+    from: 0, to: 14000, duration: 14000, repeat: -1,
+    onUpdate: (tw) => { if (rayos.active) pintar(tw.getValue()); }
   });
-  marco.once('destroy', () => contador.remove());
+  caja.once('destroy', () => contador.remove());
 
-  icono.setScale(1);
-  escena.tweens.add({ targets: icono, scale: 4, duration: 400, ease: 'Back.easeOut' });
-  escena.tweens.add({ targets: brillo, alpha: 0.5, duration: 300, yoyo: true, repeat: -1 });
+  icono.setScale(0);
+  caja.setScale(0.7).setAlpha(0);
+  escena.tweens.add({ targets: caja, scale: 1, alpha: 1, duration: 220, ease: 'Back.easeOut' });
+  escena.tweens.add({ targets: icono, scale: escalaIcono, delay: 160, duration: 380, ease: 'Back.easeOut' });
   escena.tweens.add({
-    targets: capa, alpha: 0, delay: 3200, duration: 700,
-    onComplete: () => {
-      capa.forEach((o) => o.destroy());
-      if (escena.capaAvisoUltra === capa) escena.capaAvisoUltra = null;
-    }
+    targets: caja, alpha: 0, delay: 3800, duration: 450,
+    onComplete: () => { caja.destroy(); if (escena.capaAvisoUltra && escena.capaAvisoUltra[0] === caja) escena.capaAvisoUltra = null; }
   });
   escena.cameras.main.flash(250, 255, 255, 255);
 }

@@ -1,6 +1,6 @@
 // ===============================================================
 //  MINI DESAFÍOS
-//  Cada cierto tiempo aparece uno con un aviso arriba y una cuenta
+//  Cada cierto tiempo aparece uno, con un cartel arriba y una cuenta
 //  regresiva. Si lo cumples ganas una recompensa (un objeto raro o
 //  mejor, o mucha experiencia). Si fallas, no pasa nada.
 //   - Búsqueda: encuentra cosas perdidas repartidas en el mapa.
@@ -18,7 +18,7 @@
 // ===============================================================
 
 const DESAFIOS = [
-  { id: 'busqueda',  nombre: 'Búsqueda',   frase: (c) => 'Encuentra ' + c.OBJETOS + ' cosas perdidas en la plaza (sigue las flechas doradas)' },
+  { id: 'busqueda',  nombre: 'Búsqueda',   frase: (c) => 'Encuentra ' + c.OBJETOS + ' cosas perdidas: sigue las flechas doradas' },
   { id: 'aguanta',   nombre: 'Aguanta',    frase: (c) => 'Quédate ' + Math.round(c.DENTRO_MS / 1000) + ' segundos dentro de la zona dorada. ¡Llegan más enemigos!' },
   { id: 'caceria',   nombre: 'Cacería',    frase: (c) => 'Derrota a ' + c.ENEMIGOS + ' enemigos' },
   { id: 'sinMorder', nombre: 'Sin morder', frase: (c) => 'Sobrevive ' + Math.round(c.TIEMPO_MS / 1000) + ' segundos sin atacar (tu ataque se apaga)' }
@@ -26,20 +26,26 @@ const DESAFIOS = [
 
 const COLOR_DESAFIO = 0xffd54f;   // dorado: flechas, zona de Aguanta y cosas perdidas
 
-// Dibujo de 10 x 10 de las cosas perdidas de la Búsqueda: una cajita con "?"
+// Cosas perdidas de la Búsqueda: una caja de cartón con "?" (16 x 16)
 const SPRITE_PERDIDO = {
-  colores: { A: 0x42a5f5, Y: 0xffd54f },
+  colores: { C: 0xc58d4c, c: 0x8f5a2b, L: 0xe9bd7d, d: 0x5f3819, Y: 0xfff0b0 },
   cuadros: [[
-    'KKKKKKKKKK',
-    'KAAAYYAAAK',
-    'KAAYAAYAAK',
-    'KAAAAAYAAK',
-    'KAAAAYAAAK',
-    'KAAAYAAAAK',
-    'KAAAAAAAAK',
-    'KAAAYAAAAK',
-    'KAAAAAAAAK',
-    'KKKKKKKKKK'
+    '..KKKKKKKKKKKK..',
+    '.KLLLLKKKKLLLLK.',
+    'KLCCCCCKKCCCCCLK',
+    'KccccccKKccccccK',
+    '.KKKKKKKKKKKKKK.',
+    '.KLCCCCCCCCCCcK.',
+    '.KLCCCYYYYCCCcK.',
+    '.KLCCYYccYYCCcK.',
+    '.KLCCccCCYYCCcK.',
+    '.KLCCCCCYYcCCcK.',
+    '.KLCCCCYYcCCCcK.',
+    '.KLCCCCccCCCCcK.',
+    '.KLCCCCYYCCCCcK.',
+    '.KLCCCCccCCCCcK.',
+    '.KccccccccccccK.',
+    '..KKKKKKKKKKKK..'
   ]]
 };
 
@@ -54,16 +60,14 @@ function fraseDesafio(id) {
 // Estado inicial (al empezar la partida)
 function iniciarDesafios(escena) {
   if (!escena.textures.exists('perdido')) crearTexturaPixel(escena, 'perdido', SPRITE_PERDIDO);
+  escena.iconosFlecha = null;
   escena.desafio = null;                 // el desafío que está corriendo (o null)
   escena.desafiosCompletados = [];       // { id, nombre, minuto, recompensa }
   escena.desafiosFallidos = 0;
   escena.proximoDesafio = CONFIG.DESAFIO_PRIMERO_MS;
 
   // Aviso arriba al centro (debajo del nivel y de la barra del jefe)
-  escena.textoDesafio = escena.add.text(escena.scale.width / 2, 72 + margenExtra(), '', {
-    fontFamily: FUENTE, fontSize: '17px', color: '#ffe082', fontStyle: 'bold',
-    stroke: '#000000', strokeThickness: 4, align: 'center'
-  }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(1001).setVisible(false);
+  escena.panelDesafio = crearPanelDesafio(escena); // src/avisos_noche.js
   escena.flechasDesafio = escena.add.graphics().setScrollFactor(0).setDepth(901);
 }
 
@@ -103,30 +107,19 @@ function empezarDesafio(escena, id) {
   if (id === 'busqueda') {
     for (let i = 0; i < c.OBJETOS; i++) {
       const lugar = lugarCosaPerdida(escena, c, d.cosas);
-      const cosa = escena.add.image(lugar.x, lugar.y, 'perdido', 0).setScale(ESCALA_PIXEL).setDepth(805);
+      const cosa = escena.add.image(lugar.x, lugar.y, 'perdido', 0).setScale(2).setDepth(805);
       escena.tweens.add({ targets: cosa, y: lugar.y - 6, duration: 600, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       d.cosas.push(cosa);
     }
   } else if (id === 'aguanta') {
     const lugar = lugarZonaAguanta(escena, c);
-    const g = escena.add.graphics({ x: lugar.x, y: lugar.y }).setDepth(801);
-    g.fillStyle(COLOR_DESAFIO, 0.12);
-    g.fillCircle(0, 0, c.RADIO);
-    g.lineStyle(4, COLOR_DESAFIO, 0.95);
-    g.strokeCircle(0, 0, c.RADIO);
-    g.lineStyle(2, COLOR_DESAFIO, 0.5);
-    g.strokeCircle(0, 0, c.RADIO - 10);
-    const etiqueta = escena.add.text(lugar.x, lugar.y - c.RADIO - 14, '¡Aguanta aquí!', {
-      fontFamily: FUENTE, fontSize: '16px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5).setDepth(802);
-    d.zona = { x: lugar.x, y: lugar.y, radio: c.RADIO, grafico: g, etiqueta, dentroMs: 0 };
+    d.zona = { x: lugar.x, y: lugar.y, radio: c.RADIO, arte: crearArteZona(escena, 'aguanta', lugar.x, lugar.y, c.RADIO), dentroMs: 0 };
   } else if (id === 'caceria') {
     d.derrotadosAlEmpezar = escena.derrotados;
   }
 
   escena.desafio = d;
-  escena.mostrarAviso('¡Desafío: ' + buscarDesafio(id).nombre + '!', '#ffd54f');
-  escena.mostrarAviso(fraseDesafio(id), '#ffffff');
+  escena.mostrarAviso('Desafío: ' + buscarDesafio(id).nombre, '#ffc46e', fraseDesafio(id), claveIconoDesafio(id));
 }
 
 // Punto libre para una cosa perdida: lejos del perro, dentro del mapa,
@@ -174,8 +167,8 @@ function actualizarDesafios(escena, delta) {
   const ahora = escena.tiempoSobrevivido;
 
   if (!escena.desafio) {
-    escena.textoDesafio.setVisible(false);
-    escena.flechasDesafio.clear();
+    escena.panelDesafio.setVisible(false);
+    borrarFlechasDesafio(escena);
     // Llega uno nuevo (si el jefe está vivo o ya amanece, espera)
     if (ahora >= escena.proximoDesafio && !escena.amaneciendo && !escena.jefeVivo()) empezarDesafio(escena);
     return;
@@ -189,16 +182,13 @@ function actualizarDesafios(escena, delta) {
     if (d.id === 'sinMorder') completarDesafio(escena);
     else fallarDesafio(escena);
   } else {
-    escena.textoDesafio.setText('DESAFÍO ' + buscarDesafio(d.id).nombre + ':  ' + textoProgresoDesafio(escena, d) +
-      '   ·   quedan ' + segundosRestantes(escena, d) + ' s');
-    escena.textoDesafio.setColor(d.hasta - ahora < 10000 && Math.floor(ahora / 300) % 2 === 0 ? '#ff8a80' : '#ffe082');
-    // si está la barra del jefe (o, v0.33, la del Tripa Seca, src/tripaseca.js), más abajo
-    // (v0.59: con varias barras de mini jefe sin el Jefe, debajo de la última; src/minijefes.js)
-    const conBarra = escena.jefeVivo() || (typeof tripaSecaViva === 'function' && !!tripaSecaViva(escena));
-    const barras = typeof cantidadBarrasMiniJefes === 'function' ? cantidadBarrasMiniJefes(escena) : 0;
-    const extra = !escena.jefeVivo() && barras > 1 ? (barras - 1) * ((CONFIG.MINIJEFES || {}).BARRA_SEPARACION || 40) : 0;
-    escena.textoDesafio.setY((conBarra || barras > 0 ? 90 : 72) + extra);
-    escena.textoDesafio.setVisible(true);
+    const c = CONFIG.DESAFIOS[d.id];
+    const fuera = d.zona && Phaser.Math.Distance.Between(escena.perro.x, escena.perro.y, d.zona.x, d.zona.y) > d.zona.radio;
+    const total = { busqueda: c.OBJETOS, aguanta: c.DENTRO_MS, caceria: c.ENEMIGOS }[d.id];
+    pintarPanelDesafio(escena, escena.panelDesafio, {
+      id: d.id, nombre: buscarDesafio(d.id).nombre, avance: textoProgresoDesafio(escena, d), segundos: segundosRestantes(escena, d),
+      parte: total ? d.progreso / total : (ahora - d.inicio) / c.TIEMPO_MS, alerta: fuera ? '¡Entra a la zona!' : ''
+    });
     dibujarFlechasDesafio(escena, d);
   }
 }
@@ -225,7 +215,8 @@ function avanzarDesafio(escena, d, delta) {
     const z = d.zona;
     const dentro = Phaser.Math.Distance.Between(perro.x, perro.y, z.x, z.y) <= z.radio;
     if (dentro) z.dentroMs += delta;
-    z.grafico.setAlpha(dentro ? 1 : 0.6);
+    moverArteZona(z.arte, escena.tiempoSobrevivido, Infinity, dentro);
+    marcasArteZona(z.arte, Math.floor(z.dentroMs / c.DENTRO_MS * 30), 30, 0xfff0b0); // una marca por cada parte cumplida
     d.progreso = z.dentroMs;
     return z.dentroMs >= c.DENTRO_MS;
   }
@@ -243,8 +234,7 @@ function textoProgresoDesafio(escena, d) {
   const c = CONFIG.DESAFIOS[d.id];
   if (d.id === 'busqueda') return d.progreso + ' / ' + c.OBJETOS + ' cosas';
   if (d.id === 'aguanta') {
-    const dentro = Phaser.Math.Distance.Between(escena.perro.x, escena.perro.y, d.zona.x, d.zona.y) <= d.zona.radio;
-    return Math.floor(d.progreso / 1000) + ' / ' + Math.round(c.DENTRO_MS / 1000) + ' s dentro' + (dentro ? '' : '  (¡entra a la zona!)');
+    return Math.floor(d.progreso / 1000) + ' / ' + Math.round(c.DENTRO_MS / 1000) + ' s dentro';
   }
   if (d.id === 'caceria') return d.progreso + ' / ' + c.ENEMIGOS + ' enemigos';
   if (d.id === 'sinMorder') return 'sin atacar';
@@ -261,40 +251,23 @@ function dibujarFlechasDesafio(escena, d) {
   const g = escena.flechasDesafio;
   g.clear();
   const puntos = d.id === 'busqueda' ? d.cosas : d.id === 'aguanta' ? [d.zona] : [];
-  if (puntos.length === 0) return;
-
-  const cam = escena.cameras.main;
-  const w = escena.scale.width;
-  const h = escena.scale.height;
-  const cx = w / 2;
-  const cy = h / 2;
-  const margen = 34;
+  const iconos = escena.iconosFlecha = escena.iconosFlecha || [];
+  iconos.forEach((im) => im.setVisible(false));
+  let n = 0;
   puntos.forEach((p) => {
     const s = pantallaDesdeMundo(escena, p.x, p.y); // con el zoom del cooperativo (src/coop.js)
-    const sx = s.x;
-    const sy = s.y;
-    if (sx >= 0 && sx <= w && sy >= 0 && sy <= h) return; // se ve en pantalla
-    const dx = sx - cx;
-    const dy = sy - cy;
-    const t = Math.min((cx - margen) / Math.max(Math.abs(dx), 0.001), (cy - margen) / Math.max(Math.abs(dy), 0.001));
-    const px = cx + dx * t;
-    const py = cy + dy * t;
-    const a = Math.atan2(dy, dx);
-    const cos = Math.cos(a);
-    const sin = Math.sin(a);
-    g.fillStyle(0x000000, 0.7);
-    g.fillTriangle(
-      px + cos * 17, py + sin * 17,
-      px - cos * 11 - sin * 13, py - sin * 11 + cos * 13,
-      px - cos * 11 + sin * 13, py - sin * 11 - cos * 13
-    );
-    g.fillStyle(COLOR_DESAFIO, 1);
-    g.fillTriangle(
-      px + cos * 14, py + sin * 14,
-      px - cos * 9 - sin * 10, py - sin * 9 + cos * 10,
-      px - cos * 9 + sin * 10, py - sin * 9 - cos * 10
-    );
+    if (s.x >= 0 && s.x <= escena.scale.width && s.y >= 0 && s.y <= escena.scale.height) return; // se ve en pantalla
+    const b = puntoBorde(escena, s.x, s.y, 40);
+    insigniaBorde(g, b.x, b.y, b.a, 17, COLOR_DESAFIO); // src/avisos_noche.js
+    if (!iconos[n]) iconos[n] = escena.add.image(0, 0, 'perdido', 0).setScrollFactor(0).setDepth(902);
+    iconos[n].setTexture(d.id === 'busqueda' ? 'perdido' : 'zona_aguanta', 0).setPosition(b.x, b.y).setScale(1.5).setVisible(true);
+    n++;
   });
+}
+
+function borrarFlechasDesafio(escena) {
+  escena.flechasDesafio.clear();
+  (escena.iconosFlecha || []).forEach((im) => im.setVisible(false));
 }
 
 // ---------------- Terminar ----------------
@@ -308,15 +281,14 @@ function completarDesafio(escena) {
   const ultra = ultraPorDesafio(escena, d.id);
   if (ultra) recompensa += ' + ' + ultra;
   escena.desafiosCompletados.push({ id: d.id, nombre, minuto: escena.formatearTiempo(escena.tiempoSobrevivido), recompensa });
-  escena.mostrarAviso('¡Desafío cumplido: ' + nombre + '!', '#9ccc65');
-  escena.mostrarAviso('Recompensa: ' + recompensa, '#ffe082');
+  escena.mostrarAviso('¡Desafío cumplido: ' + nombre + '!', '#8dffb0', 'Recompensa: ' + recompensa, claveIconoDesafio(d.id));
 }
 
 function fallarDesafio(escena) {
-  const nombre = buscarDesafio(escena.desafio.id).nombre;
+  const id = escena.desafio.id;
   terminarDesafio(escena);
   escena.desafiosFallidos++;
-  escena.mostrarAviso('Desafío fallido: ' + nombre + ' (no pasa nada)', '#b0bec5');
+  escena.mostrarAviso('Desafío fallido: ' + buscarDesafio(id).nombre, '#a9b2dc', 'No pasa nada, ya vendrá otro.', claveIconoDesafio(id));
 }
 
 // Borra lo que dejó el desafío y programa el siguiente
@@ -324,10 +296,10 @@ function terminarDesafio(escena) {
   const d = escena.desafio;
   if (!d) return;
   d.cosas.forEach((cosa) => { escena.tweens.killTweensOf(cosa); cosa.destroy(); });
-  if (d.zona) { d.zona.grafico.destroy(); d.zona.etiqueta.destroy(); }
+  if (d.zona) borrarArteZona(escena, d.zona.arte);
   escena.desafio = null;
-  escena.textoDesafio.setVisible(false);
-  escena.flechasDesafio.clear();
+  escena.panelDesafio.setVisible(false);
+  borrarFlechasDesafio(escena);
   escena.proximoDesafio = escena.tiempoSobrevivido + CONFIG.DESAFIO_CADA_MS;
 }
 
@@ -362,8 +334,8 @@ function ocultarDesafio(escena) {
   if (escena.desafio) {
     const d = escena.desafio;
     d.cosas.forEach((cosa) => { escena.tweens.killTweensOf(cosa); cosa.destroy(); });
-    if (d.zona) { d.zona.grafico.destroy(); d.zona.etiqueta.destroy(); }
+    if (d.zona) borrarArteZona(escena, d.zona.arte);
   }
-  escena.textoDesafio.setVisible(false);
-  escena.flechasDesafio.clear();
+  escena.panelDesafio.setVisible(false);
+  borrarFlechasDesafio(escena);
 }

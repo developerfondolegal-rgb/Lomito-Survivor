@@ -231,7 +231,7 @@ function tmGenteLanzar(escena, g, camino) {
     golpeo: false, golpeo2: false,  // cooperativo: una vez a cada perro (claveGolpeCoop)
     t: 0
   });
-  mostrarTextoEvento(escena, 'textoGente', camino.subir ? '¡Viene gente apurada!' : '¡Se bajó un bus lleno!', G.TEXTO_Y, '#ffca28');
+  mostrarTextoEvento(escena, 'textoGente', camino.subir ? '¡Viene gente apurada!' : '¡Se bajó un bus lleno!', 0, '#ffca28');
   return true;
 }
 
