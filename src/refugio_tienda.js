@@ -13,6 +13,7 @@ const nombrePiezaRefugio = (id) => (id === 'living' ? 'Living' : buscarPiezaRefu
 
 function entrarAdornar(r) {
   r.modo = 'adornar';
+  r.quitarAviso();
   r.enmarcar(null);
   r.tienda = r.tienda || { pestana: 'piso', sel: null };
   r.tienda.eligiendo = false;
@@ -143,7 +144,7 @@ function guardarAdornoElegido(r) {
 
 // ---------------- Huecos sobre la casa ----------------
 
-const huecosAbiertos = (r) => HUECOS_REFUGIO.filter((h) => h.lugar === buscarAdorno(r.tienda.sel).lugar && huecoAbierto(h));
+const huecosAbiertos = (r) => HUECOS_REFUGIO.filter((h) => cabeEnHueco(h, r.tienda.sel) && huecoAbierto(h));
 
 function dibujarHuecos(r) {
   const E = REFUGIO_ESCALA;
@@ -153,11 +154,10 @@ function dibujarHuecos(r) {
   const lugar = r.tienda.pestana;
   const puestos = datosRefugio().puestos;
   const [ox, oy] = ORIGEN_ADORNO[lugar];
-  const [an, al] = TAMANO_HUECO[lugar].map((v) => v * E);
 
   // Las piezas que todavía no se pueden adornar lo dicen
   const cerradas = {};
-  HUECOS_REFUGIO.filter((h) => h.lugar === lugar && !huecoAbierto(h)).forEach((h) => { cerradas[h.pieza] = 1; });
+  HUECOS_REFUGIO.filter((h) => cabeEnHueco(h, id) && !huecoAbierto(h)).forEach((h) => { cerradas[h.pieza] = 1; });
   Object.keys(cerradas).forEach((p) => {
     const [x, y, pa, pl] = PLANO_REFUGIO[p].r.map((v) => v * E);
     const g = r.add.graphics();
@@ -170,21 +170,24 @@ function dibujarHuecos(r) {
 
   // Cómo quedaría, al pasar el mouse o elegir con las flechas
   const muestra = r.add.image(0, 0, texturaAdorno(r, id), 0).setScale(E).setOrigin(ox, oy).setAlpha(0.65).setVisible(false);
-  const verMuestra = (h) => { const p = lugarAdorno(h, muestra.displayWidth / E); muestra.setPosition(p.x * E, p.y * E).setVisible(true); };
+  const an = muestra.displayWidth, al = muestra.displayHeight; // el recuadro mide lo mismo que el adorno
+  const verMuestra = (h) => { const p = lugarAdorno(h, an / E); muestra.setPosition(p.x * E, p.y * E).setVisible(true); };
   huecosAbiertos(r).forEach((h, i) => {
     const actual = puestos[h.id];
     const elegido = r.tienda.eligiendo && r.tienda.hueco === i;
     const color = elegido ? NOCHE_UI.ambar : actual === id ? 0xffffff : actual ? 0xffc46e : NOCHE_UI.verde;
-    const x = Math.round(h.x * E - an * ox), y = Math.round(h.y * E - al * oy);
+    const p = lugarAdorno(h, an / E);
+    const x = Math.round(p.x * E - an * ox), y = Math.round(p.y * E - al * oy);
     const g = r.add.graphics();
     if (!actual) g.fillStyle(NOCHE_UI.tinta, 0.35).fillRect(x, y, an, al).fillStyle(color, 0.24).fillRect(x, y, an, al);
+    g.lineStyle(4, NOCHE_UI.tinta, 0.75).strokeRect(x + 1, y + 1, an - 2, al - 2);
     g.fillStyle(color, 1);
     const raya = elegido ? 1 : 10, lleno = elegido ? 1 : 6; // punteado; continuo en el elegido
     for (let k = 0; k < an; k += raya) { const l = Math.min(lleno, an - k); g.fillRect(x + k, y, l, 2).fillRect(x + k, y + al - 2, l, 2); }
     for (let k = 0; k < al; k += raya) { const l = Math.min(lleno, al - k); g.fillRect(x, y + k, 2, l).fillRect(x + an - 2, y + k, 2, l); }
     if (!actual) g.fillRect(x + an / 2 - 7, y + al / 2 - 2, 14, 4).fillRect(x + an / 2 - 2, y + al / 2 - 7, 4, 14);
     capa.add(g);
-    if (!elegido && !actual) r.tweens.add({ targets: g, alpha: 0.55, duration: 650, yoyo: true, repeat: -1 });
+    if (!elegido && !actual) r.tweens.add({ targets: g, alpha: 0.72, duration: 650, yoyo: true, repeat: -1 });
     if (elegido) verMuestra(h);
     if (actual === id) return; // ya está ahí
     const z = r.add.zone(x - 2, y - 4, an + 4, al + 8).setOrigin(0).setInteractive({ useHandCursor: true });
@@ -243,7 +246,7 @@ function dibujarTienda(r) {
     g.fillStyle(0x0f1330, 1).fillRect(x + 5, y + 5, cw - 10, 52);
     const img = r.poner(capa, r.add.image(x + cw / 2, y + 31, texturaAdorno(r, a.id), 0), P + 1);
     img.setScale(img.width * 2 <= cw - 12 && img.height * 2 <= 50 ? 2 : Math.min(1, (cw - 12) / img.width, 50 / img.height));
-    if (!st.tiene && !st.cumple) img.setTint(0x4c5680);
+    if (!st.tiene && !st.cumple) img.setTint(0x6672a6);
     const yt = y + ch - 13;
     const pie = (texto, color) => r.texto(capa, x + cw / 2, yt, texto, 13, color, {}, P + 1).setOrigin(0.5);
     if (st.tiene) pie(st.puestoEn ? 'Puesto' : 'Guardado', st.puestoEn ? NOCHE_UI.suave : '#8dffb0');
@@ -268,18 +271,24 @@ function dibujarTienda(r) {
 
   // Ficha de lo elegido
   const st = estadoAdorno(t.sel, cuentas);
-  let y = y3 + 22;
+  let y = y3 + 21;
   g.fillStyle(0x36407a, 1).fillRect(m, y, ancho, 1);
   y += 8;
   const nombre = r.texto(capa, m, y, st.nombre, 18, NOCHE_UI.titulo, {}, P + 1);
-  if (nombre.width > ancho) nombre.setScale(ancho / nombre.width, 1);
-  y += 26;
+  let cabe = ancho;
+  if (!st.tiene) { // el precio, en la misma línea
+    const precio = r.texto(capa, m + ancho - 26, y + 1, st.precio.toLocaleString('es-CL'), 17, st.alcanza ? '#ffffff' : '#ff9a8a', {}, P + 1).setOrigin(1, 0);
+    r.poner(capa, r.add.image(m + ancho - 11, y + 12, 'hueso', 0).setScale(1.7), P + 1);
+    cabe -= precio.width + 36;
+  }
+  if (nombre.width > cabe) nombre.setScale(cabe / nombre.width, 1);
+  y += 25;
   if (st.partes) {
     const tengo = st.partes.filter((p) => p.tiene).length;
     y += r.texto(capa, m, y, st.tiene ? '«' + st.frase + '»' : 'Se arma con ' + st.partes.length + ' partes. Tienes ' + tengo, 14, NOCHE_UI.texto, { wordWrap: { width: ancho } }, P + 1).height + 4;
-    if (!st.tiene) barraNoche(g, m + 2, y + 2, ancho - 4, 8, tengo / st.partes.length, NOCHE_UI.ambar);
+    if (!st.tiene) { barraNoche(g, m + 2, y + 2, ancho - 4, 8, tengo / st.partes.length, NOCHE_UI.ambar); y += 16; }
   } else if (!st.tiene) {
-    if (!st.requisitos.length) r.texto(capa, m, y, 'Solo pide huesitos', 14, NOCHE_UI.texto, {}, P + 1);
+    if (!st.requisitos.length) y += r.texto(capa, m, y, 'Solo pide huesitos', 14, NOCHE_UI.texto, {}, P + 1).height;
     st.requisitos.forEach((q) => {
       r.poner(capa, r.add.image(m + 8, y + 11, q.listo ? 'rf_check' : 'rf_falta').setScale(1.6), P + 1);
       const tx = r.texto(capa, m + 24, y, q.texto, 14, q.listo ? '#8dffb0' : NOCHE_UI.texto, { wordWrap: { width: ancho - 24 } }, P + 1);
@@ -291,8 +300,8 @@ function dibujarTienda(r) {
   }
   if (st.tiene) {
     const donde = st.puestoEn && HUECOS_REFUGIO.find((q) => q.id === st.puestoEn);
-    r.texto(capa, m, y, donde ? 'Está en: ' + nombrePiezaRefugio(donde.pieza) + '. Toca otro espacio para moverlo'
-      : huecosAbiertos(r).length ? 'Toca un espacio verde de la casa para ponerlo' : 'Todavía no hay dónde ponerlo: lleva una pieza a la etapa 2', 14, NOCHE_UI.texto, { wordWrap: { width: ancho } }, P + 1);
+    y += r.texto(capa, m, y, donde ? 'Está en: ' + nombrePiezaRefugio(donde.pieza) + '. Toca otro espacio para moverlo'
+      : huecosAbiertos(r).length ? 'Toca un espacio verde de la casa para ponerlo' : 'Todavía no hay dónde ponerlo: lleva una pieza a la etapa 2', 14, NOCHE_UI.texto, { wordWrap: { width: ancho } }, P + 1).height;
   }
 
   // Botón: uno solo, según lo que se pueda hacer
@@ -305,15 +314,21 @@ function dibujarTienda(r) {
       r.poner(capa, r.add.image(b.texto.x + b.texto.displayWidth / 2 + 24, by - 1, 'hueso', 0).setScale(2), P + 2);
     } else {
       r.boton(capa, bx, by, ancho, 44, !st.cumple ? (st.partes ? 'Faltan partes' : 'Falta la hazaña') : 'Te faltan ' + (st.precio - huesitosGuardados()).toLocaleString('es-CL'), false, () => {}, 15, P + 1).activar(false);
-      if (!st.cumple) r.texto(capa, bx, by - 34, (st.partes ? 'Armarlo cuesta ' : 'Cuesta ') + st.precio.toLocaleString('es-CL') + ' huesitos', 13, NOCHE_UI.suave, {}, P + 1).setOrigin(0.5);
     }
   } else if (st.puestoEn) r.boton(capa, bx, by, ancho, 44, 'Guardar', false, () => guardarAdornoElegido(r), 16, P + 1);
+
+  // El adorno en grande, si queda espacio (igual que como se ve en la casa)
+  const abajo = by - 28;
+  const grande = r.poner(capa, imagenAdorno(r, st.id).setOrigin(0.5).setPosition(bx, Math.round((y + abajo) / 2)), P + 1);
+  if (grande.displayHeight > abajo - y) grande.setVisible(false);
+  else if (!st.tiene && !st.cumple) grande.setTint(0x6672a6);
 
   // Abajo a la izquierda, siempre lo mismo
   const fijos = r.capa('fijos');
   r.boton(fijos, 20 + e + 62, h - 28 - e / 2, 124, 38, 'Volver', false, () => salirDeAdornar(r), 15);
-  const teclas = [['← ↑ ↓ →', 'Elegir'], ['Enter', st.tiene ? 'Colocar' : 'Comprar'], ['Q E', 'Pestaña']];
-  if (st.puestoEn) teclas.push(['G', 'Guardar']);
+  const teclas = [['← ↑ ↓ →', 'Elegir'], ['Q E', 'Pestaña']];
+  if (st.puestoEn) teclas.splice(1, 1, ['Enter', 'Mover'], ['G', 'Guardar']);
+  else if (st.tiene || st.listo) teclas.splice(1, 0, ['Enter', st.tiene ? 'Colocar' : st.partes ? 'Armar' : 'Comprar']);
   leyendaTeclas(r, teclas).forEach((o) => { o.x += 140; o.y -= 4; r.poner(fijos, o); });
 
   dibujarHuecos(r);

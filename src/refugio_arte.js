@@ -22,38 +22,51 @@ const ESCALERA_REFUGIO = { abajo: 321, arriba: 294 }; // x donde empieza y donde
 
 // Dónde se puede poner cada adorno. (x, y) = ancla: piso y patio abajo al centro, techo arriba, pared al centro.
 // El "id" es el guardado de los jugadores: no se cambia nunca. Se habilitan con la pieza en etapa 2 (el living, siempre).
+//  alto:  lo más alto que cabe ahí (para no tapar los trofeos, la tina o la cama)
+//  ancho: x para los adornos anchos (en la pared, tapan la ventana entera). Sin esto, los anchos no van en esa pared
 const HUECOS_REFUGIO = [
-  { id: 'living_1', pieza: 'living', lugar: 'piso', x: 243, y: 229 },
-  { id: 'living_2', pieza: 'living', lugar: 'piso', x: 272, y: 229 },
-  { id: 'living_3', pieza: 'living', lugar: 'piso', x: 301, y: 229 },
-  { id: 'living_4', pieza: 'living', lugar: 'pared', x: 275, y: 182 },
-  { id: 'living_5', pieza: 'living', lugar: 'pared', x: 315, y: 182 },
-  { id: 'living_6', pieza: 'living', lugar: 'techo', x: 262, y: 162 },
-  { id: 'trofeos_1', pieza: 'trofeos', lugar: 'piso', x: 273, y: 151 },
-  { id: 'dormitorio_1', pieza: 'dormitorio', lugar: 'piso', x: 155, y: 151 },
-  { id: 'dormitorio_2', pieza: 'dormitorio', lugar: 'piso', x: 178, y: 151 },
-  { id: 'dormitorio_3', pieza: 'dormitorio', lugar: 'pared', x: 178, y: 113 },
-  { id: 'dormitorio_4', pieza: 'dormitorio', lugar: 'techo', x: 147, y: 84 },
+  { id: 'living_1', pieza: 'living', lugar: 'piso', x: 249, y: 229 },
+  { id: 'living_2', pieza: 'living', lugar: 'piso', x: 285, y: 229 },
+  { id: 'living_3', pieza: 'living', lugar: 'pared', x: 274, y: 183, ancho: 256 },
+  { id: 'living_4', pieza: 'living', lugar: 'pared', x: 217, y: 176 },
+  { id: 'living_5', pieza: 'living', lugar: 'techo', x: 246, y: 161 },
+  { id: 'trofeos_1', pieza: 'trofeos', lugar: 'piso', x: 266, y: 151, alto: 26 },
+  { id: 'dormitorio_1', pieza: 'dormitorio', lugar: 'piso', x: 172, y: 151 },
+  { id: 'dormitorio_2', pieza: 'dormitorio', lugar: 'piso', x: 124, y: 152, alto: 26 },
+  { id: 'dormitorio_3', pieza: 'dormitorio', lugar: 'pared', x: 178, y: 113, ancho: 161 },
+  { id: 'dormitorio_4', pieza: 'dormitorio', lugar: 'techo', x: 147, y: 83 },
   { id: 'cocina_1', pieza: 'cocina', lugar: 'piso', x: 177, y: 229 },
-  { id: 'cocina_2', pieza: 'cocina', lugar: 'pared', x: 178, y: 187 },
-  { id: 'cocina_3', pieza: 'cocina', lugar: 'techo', x: 147, y: 162 },
+  { id: 'cocina_2', pieza: 'cocina', lugar: 'piso', x: 133, y: 230, alto: 18 },
+  { id: 'cocina_3', pieza: 'cocina', lugar: 'pared', x: 178, y: 190 },
+  { id: 'cocina_4', pieza: 'cocina', lugar: 'techo', x: 147, y: 161 },
   { id: 'bano_1', pieza: 'bano', lugar: 'piso', x: 82, y: 229 },
-  { id: 'bano_2', pieza: 'bano', lugar: 'pared', x: 81, y: 184 },
-  { id: 'bano_3', pieza: 'bano', lugar: 'techo', x: 54, y: 162 },
-  { id: 'taller_1', pieza: 'taller', lugar: 'piso', x: 60, y: 151 },
-  { id: 'taller_2', pieza: 'taller', lugar: 'piso', x: 84, y: 151 },
-  { id: 'taller_3', pieza: 'taller', lugar: 'pared', x: 73, y: 112 },
-  { id: 'taller_4', pieza: 'taller', lugar: 'techo', x: 54, y: 84 },
-  { id: 'patio_1', pieza: 'patio', lugar: 'patio', x: 359, y: 227 },
-  { id: 'patio_2', pieza: 'patio', lugar: 'patio', x: 397, y: 227 },
-  { id: 'patio_3', pieza: 'patio', lugar: 'patio', x: 434, y: 227 },
-  { id: 'patio_4', pieza: 'patio', lugar: 'patio', x: 378, y: 241, delante: true }, // delante del perro
-  { id: 'patio_5', pieza: 'patio', lugar: 'patio', x: 418, y: 241, delante: true }
+  { id: 'bano_2', pieza: 'bano', lugar: 'piso', x: 36, y: 230, alto: 18 },
+  { id: 'bano_3', pieza: 'bano', lugar: 'pared', x: 84, y: 190 },
+  { id: 'bano_4', pieza: 'bano', lugar: 'techo', x: 54, y: 161 },
+  { id: 'taller_1', pieza: 'taller', lugar: 'piso', x: 76, y: 151 },
+  { id: 'taller_2', pieza: 'taller', lugar: 'pared', x: 75, y: 112 },
+  { id: 'taller_3', pieza: 'taller', lugar: 'techo', x: 54, y: 83 },
+  { id: 'patio_1', pieza: 'patio', lugar: 'patio', x: 364, y: 226 },
+  { id: 'patio_2', pieza: 'patio', lugar: 'patio', x: 402, y: 226 },
+  { id: 'patio_3', pieza: 'patio', lugar: 'patio', x: 439, y: 226 },
+  { id: 'patio_4', pieza: 'patio', lugar: 'patio', x: 382, y: 242, alto: 43, delante: true }, // delante del perro
+  { id: 'patio_5', pieza: 'patio', lugar: 'patio', x: 440, y: 242, alto: 43, delante: true }
 ];
 const ORIGEN_ADORNO = { piso: [0.5, 1], patio: [0.5, 1], techo: [0.5, 0], pared: [0.5, 0.5] };
-const TAMANO_HUECO = { piso: [24, 26], patio: [32, 28], techo: [56, 14], pared: [28, 22] };
+const ADORNO_ANCHO = 40; // desde aquí, un adorno de pared es de los anchos
 const etapaHuecoRefugio = (h) => (h.pieza === 'living' ? 3 : etapaPieza(h.pieza));
 const huecoAbierto = (h) => etapaHuecoRefugio(h) >= 2;
+function cabeEnHueco(h, id) {
+  const arte = datosArteAdorno(id);
+  if (h.lugar !== buscarAdorno(id).lugar) return false;
+  return !arte || !((h.alto && arte.h > h.alto) || (h.lugar === 'pared' && arte.w > ADORNO_ANCHO && !h.ancho));
+}
+// Ancla de un adorno de ese ancho en el hueco, corrida lo justo para que no se salga de la pieza (píxeles de dibujo)
+function lugarAdorno(h, ancho) {
+  const [x, , an] = PLANO_REFUGIO[h.pieza].r;
+  const m = Math.min(ancho, an) / 2;
+  return { x: Phaser.Math.Clamp(h.ancho && ancho > ADORNO_ANCHO ? h.ancho : h.x, x + m, x + an - m), y: h.y };
+}
 
 // ---------------- Trofeos ----------------
 // Etapa 1: en cajas de cartón. Etapas 2 y 3: dos repisas de 7 y dos sobre el mueble bajo, con la corona al medio.

@@ -6,6 +6,9 @@
 //          N salir a la noche, Esc volver. Con mouse o dedo: tocar la pieza, el perro o un tesoro.
 // La casa va en un solo contenedor (this.mundo) y solo se vuelve a armar cuando algo cambia, no en cada cuadro.
 
+// Los adornos de piedra son grises como el muro del patio: una luz cálida los despega del fondo
+const LUZ_DE_AFUERA = { estatua: { x: 0, y: -24, r: 34, color: 0xffb860 }, pileta: { x: 0, y: -24, r: 36, color: 0xffb860 } };
+
 class RefugioScene extends Phaser.Scene {
   constructor() {
     super('RefugioScene');
@@ -152,6 +155,7 @@ class RefugioScene extends Phaser.Scene {
     b.objetos.forEach((o) => this.poner(capa, o, prof));
     return b;
   }
+  quitarAviso() { if (this.avisoBreveTexto && this.avisoBreveTexto.active) this.avisoBreveTexto.destroy(); }
   aviso(t) { return avisoBreve(this, this.modo === 'adornar' ? 312 : this.scale.width / 2, 120, t); }
 
   // Arriba: título y huesitos. Abajo: botones
@@ -220,8 +224,9 @@ class RefugioScene extends Phaser.Scene {
         o.on('pointerdown', () => tocarAdornoPuesto(this, id));
       }
       const arte = datosArteAdorno(id);
-      if (arte && arte.luz) {
-        const l = this.add.image((p.x + arte.luz.x) * E, (p.y + arte.luz.y) * E, 'rf_luz').setScale(arte.luz.r * E / 32).setTint(arte.luz.color).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55);
+      const luz = LUZ_DE_AFUERA[id] || (arte && arte.luz);
+      if (luz) {
+        const l = this.add.image((p.x + luz.x) * E, (p.y + luz.y) * E, 'rf_luz').setScale(luz.r * E / 32).setTint(luz.color).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55);
         this.capaLuces.add(l);
         this.tweens.add({ targets: l, alpha: 0.45, duration: 1300 + Math.random() * 500, yoyo: true, repeat: -1 });
       }
@@ -276,6 +281,7 @@ class RefugioScene extends Phaser.Scene {
   mirarTrofeo(t) {
     const capa = this.capa('globo');
     this.trofeoVisto = t;
+    this.quitarAviso();
     sonidoCartaV2(this, 'hover');
     const m = t.o.getBounds();
     const titulo = t.tiene || !t.id ? t.nombre : 'Falta este tesoro';
@@ -299,11 +305,11 @@ class RefugioScene extends Phaser.Scene {
   dibujarMarcas() {
     const E = REFUGIO_ESCALA;
     vaciarContenedor(this, this.capaMarcas);
-    if (this.modo !== 'casa') return;
+    if (this.modo !== 'casa' || this.obraAbierta) return;
     const cuentas = cuentasRefugio();
     PIEZAS_REFUGIO.forEach((p) => {
       const o = proximaObra(p.id, cuentas);
-      if (!o || this.obraAbierta === p.id) return;
+      if (!o) return;
       const [x, y, an, al] = PLANO_REFUGIO[p.id].r;
       const g = this.add.graphics();
       const c = this.add.container(0, 0, [g]);
@@ -365,7 +371,7 @@ class RefugioScene extends Phaser.Scene {
     if (!o) return;
     const pieza = buscarPiezaRefugio(id);
     this.obraAbierta = id;
-    if (this.avisoBreveTexto && this.avisoBreveTexto.active) this.avisoBreveTexto.destroy();
+    this.quitarAviso();
     this.enmarcar(id);
     this.dibujarBase();
     this.dibujarMarcas();
@@ -471,7 +477,7 @@ class RefugioScene extends Phaser.Scene {
       this.capaMarcas.setVisible(false);
       this.tweens.add({ targets: tapa, alpha: 0, duration: 520, onComplete: () => tapa.destroy() });
       // La luz parpadea y queda encendida
-      const luz = this.add.image(cx, y + al * 0.3, 'rf_luz').setScale(an / 34).setTint(0xffc880).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+      const luz = this.add.image(cx, y + al * 0.3, 'rf_luz').setScale(an / 60).setTint(0xffc880).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
       this.capaObra.add(luz);
       this.tweens.chain({ targets: luz, tweens: [{ alpha: 0.7, duration: 60, delay: 260 }, { alpha: 0.1, duration: 70 }, { alpha: 0.95, duration: 80 }, { alpha: 0, duration: 900 }], onComplete: () => luz.destroy() });
       sonido(this, 'logro');
@@ -571,11 +577,4 @@ class RefugioScene extends Phaser.Scene {
 function nombreLugarTesoro(id) {
   const m = mapaDeColeccionable(id);
   return m ? buscarMapa(m).lugar : 'cualquier lugar';
-}
-
-// Ancla de un adorno en su hueco, corrida lo justo para que uno ancho no se salga de la pieza. ancho en píxeles de dibujo
-function lugarAdorno(h, ancho) {
-  const [x, , an] = PLANO_REFUGIO[h.pieza].r;
-  const m = Math.min(ancho, an) / 2;
-  return { x: Phaser.Math.Clamp(h.x, x + m, x + an - m), y: h.y };
 }

@@ -4,7 +4,7 @@
 // El plano (PLANO_REFUGIO, SUELO_REFUGIO, ESCALERA_REFUGIO) está en src/refugio_arte.js, en píxeles de dibujo.
 
 const PERRO_REFUGIO = {
-  ALTO: 84,            // tamaño del cuadro del perro en pantalla (px)
+  ALTO: 96,            // tamaño del cuadro del perro en pantalla (px): el doble de su dibujo, igual que la casa
   VELOCIDAD: 92,       // píxeles de dibujo por segundo
   SE_ECHA_MS: 9000,    // quieto este rato, se echa
   PASEA_MS: 26000      // echado este rato, se levanta y va a dar una vuelta solo
