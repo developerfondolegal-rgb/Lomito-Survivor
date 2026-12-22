@@ -736,7 +736,7 @@ function leerPadCartas() {
 }
 
 // Al abrir las cartas (v0.66, src/cartas_v2.js): olvida teclas y botones apretados antes, pone
-// "ELIGE: JUGADOR N" en el título con el color del jugador y un halo grueso de ese color alrededor
+// "Elige: jugador N" en el título con el color del jugador y un halo grueso de ese color alrededor
 // de la carta seleccionada (se mueve con moverSeleccionCartasV2). Lo llama GameScene.mostrarCartasPerro.
 function prepararCartasCoop(escena, posiciones) {
   const n = escena.eligeJ2 ? 2 : 1;
@@ -745,7 +745,7 @@ function prepararCartasCoop(escena, posiciones) {
     .forEach((t) => Phaser.Input.Keyboard.JustDown(t));
   leerPadCartas();
   const d = escena.datosCartasV2 || {};
-  tituloCoopCartasV2(escena, 'ELIGE: JUGADOR ' + n, colorTextoJugador(n), (d.titulo ? d.titulo + ' ' : '') + (d.subtitulo || ''));
+  tituloCoopCartasV2(escena, 'Elige: jugador ' + n, colorTextoJugador(n), (d.titulo ? d.titulo + ' ' : '') + (d.subtitulo || ''));
   escena.cartaSeleccion = 0;
   escena.posCartas = posiciones;
   escena.marcoCarta = crearHaloCoopV2(escena, color); // el "marco" de antes ahora es el halo

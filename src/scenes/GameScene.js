@@ -2645,9 +2645,9 @@ class GameScene extends Phaser.Scene {
     // Todo lo que depende del perro que elige se calcula AQUÍ (en cooperativo esto corre dentro de
     // conJugador2): números "antes → después", puntitos y requisitos, y la franja "Tu equipo"
     this.datosCartasV2 = {
-      titulo: '¡SUBISTE A NIVEL ' + this.nivel + '!',
-      subtitulo: subtitulo.toUpperCase(),
-      cartas: opciones.map((op) => datosCartaV2(this, op)), // filasCartaV2 + nombresLedsV2 (src/cartas_v2.js)
+      titulo: '¡Subiste a nivel ' + this.nivel + '!',
+      subtitulo,
+      cartas: opciones.map((op) => datosCartaV2(this, op)), // src/cartas_v2.js
       equipo: equipoV2(this),
       espaciosUsados: espaciosAtaqueUsados(this),
       razaId: this.razaId // v0.68: la mascota (en cooperativo, la raza de quien elige; fuera de conJugador2 ya no vale para J2)
@@ -2658,7 +2658,7 @@ class GameScene extends Phaser.Scene {
     if (this.coop) prepararCartasCoop(this, v2.posiciones.map((p) => p.x));
     // Un solo objeto en la capa (el cierre de siempre lo destruye; ver cerrarCartas)
     this.capaCartas = [v2.raiz];
-    // v0.67: intro (título con zoom, cartas que caen con rebote, franja que sube). Corta si vienen
+    // La entrada de las cartas. Corta si vienen
     // encadenadas (justo después de elegir otra, o varios niveles de golpe)
     introCartasV2(this, this.capaCartasV2 ? this.capaCartasV2.cartas : [], {
       encadenada: this.cartasEncadenadasV2 || this.nivelesPendientes > 1

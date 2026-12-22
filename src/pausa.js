@@ -659,12 +659,9 @@ function filaInstintoChica(escena, capa, x, y, inst, nivel, max) {
   const tiene = nivel > 0;
   const lado = 30;
   capa.push(escena.add.rectangle(x + lado / 2, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0x4a568f : 0x39437a));
-  const clave = 'instinto_' + inst.id;
-  if (escena.textures.exists(clave)) {
-    const icono = escena.add.image(x + lado / 2, y, clave, 0).setScale(2);
-    if (!tiene) icono.setAlpha(0.3);
-    capa.push(icono);
-  }
+  const icono = escena.add.image(x + lado / 2, y, claveInstintoV2(escena, inst.id)).setScale(0.56);
+  if (!tiene) icono.setAlpha(0.3);
+  capa.push(icono);
   const color = !tiene ? '#a4addc' : inst.ataque ? '#ffcc80' : '#ffffff';
   capa.push(textoPausa(escena, x + lado + 8, y - 15, inst.nombre, 14, color, true));
   const textoNivel = !tiene ? (inst.ataque ? 'ataque · no lo tienes' : 'mejora · no la tienes')
@@ -704,7 +701,7 @@ function pestanaFusiones(escena, capa, area) {
     if (lograda) { g.lineStyle(2, PAUSA_DORADO, 1); g.strokeRect(area.x, y - 26, area.ancho, paso - 10); }
     capa.push(g);
 
-    casillaIcono(escena, capa, area.x + 30, y + 7, 'instinto_' + f.instinto, 3, nivelI === 0);
+    casillaIcono(escena, capa, area.x + 30, y + 7, claveInstintoV2(escena, f.instinto), 0.78, nivelI === 0);
     capa.push(textoPausa(escena, area.x + 56, y, '+', 18, '#ffffff', true));
     casillaIcono(escena, capa, area.x + 92, y + 7, f.objeto, 2, nivelO === 0);
 
@@ -742,8 +739,8 @@ function pestanaSinergias(escena, capa, area) {
 
     // Íconos de lo que pide
     s.requiere.forEach((req, j) => {
-      const clave = req.instinto ? 'instinto_' + req.instinto : req.objeto;
-      const escala = req.instinto ? 3 : 2;
+      const clave = req.instinto ? claveInstintoV2(escena, req.instinto) : req.objeto;
+      const escala = req.instinto ? 0.78 : 2;
       const tiene = nivelRequisito(escena, req) >= (CONFIG.SINERGIA_NIVEL_MINIMO || 1);
       casillaIcono(escena, capa, area.x + 30 + j * 62, y + 7, clave, escala, !tiene);
       if (j > 0) capa.push(textoPausa(escena, area.x + j * 62 - 4, y - 4, '+', 18, '#ffffff', true));

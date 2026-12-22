@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.73';
+const VERSION_JUEGO = '0.74';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
 //  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
@@ -2207,60 +2207,47 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
-  //  CARTAS DE NIVEL v2 (v0.66, src/cartas_v2.js): diseño "Arcade retro hilarante".
-  //  Los colores de cada tipo, onomatopeyas, caras y fondos están en src/cartas_v2_datos.js
-  //  (generado: no se edita a mano). Las medidas salen de la maqueta aprobada (escena_v2.py,
-  //  960x540 = la pantalla del juego). Solo cambia cómo se ven las cartas, no qué hacen.
+  //  CARTAS DE NIVEL (src/cartas_v2.js), estilo Noche mojada desde v0.74.
+  //  Colores de cada tipo y gritos: src/cartas_v2_datos.js. Dibujos: src/iconos_cartas.js.
+  //  Solo cambia cómo se ven las cartas, no qué hacen. La pantalla mide 960 x 540.
   // ---------------------------------------------------------------
   CARTAS_V2: {
-    ACTIVO: true,                      // false = vuelve al dibujo viejo de las cartas
-    ANCHO: 220, ALTO: 290,             // cuerpo de la carta (antes 240x260; maqueta CW, CH)
-    FILA_X: [-248, 0, 248], FILA_Y: [300, 284, 300], FILA_GIRO: [-6, 0, 6], // abanico de 3 cartas (antes 270 de separación, cy 320, sin giro; maqueta POS)
-    DOS_CARTAS_X: 124, DOS_CARTAS_Y: 292, DOS_CARTAS_GIRO: 3, // 2 cartas: x = centro ± 124 (media separación de 248), giro ∓3° (la mitad del de 3 cartas)
-    UNA_CARTA_Y: 284,                  // 1 carta: al centro, a la altura de la del medio
-    VENTANA_ALTO: 132, VENTANA_SOBRESALE: 34, // ventana del ícono (ancho = cuerpo - 20) y cuánto rompe el marco por arriba (maqueta)
-    HOVER_SUBE: 14, HOVER_ESCALA: 1.14, HOVER_GIRO: 3, HOVER_TIEMBLA: 2.5, HOVER_MS: 350, // carta con el mouse (maqueta NOTAS_v2: HOVER)
-    OTRAS_OSCURAS: 0.62,               // las cartas que no tienen el mouse (velo negro de la maqueta)
-    BRILLO_CADA_MS: 800,               // barrido de brillo diagonal en hover (maqueta: 800 ms)
-    APARECER_MS: 220, APARECER_ENTRE_MS: 60, APARECER_SUBE: 20, // fundido simple (v0.67 pone la intro con caída)
-    FONDO_ALPHA: 0.94,                 // el fondo (barrio neón o el del mapa, v0.68) deja ver un poco el juego congelado
-    VELO_ALPHA: 0.35,                  // velo negro sobre el juego, debajo del fondo (antes era un velo de 0.65 y nada más)
-    CHISPAS: 70, CHISPAS_LIMITADO: 24, // chispas del fondo (maqueta: 70); en celular con muchos enemigos (efectosLimitados)
-    EQUIPO_MAX: 6, EQUIPO_CASILLERO: 122, EQUIPO_PASO: 128, // franja "Tu equipo": la de la maqueta (5 de 134 px, paso 141) adaptada a 6
-    MAX_EFECTOS_POR_CARTA: 8,          // pool de partículas del efecto de cada carta (lineas, gotas, moscas...)
-    ICONO_ESCALA: 9, ICONO_FUSION_ESCALA: 6, OBJETO_ESCALA: 5, // íconos pre-ampliados con escala entera (12x12 x9 = 108 px; objetos 16x16 x5 = 80 px)
-    CUADROS_POR_SEGUNDO: 12,           // la rejilla de la ventana (8 cuadros pre-dibujados) y los rayos de fusión/evolución
-    COLOR_TIPO: { ataque: 0xff2e54, mejora: 0x2e9bff, fusion: 0xffd400, evolucion: 0xff3df2 }, // iguales a CARTAS_V2_TIPOS (la evolución pasa de dorada a violeta)
-    GLOBO_COLORES: { ataque: ['#ffe14d', '#d62828'], mejora: ['#ffffff', '#1f6fd6'], fusion: ['#ffffff', '#d62828'], evolucion: ['#ffffff', '#a01fd6'] }, // [relleno, letra] del globo (maqueta cartas_catalogo.py)
-    GLOBO_GIRO: { ataque: -12, mejora: 10, fusion: 10, evolucion: -12 }, // grados (Phaser: + = horario); maqueta: ¡GUAU! 12° antihorario, ¡TOING! 10° horario
-    FUENTES: { titulo: 'Press Start 2P', numeros: 'VT323', nombre: 'Pixelify Sans' }, // assets/fuentes (licencia SIL OFL). Si no cargan, se usa FUENTE
+    ACTIVO: true,                      // false = vuelve al dibujo de antes de v0.66
+    ANCHO: 236, ALTO: 340,             // cuerpo de la carta
+    PASO: 254, CENTRO_Y: 262,          // distancia entre cartas y altura de su centro
+    HOVER_SUBE: 6, HOVER_ESCALA: 1.035, HOVER_MS: 160, // carta apuntada: sube, crece y se le prende el borde
+    OTRAS_OSCURAS: 0.5,                // velo de las cartas que no están apuntadas
+    APARECER_MS: 220, APARECER_ENTRE_MS: 60, // fundido simple (celular con muchos enemigos)
+    FONDO_BRILLO: 0.55,                // foto del lugar: 1 = como es, 0 = negra
+    VELO_ALPHA: 0.88,                  // si no hay foto: velo sobre el juego detenido
+    GOTAS: 60, GOTAS_LIMITADO: 20,     // llovizna del fondo
+    CHISPAS_ESPECIAL: 7,               // chispas en las cartas de fusión y evolución
+    EQUIPO_MAX: 6, EQUIPO_CASILLERO: 122, EQUIPO_PASO: 129, // franja "Tu equipo"
+    CUADROS_POR_SEGUNDO: 12,           // llovizna dentro de la carta (8 cuadros ya dibujados)
 
-    // v0.67: intro, explosión al elegir y sonidos (src/cartas_v2.js, PARTE C). Tiempos de la maqueta
-    // (generar_v2.py: intro() e elegir(); intro.gif y elegir.gif). Las reglas del juego no cambian.
-    INTRO_ACTIVA: true,                // false = fundido simple de v0.66 (aparecerSimpleV2), como en celular con muchos enemigos
-    INTRO_TITULO_MS: 450, INTRO_CARTA_INICIO_MS: 550, INTRO_CARTA_ENTRE_MS: 280, INTRO_CARTA_CAIDA_MS: 450, // intro.gif: título 0-0,45 s; carta i cae desde 0,55 + 0,28·i durante 0,45 s
-    INTRO_FRANJA_MS: 350, INTRO_FRANJA_INICIO_MS: 1350, INTRO_ENCADENADA: 0.5, // intro.gif: franja 1,35-1,70 s; cartas encadenadas = intro a la mitad
-    INTRO_TITULO_ESCALA: 3.2, INTRO_TITULO_BACK: 1.4,         // intro.gif: el título entra de 3,2 a 1 (e_out_back con s = 1,4)
-    INTRO_TEMBLOR_MS: 450, INTRO_TEMBLOR_PX: [6, 4],           // intro.gif: temblor del título 0,45-0,90 s de ±6 / ±4 px que se apaga
-    INTRO_CARTA_DESDE_Y: -260, INTRO_CARTA_GIRO: [-260, 300, -260], INTRO_CARTA_ESCALA: 0.7, // intro.gif: cae desde y -260 girando (-260° / +300° la del centro), escala 0,7 → 1
-    INTRO_DESTELLO_MS: [400, 650], INTRO_DESTELLO_ALPHA: 0.9,  // intro.gif: destello blanco al aterrizar (t0 + 0,40 .. t0 + 0,65), fl * 0,9
-    INTRO_SACUDIDA_MS: [380, 520],                             // intro.gif: la raíz de las cartas sacude entre t0 + 0,38 y t0 + 0,52
-    INTRO_RAYOS_MS: [600, 1200],                               // intro.gif: rayos del fondo de alpha 0 a 1 (rayos = tri(t, 0,6, 1,2))
-    INTRO_FRANJA_SUBE: 120,                                    // intro.gif: la franja sube desde 120 px más abajo (fdy)
-    ANTICIPACION_MS: 200, REANUDAR_MS: 450, ENCADENADA_MS: 900, ELEGIR_MS: 1900, // elegir.gif: aplastarse, el juego sigue, abrir las siguientes, fin de los efectos
-    ANTICIPACION_ESCALA: [1.08, 0.86],                         // elegir.gif: la carta se ensancha a 1,08 y se aplasta a 0,86
-    OTRAS_CAEN: { VX: 160, VY: -120, G: 1500, GIRO: 240, DESDE_MS: 50, APAGADA: 0.7 }, // elegir.gif: x ± 160·g, y - 120·g + 1500·g², giro ±240·g (g desde 0,05 s), apagadas al 70%
-    PIEZAS: 60, PIEZAS_LIMITADO: 24, CONFETI: 90, CONFETI_LIMITADO: 30, HUESITOS_CONFETI: 0.18, // elegir.gif: 90 de confeti (18% huesitos); piezas: 60 cuadraditos de colores (no recortes de ~640 bloques)
-    PIEZA: { TAM: [8, 14], VEL: [120, 420], SUBE: 120, G: 600, CAE_S: 0.32, VUELA_S: 0.45, DEMORA_S: 0.4, SALIDA_S: 0.17, ARCO: 60, TAM_FIN: 3, TAM_VUELA: 10, ABANICO: 0.6 }, // elegir.gif: trozos (rnd.uniform y tri de generar_v2.py)
-    CONFETI_FX: { VX: 520, VY: [-650, -150], G: 900, VIDA_S: 1.6, TAM: [3, 5], ANCHO: [1, 3], GIRO: 12, COLORES: [0xffd400, 0xff2ea6, 0x00e5ff, 0x39ff88, 0xffffff, 0xff7a00] }, // elegir.gif: conf
-    ONOM: { Y: 210, TAM: 32, GIRO: -8, PUNTAS: 14, PAD: 14, FONDO: 0xffe14d, LETRA: '#d62828', BACK: 3, ENTRA_S: 0.25, TIEMBLA: 0.06, SALE_S: [1.1, 1.35] }, // elegir.gif: ¡GUAU! enorme
-    NIVEL_GLOBO: { TAM: 24, GIRO: 6, PUNTAS: 12, PAD: 10, FONDO: 0x39ff88, DX: 40, DY: -150, DESDE_S: 1.0, ENTRA_S: 0.25, HASTA_S: 1.6, SALE_S: 0.15, TIEMBLA: 0.05 }, // (entra con ONOM.BACK, s = 3 como la maqueta) elegir.gif: ¡NIVEL 3! sobre la franja (y 372 en la maqueta; aquí más arriba para no tapar los textos)
-    IMPACTO: { DESDE_S: 0.9, HASTA_S: 1.35, RAYOS: 16, R0: [20, 80], R1: [40, 150], ACHATADO: 0.6, PULSO_S: 0.95, PULSO_ANCHO_S: 0.35, PULSO_ESCALA: 0.5 }, // elegir.gif: rayos de impacto y pulso del casillero
-    TEXTOS_SUBEN: { DESDE_S: 1.05, DURA_S: 0.51, ENTRE_S: 0.12, SUBE: 40, MAX: 3, TAM: 24, COLOR: '#39ff88', DY: -34, PASO_Y: -22, APAGA_S: 0.3 }, // elegir.gif: textos de mejora que suben entre 1,05 y 1,8 s (el 3.º sale a 1,29 y termina a 1,8)
-    FRANJA_SALE_S: [1.6, 1.9],         // la franja "Tu equipo" se desvanece al final (ELEGIR_MS)
-    SACUDIDA_PX: 4,                    // intro.gif: shake = 4 cuando aterriza una carta
-    SONIDO_VOLUMEN: 0.09,              // RUGIDO_VOLUMEN 0.09 / BOCINA_VOLUMEN 0.08; 0 = sin sonido
-    SONIDO_ESPERA_MS: 60,              // cooldown de cada sonido para que no se apilen
+    // Entrada
+    INTRO_ACTIVA: true,                // false = fundido simple
+    INTRO_TITULO_MS: 240, INTRO_TITULO_ESCALA: 1.25,
+    INTRO_CARTA_INICIO_MS: 120, INTRO_CARTA_ENTRE_MS: 90, INTRO_CARTA_CAIDA_MS: 280, INTRO_CARTA_DESDE_Y: -70, // bajan una tras otra
+    INTRO_FAROL_MS: 260,               // el farol de cada carta parpadea y queda prendido
+    INTRO_FRANJA_INICIO_MS: 300, INTRO_FRANJA_MS: 240, INTRO_FRANJA_SUBE: 90,
+    INTRO_ENCADENADA: 0.6,             // varias cartas seguidas: todo más rápido
+
+    // Al elegir
+    ANTICIPACION_MS: 200, REANUDAR_MS: 450, ENCADENADA_MS: 900, ELEGIR_MS: 1900, // aplastarse, el juego sigue, abrir las siguientes, fin
+    ANTICIPACION_ESCALA: [1.06, 0.88],
+    OTRAS_CAEN: { VX: 40, VY: -90, G: 1700, GIRO: 26, DESDE_MS: 40, APAGADA: 0.6 }, // las otras cartas caen de la pantalla
+    PIEZAS: 60, PIEZAS_LIMITADO: 24, CONFETI: 70, CONFETI_LIMITADO: 24, HUESITOS_CONFETI: 0.2, // pedazos que vuelan a tu equipo, luces y huesitos
+    PIEZA: { TAM: [8, 14], VEL: [120, 420], SUBE: 120, G: 600, CAE_S: 0.32, VUELA_S: 0.45, DEMORA_S: 0.4, SALIDA_S: 0.17, ARCO: 60, TAM_FIN: 3, TAM_VUELA: 10, ABANICO: 0.6 },
+    CONFETI_FX: { VX: 520, VY: [-650, -150], G: 900, VIDA_S: 1.6, TAM: [3, 5], ANCHO: [1, 3], GIRO: 12, COLORES: [0xffb356, 0xffe6a8, 0xff7a5c, 0x6fbcff, 0xf6ead2] },
+    ONOM: { Y: 210, TAM: 40, BORDE: 10, GIRO: -7, COLOR: '#ffd25e', BACK: 3, ENTRA_S: 0.25, TIEMBLA: 0.04, SALE_S: [1.1, 1.35] }, // el grito de la carta, en grande
+    NIVEL_LETRERO: { TAM: 26, BORDE: 8, GIRO: 0, COLOR: '#8dffb0', DX: 40, DY: -140, DESDE_S: 1.0, ENTRA_S: 0.25, HASTA_S: 1.6, SALE_S: 0.15, TIEMBLA: 0.03 }, // "¡Nivel 3!" sobre la franja
+    IMPACTO: { DESDE_S: 0.9, HASTA_S: 1.35, RAYOS: 16, R0: [20, 80], R1: [40, 150], ACHATADO: 0.6, PULSO_S: 0.95, PULSO_ANCHO_S: 0.35, PULSO_ESCALA: 0.5 }, // golpe de luz en el casillero
+    TEXTOS_SUBEN: { DESDE_S: 1.05, DURA_S: 0.51, ENTRE_S: 0.12, SUBE: 40, MAX: 3, TAM: 17, COLOR: '#8dffb0', DY: -34, PASO_Y: -22, APAGA_S: 0.3 }, // lo que ganaste ("+5 daño")
+    FRANJA_SALE_S: [1.6, 1.9],         // la franja "Tu equipo" se desvanece al final
+
+    SONIDO_VOLUMEN: 0.09,              // 0 = sin sonido
+    SONIDO_ESPERA_MS: 60,              // espera de cada sonido para que no se apilen
     // Notas de los sonidos (una sola función los toca: sonidoCartaV2). tipo de onda, de → a Hz, dura s, inicio s, vol (× SONIDO_VOLUMEN)
     SONIDOS: {
       caida: [{ tipo: 'sine', de: 140, a: 60, dura: 0.12 }],                                       // golpe al aterrizar
@@ -2269,22 +2256,19 @@ const CONFIG = {
       nivel: [523, 659, 784, 1047].map((f, i) => ({ tipo: 'triangle', de: f, a: f, dura: 0.07, inicio: i * 0.07 })) // arpegio
     },
 
-    // v0.68: mascota (el perro que elige, abajo a la izquierda) y fondo por mapa (src/cartas_v2.js, PARTE D)
-    MASCOTA_X: 68, MASCOTA_PIES_Y: 528, MASCOTA_ALTO_MAX: 100,   // espacio libre a la izquierda de la franja (x < 138; la franja va de y 466 a 536)
-    MASCOTA_ENTRA_INICIO_MS: 1600, MASCOTA_ENTRA_MS: 400, MASCOTA_ENTRA_SUBE: 130, // intro.gif: asoma desde 130 px más abajo entre 1,6 y 2,0 s (Back.easeOut)
+    // Mascota: el perro que elige, abajo a la izquierda
+    MASCOTA_X: 68, MASCOTA_PIES_Y: 528, MASCOTA_ALTO_MAX: 100,
+    MASCOTA_ENTRA_INICIO_MS: 340, MASCOTA_ENTRA_MS: 300, MASCOTA_ENTRA_SUBE: 130,
     MASCOTA_SALTO_HOVER: 10, MASCOTA_SALTO_ELEGIR: 60,           // px que sube al cambiar de carta / al elegir
-    MASCOTA_SALTO_HOVER_MS: 220,                                  // salto de emoción: sube y vuelve en 220 ms (Quad.easeOut)
-    MASCOTA_SALTO_ELEGIR_MS: [180, 350],                          // al elegir: sube en 180 ms (Quad.easeOut) y cae en 350 ms (Bounce.easeOut)
-    MASCOTA_BALANCEO: [3, 2000], MASCOTA_LADEO: [2, 2600],        // ±3 px en ~2 s (como el balanceo de 3 px del ícono de la carta) y ±2° (periodo distinto para que no vayan juntos)
-    MASCOTA_CUADRO_MS: 250,                                       // cambia el cuadro de 'idle' a mano (la animación está en pausa con anims.pauseAll)
-    MASCOTA_SOMBRA: [0.8, 10, 0.45],                              // sombra elíptica: ancho × ancho del perro, alto px, alpha (como las sombras de los objetos del fondo, 0,47)
-    MASCOTA_MIRA_IZQUIERDA: [],                                   // razas cuyo sprite mira a la izquierda (se dan vuelta). Hoy todos miran a la derecha (animarPerroRaza / animarCaminar)
-    GLOBO_MASCOTA_MS: 900, GLOBO_HOVER_ENFRIAMIENTO_MS: 700,      // globo de la mascota: cuánto dura y espera mínima entre globos de hover
-    GLOBO_MASCOTA: { TAM: 14, PAD: 8, PUNTAS: 10, FONDO: 0xffffff, LETRA: '#08061a', DX: 22, DY: -30, GIRO: -6 }, // Press Start 2P 14; sobre la cabeza (DY px arriba del alto del perro)
-    FRASES_MASCOTA: ['¡ESA!', '¡ÑAM!', '¡DALE!', '¡BIEN!'],     // al elegir (al azar); al pasar el mouse: '¿ESA?' o una de estas
-    OJOS_MASCOTA: {},                                            // por raza: [x, y, separación, radio] en px del sprite (vacío = sin ojos encima)
-    OJOS_MASCOTA_TOPE: 3,                                         // la pupila se mueve como mucho 3 px hacia la carta en foco
-    FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
+    MASCOTA_SALTO_HOVER_MS: 220,
+    MASCOTA_SALTO_ELEGIR_MS: [180, 350],                          // sube y cae
+    MASCOTA_BALANCEO: [3, 2000], MASCOTA_LADEO: [2, 2600],        // ±3 px cada 2 s y ±2°
+    MASCOTA_CUADRO_MS: 250,                                       // cambia el cuadro de 'idle' a mano
+    MASCOTA_SOMBRA: [0.8, 10, 0.45],                              // ancho (× el del perro), alto y opacidad
+    MASCOTA_MIRA_IZQUIERDA: [],                                   // razas cuyo dibujo mira a la izquierda (se dan vuelta)
+    GLOBO_MASCOTA_MS: 900, GLOBO_HOVER_ENFRIAMIENTO_MS: 700,
+    GLOBO_MASCOTA: { TAM: 13, PAD: 8, FONDO: 0xf6ead2, LETRA: '#2a1208', DX: 22, DY: -26 },
+    FRASES_MASCOTA: ['¡Esa!', '¡Ñam!', '¡Dale!', '¡Bien!']      // al elegir; al apuntar: '¿Esa?' o una de estas
   },
 
   // ---------------------------------------------------------------
@@ -2293,8 +2277,6 @@ const CONFIG = {
   // ---------------------------------------------------------------
   MORDIDA_VISUAL: {
     ACTIVO: true,                 // false = los dientes chicos de antes
-    EMBISTE_PX: 16,               // cuánto se lanza el perro hacia adelante
-    EMBISTE_MS: 190,
     DURA_MS: 340,                 // la mandíbula: abre, cierra y se va
     ESCALA: 2.2, ESCALA_FUERTE: 3, // tamaño normal y en críticos o golpes cargados
     LETRERO_MS: 650,              // "¡ÑAM!" de los críticos

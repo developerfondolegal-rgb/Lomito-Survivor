@@ -2,7 +2,7 @@
 
 Juego 2D con vista desde arriba (estilo Vampire Survivors). Controlas a un perro callejero que debe sobrevivir una noche en una plaza.
 
-Versión actual: **v0.73** — **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): el perro embiste y una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
+Versión actual: **v0.74** — **cartas de nivel nuevas** en el estilo Noche mojada (`src/cartas_v2.js`) con **17 dibujos nuevos** de 48x48 (`src/iconos_cartas.js`, que también se ven en la pausa), y el perro **ya no se lanza hacia adelante** al morder. v0.73: **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
 
 Versiones anteriores: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
 
@@ -135,7 +135,7 @@ No hay botón para atacar: el perro muerde solo.
 **Cómo forzar una evolución rápido** (por ejemplo la del Quiltro, *Mordida callejera*):
 1. Juega con el **Quiltro**, presiona **U** y elige **Colmillos** en cada ronda hasta que llegue a nivel 5.
 2. Presiona **Y** hasta que salga el **Hueso de caracú** (de cualquier rareza) y recógelo.
-3. Presiona **U** otra vez: la primera carta será la **carta violeta de EVOLUCIÓN** (dice "SOLO QUILTRO"). Cada raza tiene la suya (ver *Evolución de ataques*).
+3. Presiona **U** otra vez: la primera carta será la **carta violeta de EVOLUCIÓN** (dice "Solo Quiltro"). Cada raza tiene la suya (ver *Evolución de ataques*).
 
 Todas las teclas se pueden presionar varias veces.
 
@@ -248,64 +248,46 @@ Al subir de nivel el juego se pausa y aparecen **3 cartas al azar**. Elige una c
 
 Los tres ataques secundarios (Ladrido, Rasguño y Escarbar) atacan solos y no funcionan dentro de la Zona de miedo ni en el desafío "Sin morder". En la pausa, pestaña **Stats**, la fila **Ataques** muestra sus números.
 
-### Cartas de nivel (v0.66–v0.68, diseño "Arcade retro hilarante")
+### Cartas de nivel (v0.74, estilo Noche mojada)
 
-Al subir de nivel las cartas salen en **abanico** sobre el **fondo del mapa en que juegas** (ver "Fondo por mapa"). Cada carta es una pieza de arcade: **marco grueso del color de su tipo**, una **ventana** con el ícono que rompe el marco por arriba (con **ojos saltones** que parpadean y un efecto chico), un **globo** con una onomatopeya (¡GUAU!, ¡TOING!... es solo un chiste, no un número), el nombre, una frase corta, las filas **"antes → después"** con los números **reales de tu perro** (la carta del nivel 0 muestra solo el valor del nivel 1 y lleva el sticker **¡NUEVO!**), los **puntitos de nivel** y la tecla 1, 2 o 3 (en el celular no sale la tecla: se toca la carta).
+Al subir de nivel el juego se detiene y salen las cartas sobre la foto del lugar donde juegas, a oscuras y con llovizna. Cada carta es una **calle mojada de noche**: el dibujo está parado bajo un farol del color de su tipo. Debajo van el nombre, la frase completa, los números ("antes → después", calculados con las funciones reales del juego) y el nivel que vas a tener, con la barrita nueva parpadeando.
 
-| Tipo | Color del marco | Cuándo sale |
+| Tipo | Color | Cuándo sale |
 |---|---|---|
 | **Ataque** | rojo | instinto de ataque (al azar) |
 | **Mejora** | azul | instinto de mejora (al azar) |
-| **Fusión** | dorado | instinto al máximo + su objeto al máximo |
-| **Evolución** | **violeta** (hasta v0.65 era dorada como las fusiones) | instinto de la raza al nivel 5 + su objeto; sticker "SOLO &lt;RAZA&gt;" |
+| **Fusión** | dorado, con resplandor y chispas | instinto al máximo + su objeto al máximo |
+| **Evolución** | violeta, con resplandor y chispas | instinto de la raza al nivel 5 + su objeto; dice "Solo &lt;raza&gt;" |
 
-Primero salen las evoluciones, luego las fusiones y el resto son instintos al azar (eso no cambió). Con el mouse encima, la carta **sube, crece, se inclina y tiembla**, le pasa un brillo diagonal y las otras se oscurecen. Abajo, la franja **"Tu equipo"** muestra lo que ya tiene el perro (ataques, mejoras y luego fusiones y evoluciones; hasta 6 casilleros, el último dice "+N MÁS" si hay más); el casillero de la carta con el mouse se ilumina y muestra el nivel que gana. Arriba a la derecha, la chapita **Espacios de ataque**. En cooperativo el título dice **"ELIGE: JUGADOR N"** y un halo del color del jugador marca la carta seleccionada (se mueve con A / D o las flechas); los números, la franja y la mascota son los del perro que elige.
+Primero salen las evoluciones, luego las fusiones y el resto son instintos al azar. Las cartas que todavía no tienes dicen **Nuevo**. Con el mouse encima, la carta crece un poco, se le prende el borde ámbar, su dibujo da saltitos y grita su onomatopeya (es un adorno, no un número); las otras se oscurecen. Una carta **no se puede elegir hasta que llega a su lugar**.
 
-Solo cambia cómo se ven: qué cartas salen, las teclas, el turno y lo que hace cada carta siguen igual. Para volver al dibujo de antes: `CONFIG.CARTAS_V2.ACTIVO = false` en `src/config.js`. Las letras nuevas (Press Start 2P, VT323 y Pixelify Sans, licencia SIL OFL) están en `assets/fuentes/`; si no cargan, se usa la letra normal del juego.
+Abajo, la franja **"Tu equipo"** muestra lo que ya tiene el perro (hasta 6 casilleros; el último dice "+N más") y marca el casillero que va a subir. Arriba a la derecha se ven los espacios de ataque. A la izquierda se asoma **la mascota**: el perro que está jugando (con dos jugadores, el de quien elige).
 
-**Intro y explosión (v0.67).** Al subir de nivel el título entra con zoom y temblor, las cartas caen girando una tras otra y rebotan (con un destello y una sacudida al aterrizar), los rayos del fondo aparecen, la franja "Tu equipo" sube desde abajo y la mascota se asoma. Una carta **no se puede elegir hasta que aterriza** (ni con clic ni con 1/2/3). Al elegir: la carta se aplasta bajo un destello blanco, las otras dos caen fuera de pantalla, la elegida estalla en pedazos de sus colores que vuelan en arco a su casillero de la franja (que pulsa con rayos de impacto), llueve confeti con huesitos, aparece su onomatopeya gigante y un "¡NIVEL N!" (o "¡NUEVO!"), los puntitos del casillero suben y salen textos como "+5 de daño". El estado del juego cambia en el mismo cuadro del clic; el juego sigue en pausa solo `REANUDAR_MS` y la explosión termina encima del juego. Si quedan niveles pendientes, las cartas siguientes se abren a los `ENCADENADA_MS` con la **intro corta** (`INTRO_ENCADENADA`). En celular con muchos enemigos (`efectosLimitados`) se usa el fundido simple, menos pedazos y menos confeti. Los sonidos son sintetizados (WebAudio): caída, hover, elegir ("boing" + "crash") y el arpegio del nivel.
+Al elegir, la carta se deshace en pedazos que vuelan a su casillero, sale su grito en grande y el juego vuelve a los 450 ms; la animación termina encima del juego.
 
-**La mascota (v0.68).** Abajo a la izquierda (a la izquierda de la franja: pies en x 68, y 528, hasta 100 px de alto) se asoma **el perro que está jugando**, con el sprite y los colores de su raza (en cooperativo, el de quien elige: cambia con el turno). Mira a las cartas, se balancea, da un saltito al pasar el mouse a otra carta (y a veces pregunta "¿ESA?") y **salta alto al elegir** con un globo ("¡ESA!", "¡ÑAM!", "¡DALE!", "¡BIEN!"); termina el salto encima del juego y se va junto con la franja. Mientras eliges, la animación del perro está en pausa: la mascota se mueve con tweens y cambia de cuadro a mano. En celular (`efectosLimitados`) solo salta al elegir. Si una raza no tiene sprite, no hay mascota (sin error). Opcional: `OJOS_MASCOTA` dibuja ojos saltones encima del sprite de una raza (vacío por defecto: el sprite ya trae los suyos).
+**Cómo agregar una carta nueva.** Se ve bien sola: si no tiene dibujo usa un "?" y si no tiene grito usa el de su tipo. Para completarla:
 
-**Fondo por mapa (v0.68).** La pantalla de cartas usa el fondo del mapa (`FONDOS_CARTAS[mapaId]`): todos tienen la misma estructura (cielo en franjas, sol retro o reloj, piso con rejilla que avanza, postes con halo, chispas, rayos detrás de la carta dorada o violeta, huesos) y solo cambian **la paleta y 3–4 objetos**. Los objetos de los bordes (buses, toldos) se asoman a propósito por fuera de la pantalla.
+- Dibujo: una función con el `id` del instinto en `herramientas/cartas/iconos.py` y luego `python3 herramientas/cartas/iconos.py` (necesita Python con Pillow y numpy). Escribe `src/iconos_cartas.js`, que no se edita a mano.
+- Grito: `CARTAS_V2_DEF` en `src/cartas_v2_datos.js`.
+- Números: un caso en `filasCartaV2` (`src/cartas_v2.js`). Sin él se muestra el texto de `textoMejoraInstinto`.
 
-| Mapa | Paleta | Objetos |
-|---|---|---|
-| **barrio** (respaldo) | violeta neón | edificios con ventanas, basurero, basura y huesos |
-| **plaza** | verdes del pasto, sol cálido | árbol, banca, pileta, auto rojo |
-| **terminal** | azul acero, franja amarilla del andén | bus blanco, bus verde, cartel ANDÉN, basurero; **reloj** en lugar del sol |
-| **feria** | naranjo atardecer | 2 toldos, 2 cajones con verduras |
-
-Un mapa **sin entrada** (uno generado, uno futuro o un id cualquiera) usa el **barrio neón**, sin error ni aviso. Una entrada incompleta (le falta `objetos`, `chispas`...) toma del barrio lo que le falte (`completarFondoV2`). La parte quieta del fondo se dibuja **una vez por mapa** (textura `cv2_fondo_<mapa>`): al reabrir las cartas no se vuelve a generar. `FONDO_POR_MAPA: false` = siempre el barrio.
-
-**Cómo agregar una carta nueva.** Un instinto, una fusión o una evolución nueva **se ve bien sola, sin tocar código de interfaz**: toma el marco, la ventana, la animación, la onomatopeya y el efecto del **DEFECTO de su tipo** (`CARTAS_V2_DEFECTO`), su ícono de `SPRITES_INSTINTOS` / `SPRITES_OBJETOS` (o un "?" si no tiene) y, si no tiene filas de números, muestra el texto de `textoMejoraInstinto`. Para darle su toque se le pone `onom` (onomatopeya), `cara` (ojos saltones: `[x, y, separación, radio, expresión]`) y `efecto` (uno de `CARTAS_V2_EFECTOS`; en fusiones también `cara2`, los ojos del objeto). Eso va en `CARTAS_V2_DEF` (`src/cartas_v2_datos.js`, que se regenera con `cartas_v2_datos.py` y **no se edita a mano**) o, mientras tanto, en `CARTAS_V2_EXTRA` de `src/cartas_v2.js`, que se mezcla encima. Ejemplo: `grunido: { onom: '¡GRRR!', cara: [6, 5, 3.4, 0.9, 'enojado'], efecto: 'ondas' }`.
-
-**Cómo agregar un mapa nuevo (fondo de las cartas).** Una entrada con el `id` del mapa (el de `MAPAS` en `src/mapas.js`) en `FONDOS_CARTAS_EXTRA` de `src/cartas_v2.js` (o en `FONDOS_CARTAS` al regenerar los datos) con: `cielo` (3 colores, de arriba a abajo), `sol` (2 colores, o `null` para el reloj), `piso`, `piso_hi`, `horizonte`, `halo` (luz de los postes), `sombra_horizonte`, `chispas` (lista de colores), `rayos` y 3–4 `objetos` `{ id, x, y, k }` (`id` de `SPRITES_CARTAS_V2.fondo`; `x` = borde izquierdo, puede ser negativo; `y` = pie del objeto; `k` = escala entera). Opcionales: `edificios` / `ventanas` (skyline como el barrio), `franja_seguridad` (franja amarilla como la Terminal) y `props`. Que los objetos queden en los bordes (x < 120 o x > 840) y por encima de y 466 (la franja "Tu equipo"). Sin entrada, el mapa usa el barrio.
+**Mapa nuevo:** si su foto está en `assets/img` y en `IMAGENES_MENU` (`src/estilo.js`), se usa de fondo; si no, se usa la del barrio.
 
 Números para ajustar en `CONFIG.CARTAS_V2`:
 
 | Número | Qué es |
 |---|---|
-| `ACTIVO` | false = dibujo viejo de las cartas |
-| `ANCHO`, `ALTO`, `FILA_X`, `FILA_Y`, `FILA_GIRO`, `DOS_CARTAS_*`, `UNA_CARTA_Y` | tamaño de la carta y posición/giro del abanico (3, 2 o 1 cartas) |
-| `VENTANA_ALTO`, `VENTANA_SOBRESALE` | ventana del ícono y cuánto rompe el marco |
-| `HOVER_SUBE`, `HOVER_ESCALA`, `HOVER_GIRO`, `HOVER_TIEMBLA`, `HOVER_MS`, `OTRAS_OSCURAS`, `BRILLO_CADA_MS` | la carta con el mouse y las otras |
-| `APARECER_MS`, `APARECER_ENTRE_MS`, `APARECER_SUBE` | fundido simple (celular o `INTRO_ACTIVA: false`) |
-| `FONDO_ALPHA`, `VELO_ALPHA`, `CHISPAS`, `CHISPAS_LIMITADO` | fondo, velo sobre el juego y chispas (PC / celular) |
+| `ACTIVO` | false = dibujo de antes de v0.66 |
+| `ANCHO`, `ALTO`, `PASO`, `CENTRO_Y` | tamaño de la carta, distancia entre cartas y altura |
+| `HOVER_SUBE`, `HOVER_ESCALA`, `HOVER_MS`, `OTRAS_OSCURAS` | la carta apuntada y las otras |
+| `FONDO_BRILLO`, `VELO_ALPHA`, `GOTAS`, `GOTAS_LIMITADO` | foto del lugar, velo si no hay foto y llovizna (PC / celular) |
+| `CHISPAS_ESPECIAL`, `CUADROS_POR_SEGUNDO` | chispas de fusiones y evoluciones; llovizna de la carta |
 | `EQUIPO_MAX`, `EQUIPO_CASILLERO`, `EQUIPO_PASO` | franja "Tu equipo" |
-| `MAX_EFECTOS_POR_CARTA`, `ICONO_ESCALA`, `ICONO_FUSION_ESCALA`, `OBJETO_ESCALA`, `CUADROS_POR_SEGUNDO` | efectos e íconos de la carta |
-| `COLOR_TIPO`, `GLOBO_COLORES`, `GLOBO_GIRO`, `FUENTES` | colores, globos y letras |
-| `INTRO_*` | la intro (título, caída de las cartas, destello, sacudida, rayos, franja; `INTRO_ENCADENADA` = intro corta) |
-| `ANTICIPACION_MS`, `REANUDAR_MS`, `ENCADENADA_MS`, `ELEGIR_MS` | al elegir: aplastarse, cuándo vuelve el juego, cuándo se abren las siguientes, fin de los efectos |
-| `PIEZAS`, `CONFETI` (y `_LIMITADO`), `HUESITOS_CONFETI`, `PIEZA`, `CONFETI_FX`, `ONOM`, `NIVEL_GLOBO`, `IMPACTO`, `TEXTOS_SUBEN`, `FRANJA_SALE_S`, `SACUDIDA_PX` | la explosión al elegir |
+| `INTRO_*` | la entrada (`INTRO_ACTIVA: false` = fundido simple con `APARECER_*`; `INTRO_ENCADENADA` = varias cartas seguidas) |
+| `ANTICIPACION_*`, `REANUDAR_MS`, `ENCADENADA_MS`, `ELEGIR_MS`, `OTRAS_CAEN` | tiempos al elegir y caída de las otras cartas |
+| `PIEZAS`, `CONFETI` (y `_LIMITADO`), `HUESITOS_CONFETI`, `PIEZA`, `CONFETI_FX`, `ONOM`, `NIVEL_LETRERO`, `IMPACTO`, `TEXTOS_SUBEN`, `FRANJA_SALE_S` | pedazos, luces, letreros y golpe de luz al elegir |
 | `SONIDO_VOLUMEN` (0 = sin sonido), `SONIDO_ESPERA_MS`, `SONIDOS` | sonidos |
-| `MASCOTA_X`, `MASCOTA_PIES_Y`, `MASCOTA_ALTO_MAX` | dónde va la mascota y su alto máximo (68, 528, 100) |
-| `MASCOTA_ENTRA_INICIO_MS`, `MASCOTA_ENTRA_MS`, `MASCOTA_ENTRA_SUBE` | cómo se asoma en la intro (1600 ms, 400 ms, 130 px) |
-| `MASCOTA_SALTO_HOVER`, `MASCOTA_SALTO_HOVER_MS`, `MASCOTA_SALTO_ELEGIR`, `MASCOTA_SALTO_ELEGIR_MS` | saltos al cambiar de carta (10 px, 220 ms) y al elegir (60 px; 180 ms + 350 ms) |
-| `MASCOTA_BALANCEO`, `MASCOTA_LADEO`, `MASCOTA_CUADRO_MS`, `MASCOTA_SOMBRA`, `MASCOTA_MIRA_IZQUIERDA` | balanceo (±3 px, 2 s), ladeo (±2°), cambio de cuadro (250 ms), sombra y razas que se dan vuelta |
-| `GLOBO_MASCOTA_MS`, `GLOBO_HOVER_ENFRIAMIENTO_MS`, `GLOBO_MASCOTA`, `FRASES_MASCOTA` | el globo de la mascota (900 ms, 700 ms de espera, letra y frases) |
-| `OJOS_MASCOTA`, `OJOS_MASCOTA_TOPE` | ojos saltones encima del sprite por raza (vacío = sin ojos) y cuánto se mueve la pupila (3 px) |
-| `FONDO_POR_MAPA` | false = siempre el barrio neón |
+| `MASCOTA_*`, `GLOBO_MASCOTA*`, `GLOBO_HOVER_ENFRIAMIENTO_MS`, `FRASES_MASCOTA` | la mascota y su globo |
 
 ### Objetos con rareza
 
@@ -898,7 +880,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/config.js` — los números para ajustar el juego (plaza, razas, enemigos, niveles, instintos, objetos, fusiones, élites, zonas, desafíos, ultra raros, la noche, el jefe, los huesitos, el árbol de habilidades y las apuestas).
 - `src/razas.js` — textos de las cartas de razas.
 - `src/enemigos.js` — nombres de los enemigos.
-- `src/instintos.js` — nombres y frases de las cartas de instintos, y sus íconos (12 x 12) para el menú de pausa y las cartas de evolución.
+- `src/instintos.js` — nombres y frases de los instintos, y sus íconos chicos (12 x 12) para la carta antigua.
 - `src/ataques.js` — Rasguño, Escarbar, las evoluciones de ataque (textos, la carta antigua de evolución y lo que hacen), el curao al volante (aviso, bocina, atropello, varios autos y la tecla V), la jauría (tecla E) y la fila Ataques de la pausa.
 - `src/portada.js` — la portada de la bienvenida: los dibujos del chow chow y el shar pei (armados en código con formas y borde K), su animación y la calle de noche.
 - `src/sinergias.js` — las sinergias: nombre, frase, qué pide cada una y cómo se calcula su bonus.
@@ -921,7 +903,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/noche.js` — el reloj de la noche, las fases y cuánto se aclara la oscuridad.
 - `src/jefe.js` — El Jefe de la Plaza: su dibujo, sus ataques y su barra de vida.
 - `src/luces.js` — v0.72: luz, sombras, charcos y clima (`LUCES.ACTIVO: false` vuelve a la noche de antes).
-- `src/mordida.js` — v0.72: cómo se ve la mordida básica.
+- `src/mordida.js` — cómo se ve la mordida básica: la mandíbula que se cierra sobre el enemigo. Desde v0.74 el perro muerde sin moverse de su sitio.
 - `src/personajes_hd.js` — v0.70: los personajes rehechos. **Generado por `herramientas/personajes/exportar.py`: no se edita a mano.**
 - `src/sonidos.js` — v0.69: los efectos de sonido.
 - `src/impacto.js` — v0.69: números de daño, chispas, retroceso, pausa de golpe y contorno del perro.
@@ -933,9 +915,10 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/scenes/ArbolScene.js` — la pantalla del Árbol de habilidades: pestañas de raza, las 3 ramas, el panel de la mejora y el botón Reiniciar.
 - `src/scenes/AlbumScene.js` — el Álbum de coleccionables y el botón Borrar progreso.
 - `src/scenes/ApuestasScene.js` — el Rincón de apuestas: los tres juegos, el dado y el gato en pixel art.
-- `src/cartas_v2.js` — v0.66: las cartas de nivel nuevas (números "antes → después" con las funciones del juego, texturas, carta por tipo, efectos, hover, franja "Tu equipo", fondo y título). v0.67: intro, explosión al elegir y sonidos (PARTE C). v0.68: fondo por mapa (`fondoCartasV2`, `completarFondoV2`, `FONDOS_CARTAS_EXTRA`) y la mascota (PARTE D). Se prende y apaga con `CONFIG.CARTAS_V2.ACTIVO`.
-- `src/cartas_v2_datos.js` — v0.66: datos de las cartas nuevas (colores de los tipos, onomatopeyas, caras, efectos, fondos por mapa y dibujos del fondo). **Generado por `cartas_v2_datos.py`: no se edita a mano.**
-- `assets/fuentes/` — v0.66: letras de las cartas de nivel (Press Start 2P, VT323, Pixelify Sans; licencia SIL OFL en `OFL.txt`).
+- `src/cartas_v2.js` — las cartas de nivel (v0.74, Noche mojada): números "antes → después", texturas, carta, franja "Tu equipo", fondo, entrada, animación al elegir, sonidos y mascota.
+- `src/cartas_v2_datos.js` — colores de cada tipo de carta, gritos y dibujos de respaldo.
+- `src/iconos_cartas.js` — v0.74: dibujos de los 17 instintos (48x48). **Generado por `herramientas/cartas/iconos.py`: no se edita a mano.**
+- `assets/fuentes/` — letras del juego: Silkscreen y Jersey 15 (licencia SIL OFL en `OFL.txt`).
 - `src/scenes/GameScene.js` — la partida: perro, enemigos (y cómo rodean obstáculos), ataques, poderes, comida, agua, experiencia, objetos, élites, fusiones, cartas, fases de la noche, amanecer, Game Over y victoria.
 
 ## Si algo no funciona
