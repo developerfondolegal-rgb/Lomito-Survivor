@@ -110,14 +110,17 @@ function avisoGrandeNoche(escena, titulo, subtitulo, color, op) {
   const w = escena.scale.width;
   const c = colorNumero(color);
   const alto = subtitulo ? 104 : 76;
-  // Debajo de las barras y del desafío, pero sin llegar al perro (centro de la pantalla)
-  const y = Phaser.Math.Clamp(alturaPila(escena, 'placa') + alto / 2 + 4, 172, 202 + (escena.margenHudExtra || 0) / 2);
+  // Debajo de las barras y del desafío, pero sin llegar al perro (centro de la pantalla): si no cabe, se achica
+  const arriba = alturaPila(escena, 'placa') + 4;
+  const abajo = escena.scale.height / 2 - 30;
+  const k = Phaser.Math.Clamp((abajo - arriba) / alto, 0.7, 1);
+  const y = Math.max(arriba + alto * k / 2, Math.min(172, abajo - alto * k / 2));
   const caja = escena.add.container(w / 2, y).setScrollFactor(0).setDepth(1600);
 
   // banda oscura que se desvanece hacia los lados, con dos filetes del color del aviso
   const g = escena.add.graphics();
   const t = NOCHE_UI.tinta;
-  const medio = w / 2;
+  const medio = w / 2 / k;
   const banda = (y, h, col, a) => {
     g.fillGradientStyle(col, col, col, col, 0, a, 0, a).fillRect(-medio, y, medio * 0.45, h);
     g.fillStyle(col, a).fillRect(-medio * 0.55, y, medio * 1.1, h);
@@ -157,11 +160,11 @@ function avisoGrandeNoche(escena, titulo, subtitulo, color, op) {
   }
 
   escena.capaAvisoGrande = [caja];
-  caja.setScale(1, 0);
+  caja.setScale(k, 0);
   grande.setAlpha(0);
   const xTitulo = grande.x;
   grande.x = xTitulo - 40;
-  escena.tweens.add({ targets: caja, scaleY: 1, duration: 200, ease: 'Cubic.easeOut' });
+  escena.tweens.add({ targets: caja, scaleY: k, duration: 200, ease: 'Cubic.easeOut' });
   escena.tweens.add({ targets: grande, x: xTitulo, alpha: 1, delay: 110, duration: 320, ease: 'Cubic.easeOut' });
   escena.tweens.add({ targets: caja, scaleY: 0, alpha: 0, delay: AVISOS.GRANDE_MS, duration: 220, ease: 'Cubic.easeIn', onComplete: () => caja.destroy() });
 }
