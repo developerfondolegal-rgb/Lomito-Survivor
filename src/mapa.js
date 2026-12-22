@@ -449,7 +449,7 @@ function pintarSueloPlaza(h, plaza, p) {
 // Pinta el suelo de todo el mapa en una sola imagen. Se pinta en tamaño chico y se agranda x3.
 // Solo se guarda el suelo del mapa actual (los otros se borran para no gastar memoria en el celular).
 function pintarSueloMapa(escena, def, mapa) {
-  const E = ESCALA_PIXEL;
+  const E = mapa.escala || ESCALA_PIXEL; // v0.76: la Feria usa píxeles más finos (2)
   const clave = 'suelo_' + def.id;
   escena.textures.getTextureKeys().forEach((k) => {
     if (k.indexOf('suelo_') === 0 && k !== clave) escena.textures.remove(k);
@@ -486,7 +486,7 @@ function pintarSueloMapa(escena, def, mapa) {
 //   buscarLibre(x, y, margen): el punto libre más cercano
 // ---------------------------------------------------------------
 // v0.48 (Plaza renovada FASE 2): cómo rodean los enemigos los objetos grandes.
-// Solo se activa en la plaza nueva (plaza.rodeoAgrupado); Terminal y Feria siguen igual.
+// Solo se activa en la plaza nueva (plaza.rodeoAgrupado); Terminal y Feria usan solo el mapa de caminos.
 //  - Un objeto hecho de varios círculos pegados (el kiosko) se rodea como una
 //    sola "cápsula": así los enemigos no se meten en las muescas entre círculos.
 //  - Si al rodear tocan otro obstáculo, giran alrededor del grupo (glorieta + bancas).
@@ -586,7 +586,7 @@ function chocarObstaculoAgrupado(escena, enemigo, zona, ahora) {
 }
 
 // ---------------------------------------------------------------
-// v0.48: "mapa de caminos" de la plaza renovada (v0.62: también la Terminal, plaza.usarCampo; la Feria no).
+// v0.48: "mapa de caminos" de la plaza renovada (v0.62: también la Terminal y v0.76 la Feria, plaza.usarCampo).
 // Una cuadrícula de 16 px marca por dónde se puede pasar. Cada 300 ms se calcula, desde
 // el perro, cuántos pasos faltan para llegar a cada casilla cercana. Un enemigo que no ve
 // al perro en línea recta sigue las casillas que acercan; así sale de rincones como el
@@ -727,9 +727,10 @@ function crearPlaza(escena, mapaId) {
   plaza.id = def.id;
   pintarSueloMapa(escena, def, plaza);
   if (plaza.compuestos && typeof tmCrearCompuestos === 'function') tmCrearCompuestos(escena, plaza); // v0.62: Terminal (muros, negocios...)
+  if (plaza.crearImagenes) plaza.crearImagenes(escena); // v0.76: Feria (src/feria_puestos.js)
 
   plaza.adornos.forEach((a) => {
-    a.imagen = escena.add.image(a.x, a.y, a.clave, a.cuadro).setScale(ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad); // v0.62: a.cuadro (sin cuadro = el de siempre)
+    a.imagen = escena.add.image(a.x, a.y, a.clave, a.cuadro).setScale(plaza.escala || ESCALA_PIXEL).setAngle(a.angulo || 0).setDepth(a.profundidad); // v0.62: a.cuadro (sin cuadro = el de siempre)
   });
   if (plaza.cables && typeof pzCrearCables === 'function') pzCrearCables(escena, plaza); // Plaza renovada FASE 2: cables entre postes
 

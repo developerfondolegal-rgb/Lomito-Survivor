@@ -302,22 +302,18 @@ const CONFIG = {
       DESBLOQUEO: { MAPA: 'plaza', NOCHES: 1 }    // sobrevivir 1 noche en la plaza
     },
 
-    // Feria libre: corridas de puestos con toldos y cajones
+    // Feria libre (v0.76: plano nuevo de src/feria_generar.js, FE_ISLAS y FE_PLANO): calles de puestos,
+    // calle principal, pescadería, carga, multicancha con escenario, cocinería y cola de cachureos
     feria: {
       ANCHO: 4800,
-      ALTO: 4800,
-      VEREDA: 140,              // ancho de la vereda en los 4 bordes
-      CORRIDAS: 7,              // filas de puestos
-      CORRIDA_SEPARACION: 520,  // distancia entre una corrida y la siguiente
-      CORRIDA_MARGEN: 380,      // espacio libre entre los extremos de la corrida y el borde del mapa
-      PUESTO_SEPARACION: 130,   // distancia entre un puesto y el siguiente en la corrida
-      PASILLO_CADA: 5,          // cada 5 lugares de la corrida queda uno libre para pasar
-      PUESTOS: 120,             // mesones con fruta y verdura
-      TOLDOS: 70,               // toldos de lona detrás de algunos puestos
-      CAJONES: 70,              // pilas de cajones (sueltan comida, como los basureros)
-      FAROLES: 44,              // en los pasillos entre corridas
-      FAROL_CADA: 420,          // distancia entre faroles en un pasillo
-      MANCHAS: 160,             // cartones y hojas de lechuga tirados en el suelo (solo adorno)
+      ALTO: 4200,
+      CAJONES: 46,              // rumas de cajones al costado de los puestos (sueltan comida, como los basureros)
+      CAJON_HOLGURA: 90,        // espacio libre entre los cajones y lo que no sea su puesto (así no cierran pasos)
+      CABLE_CADA: 270,          // un cable con ampolletas cada esto, en zigzag de toldo a toldo
+      LUZ_VEREDA_CADA: 480,     // luces de la vereda de las casas
+      MUGRE: {                  // cosas tiradas en el suelo (solo dibujo, no chocan)
+        CARTONES: 46, HOJAS: 300, FRUTA_REVENTADA: 120, BOLSAS: 46, PAPELES: 90, ACEITE: 26, REJILLAS: 14, TAPAS: 9
+      },
       ULTRA_MULTIPLICADOR: 1,
       DIFICULTAD: { VIDA: 1.7, DANO: 1.7, CANTIDAD: 1.7, EVENTOS: 1.7 },
       DESBLOQUEO: { MAPA: 'terminal', NOCHES: 1 } // sobrevivir 1 noche en la terminal
@@ -2319,12 +2315,12 @@ const CONFIG = {
   LUCES: {
     ACTIVO: true,                 // false = la noche de antes
     COLOR: { plaza: 0xff9d45, terminal: 0x86b6ff, feria: 0xffb04a }, // color de los faroles
-    POSTES: ['plaza', 'feria'],   // mapas con faroles de pie (la terminal tiene tubos en el techo)
+    POSTES: ['plaza'],            // mapas con faroles de pie (la terminal tiene tubos en el techo y la feria, ampolletas)
     ALCANCE: 330,                 // hasta dónde alcanza un farol para hacer sombra (px)
     HALOS_MAX: 12, HALO_ESCALA: 7, HALO_ALFA: 0.24, HALOS_MAX_MOVIL: 5,
     SOMBRA_ALFA: 0.5, BRILLO_ALFA: 1.7, // fuerza de la sombra y del borde iluminado
     PERSONAJES_MAX: 90, PERSONAJES_MAX_MOVIL: 28, // cuántos llevan sombra y brillo a la vez
-    CHARCOS: { plaza: 210, feria: 150 },  // charcos en todo el mapa (0 o sin mapa = sin charcos)
+    CHARCOS: { plaza: 210, feria: 120 },  // charcos en todo el mapa (0 o sin mapa = sin charcos)
     REFLEJOS_MAX: 26,             // personajes reflejados a la vez (en celular no hay)
     CLIMA: {
       PROBABILIDAD: { plaza: { lluvia: 65, niebla: 15, despejado: 20 }, terminal: { niebla: 40, despejado: 60 }, feria: { lluvia: 65, niebla: 15, despejado: 20 } },
