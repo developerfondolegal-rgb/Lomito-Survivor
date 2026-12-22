@@ -262,9 +262,9 @@ function iniciarCoop(escena) {
   escena.textoPoderJ2 = escena.add.text(0, 0, '', {
     fontFamily: FUENTE, fontSize: '13px', color: '#bbbbbb', stroke: '#000000', strokeThickness: 3
   }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
-  // v0.70: el nombre de J1 va en su panel (GameScene.crearHUD)
-  escena.textoRaza.setText('P1 · ' + escena.textoRaza.text).setScale(1);
-  if (escena.textoRaza.width > 204) escena.textoRaza.setScale(204 / escena.textoRaza.width, 1);
+  escena.textoNombreJ1 = escena.add.text(escena.margenHud + 204, 57 + escena.margenHudExtra, 'P1 · ' + escena.textosRaza.nombre, {
+    fontFamily: FUENTE, fontSize: '15px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+  }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(1001);
 
   // Cámara compartida: ya no sigue a J1; se mueve sola al punto medio.
   // El HUD (todo lo que tiene scrollFactor 0) se dibuja con otra cámara sin zoom.
@@ -540,11 +540,16 @@ function actualizarHUDCoop(escena) {
   const ancho = 160;
   const alto = 16;
   const x = escena.scale.width - escena.margenHud - ancho;
-  const y = 86 + escena.margenHudExtra;
+  const y = 80 + escena.margenHudExtra;
   const g = escena.barraVidaJ2;
   const p = Math.max(0, j2.vida / j2.vidaMax);
   g.clear();
-  barraNeon(g, x, y, ancho, alto, p, j2.perro.caido ? 0x616161 : p > 0.3 ? C.COLOR_J2 : NEON.rojo);
+  g.fillStyle(0x000000, 0.6);
+  g.fillRect(x, y, ancho, alto);
+  g.fillStyle(j2.perro.caido ? 0x616161 : p > 0.3 ? C.COLOR_J2 : 0xe53935, 1);
+  g.fillRect(x, y, ancho * p, alto);
+  g.lineStyle(2, COLOR_BLANCO, 0.8);
+  g.strokeRect(x, y, ancho, alto);
   escena.textoVidaJ2.setPosition(x + ancho / 2, y + alto / 2)
     .setText(j2.perro.caido ? 'caído' : Math.round(j2.vida) + ' / ' + j2.vidaMax);
   escena.textoNombreJ2.setPosition(x - 6, y + alto / 2);
@@ -555,7 +560,12 @@ function actualizarHUDCoop(escena) {
   if (j2.poderEsperaTotal > 0) {
     const carga = Math.min(1, j2.poderCarga / j2.poderEsperaTotal);
     const listo = j2.poderCarga >= j2.poderEsperaTotal;
-    barraNeon(g, x, yp, ancho, 8, carga, listo && !j2.perro.caido ? NEON.amarillo : 0x9a96c4);
+    g.fillStyle(0x000000, 0.6);
+    g.fillRect(x, yp, ancho, 8);
+    g.fillStyle(listo && !j2.perro.caido ? COLOR_HUESO : 0x9e9e9e, 1);
+    g.fillRect(x, yp, ancho * carga, 8);
+    g.lineStyle(1, COLOR_BLANCO, 0.6);
+    g.strokeRect(x, yp, ancho, 8);
     const tecla = j2.poder === 'sprint' || j2.poder === 'melena' ? ' [Enter]' : '';
     const estado = listo ? '¡Listo!' + tecla : ((j2.poderEsperaTotal - j2.poderCarga) / 1000).toFixed(1) + ' s';
     escena.textoPoderJ2.setPosition(x - 6, yp + 4).setText(nombrePoder + ': ' + estado)

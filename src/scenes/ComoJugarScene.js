@@ -28,7 +28,7 @@ function horaJefeTutorial() {
 function cartasComoJugar(t) {
   const blanco = '#ffffff';
   const verde = '#9ccc65';
-  const amarillo = '#ffe14d';
+  const amarillo = '#ffe082';
   const rojo = '#ef9a9a';
   const celeste = '#81d4fa';
   const N = CONFIG.NOCHE;
@@ -169,13 +169,14 @@ class ComoJugarScene extends Phaser.Scene {
     if (typeof crearTexturasComunes === 'function') crearTexturasComunes(this); // sopaipilla y pan (src/mapa.js)
     this.anims.resumeAll();
 
-    fondoNeon(this, 0.4);
-    tituloNeon(this, w / 2, 30 + e / 2, 'Cómo jugar', 24);
+    this.add.text(w / 2, 30 + e / 2, 'Cómo jugar', {
+      fontFamily: FUENTE, fontSize: '30px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
+    }).setOrigin(0.5);
 
     // La carta (mismo estilo que las cartas de raza del menú)
     this.carta = { x: w / 2, y: 252, ancho: Math.min(640, w - 40 - 2 * e), alto: 360 };
     const c = this.carta;
-    this.fondoCarta = this.add.rectangle(c.x, c.y, c.ancho, c.alto, 0x0d0a2a).setStrokeStyle(3, 0xf2d64b);
+    this.fondoCarta = this.add.rectangle(c.x, c.y, c.ancho, c.alto, 0x2b2b3a).setStrokeStyle(3, 0xf2d64b);
     if (!this.tactil) {
       // En PC, un clic en la carta avanza (en celular solo los botones)
       this.fondoCarta.setInteractive({ useHandCursor: true });
@@ -189,7 +190,7 @@ class ComoJugarScene extends Phaser.Scene {
 
     if (!this.tactil) {
       this.add.text(w / 2, c.y + c.alto / 2 + 38, 'Enter o clic: siguiente  ·  Esc: saltar', {
-        fontFamily: FUENTE, fontSize: '12px', color: '#b5b1de'
+        fontFamily: FUENTE, fontSize: '12px', color: '#888888'
       }).setOrigin(0.5);
       const k = this.input.keyboard;
       k.on('keydown-ENTER', () => this.siguiente());
@@ -233,7 +234,7 @@ class ComoJugarScene extends Phaser.Scene {
 
     let y = arriba + 88;
     const titulo = this.add.text(c.x, y, datos.titulo, {
-      fontFamily: FUENTE, fontSize: '24px', color: '#ffe14d', fontStyle: 'bold'
+      fontFamily: FUENTE, fontSize: '24px', color: '#ffe082', fontStyle: 'bold'
     }).setOrigin(0.5, 0);
     this.capaCarta.push(titulo);
     y += titulo.height + 12;

@@ -285,12 +285,17 @@ function pintarBarraVida(g, texto, ser, op) {
   const y = op.y;
   const porcentaje = Math.max(0, ser.vida / ser.vidaMax);
 
-  barraNeon(g, x, y, ancho, alto, porcentaje, ser.furia ? 0xff1744 : NEON.rosa, 0x3a0c2c);
+  g.fillStyle(0x000000, 0.7);
+  g.fillRect(x - 3, y - 3, ancho + 6, alto + 6);
+  g.fillStyle(0x4a1010, 1);
+  g.fillRect(x, y, ancho, alto);
+  g.fillStyle(ser.furia ? 0xff1744 : 0xd32f2f, 1);
+  g.fillRect(x, y, ancho * porcentaje, alto);
   // rayita donde empieza la furia
   g.fillStyle(0xffffff, 0.7);
   g.fillRect(x + ancho * op.furiaEn - 1, y, 2, alto);
-  g.lineStyle(2, NEON.amarillo, 1);
-  g.strokeRect(x - 2, y - 2, ancho + 4, alto + 4);
+  g.lineStyle(2, 0xffd54f, 1);
+  g.strokeRect(x, y, ancho, alto);
 
   texto.setVisible(true);
   texto.setText(op.texto);

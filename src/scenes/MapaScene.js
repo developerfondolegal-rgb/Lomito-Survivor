@@ -31,8 +31,9 @@ class MapaScene extends Phaser.Scene {
     this.empezando = false;
 
     const raza = RAZAS.find((r) => r.id === this.razaId);
-    fondoNeon(this, 0.5);
-    tituloNeon(this, w / 2, 34, 'Elige el mapa', 26);
+    this.add.text(w / 2, 34, 'Elige el mapa', {
+      fontFamily: FUENTE, fontSize: '36px', color: '#ffe082', fontStyle: 'bold'
+    }).setOrigin(0.5);
     const como = modoTactil() ? 'toca un mapa para jugar' : '← → y Enter, clic o teclas 1 a ' + this.mapas.length;
     // v0.28: en cooperativo se muestran las dos razas ("J1: Pitbull · J2: Galgo")
     const raza2 = this.razaJ2 && RAZAS.find((r) => r.id === this.razaJ2);
@@ -51,7 +52,7 @@ class MapaScene extends Phaser.Scene {
     }).setOrigin(0.5);
     if (MODO_PRUEBA && !modoTactil() && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
       this.add.text(w - 10, 6, 'Prueba: U desbloquea todos los mapas (no van al ranking)', {
-        fontFamily: FUENTE, fontSize: '11px', color: '#a09bd0'
+        fontFamily: FUENTE, fontSize: '11px', color: '#777777'
       }).setOrigin(1, 0);
     }
 
@@ -109,7 +110,7 @@ class MapaScene extends Phaser.Scene {
     this.indice = i;
     this.cartas.forEach((c, k) => {
       const elegida = k === i;
-      c.fondo.setStrokeStyle(elegida ? 4 : 3, elegida ? 0xf2d64b : 0x5a50b8);
+      c.fondo.setStrokeStyle(elegida ? 4 : 3, elegida ? 0xf2d64b : 0x888899);
       c.flecha.setVisible(elegida);
     });
   }
@@ -148,7 +149,7 @@ class MapaScene extends Phaser.Scene {
       const cfg = CONFIG.MAPAS[mapa.id];
       const bloqueado = !mapaDesbloqueado(mapa.id);
 
-      const fondo = this.add.rectangle(cx, arriba + alto / 2, ancho, alto, 0x0d0a2a).setStrokeStyle(3, 0x5a50b8)
+      const fondo = this.add.rectangle(cx, arriba + alto / 2, ancho, alto, 0x2b2b3a).setStrokeStyle(3, 0x888899)
         .setInteractive({ useHandCursor: !bloqueado });
       fondo.on('pointerover', () => { if (!bloqueado && !modoTactil()) this.marcar(i); });
       fondo.on('pointerdown', () => this.jugar(i));
@@ -157,7 +158,7 @@ class MapaScene extends Phaser.Scene {
       }).setOrigin(0.5, 1);
 
       if (!modoTactil()) {
-        this.add.text(cx - ancho / 2 + 8, arriba + 6, '[' + (i + 1) + ']', { fontFamily: FUENTE, fontSize: '14px', color: '#c5c1ec' });
+        this.add.text(cx - ancho / 2 + 8, arriba + 6, '[' + (i + 1) + ']', { fontFamily: FUENTE, fontSize: '14px', color: '#aaaaaa' });
       }
 
       // Miniatura del mapa (el mapa real, visto desde arriba)
@@ -180,7 +181,7 @@ class MapaScene extends Phaser.Scene {
         y += t.height + espacio;
         return t;
       };
-      poner(mapa.nombre, { fontSize: '22px', color: bloqueado ? '#b5b1de' : '#ffe14d', fontStyle: 'bold' }, 4);
+      poner(mapa.nombre, { fontSize: '22px', color: bloqueado ? '#9e9e9e' : '#ffe082', fontStyle: 'bold' }, 4);
       if (bloqueado) {
         poner('BLOQUEADO: ' + textoDesbloqueo(mapa.id) + ' para desbloquearlo',
           { fontSize: '13px', color: '#ffab91', fontStyle: 'bold' }, 6);
@@ -192,7 +193,7 @@ class MapaScene extends Phaser.Scene {
       poner('Dificultad: ' + (nivelDif <= 1 ? 'normal' : '×' + numeroPausa(nivelDif, 2)),
         { fontSize: '12px', color: nivelDif >= 1.5 ? '#ff8a80' : nivelDif > 1 ? '#ffcc80' : '#c5e1a5', fontStyle: 'bold' }, 2);
       poner('Obstáculos: ' + mapa.obstaculos.join(', '), { fontSize: '12px', color: '#cfd8dc' }, 2);
-      poner('Tamaño: ' + cfg.ANCHO + ' × ' + cfg.ALTO, { fontSize: '12px', color: '#b5b1de' }, 6);
+      poner('Tamaño: ' + cfg.ANCHO + ' × ' + cfg.ALTO, { fontSize: '12px', color: '#9e9e9e' }, 6);
 
       // Ultra raros de este mapa (silueta si no lo has encontrado)
       const lista = listaColeccionables(mapa.id);

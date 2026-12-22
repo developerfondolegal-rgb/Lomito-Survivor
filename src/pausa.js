@@ -10,9 +10,9 @@
 const PESTANAS_PAUSA = ['Stats', 'Instintos y objetos', 'Fusiones', 'Sinergias', 'Desafíos', 'Colección'];
 
 // Colores del panel (formato 0xRRGGBB)
-const PAUSA_FONDO = 0x0d0a2a;     // fondo del panel
-const PAUSA_BORDE = 0x00e5ff;     // borde café claro
-const PAUSA_LUZ = 0x2a2070;       // línea clara de arriba (efecto 8 bits)
+const PAUSA_FONDO = 0x1d1b2e;     // fondo del panel
+const PAUSA_BORDE = 0xc8935a;     // borde café claro
+const PAUSA_LUZ = 0x3a3656;       // línea clara de arriba (efecto 8 bits)
 const PAUSA_DORADO = 0xffd54f;    // pestaña elegida y cosas logradas
 const PAUSA_PIXEL = 4;            // tamaño de los "píxeles" del borde
 
@@ -113,9 +113,9 @@ function dibujarPausa(escena) {
   marcoPixel(marco, px, py, pw, ph, PAUSA_BORDE, PAUSA_FONDO);
   capa.push(marco);
 
-  capa.push(textoPausa(escena, w / 2, py + 26, 'PAUSA', 28, '#ffe14d', true).setOrigin(0.5));
+  capa.push(textoPausa(escena, w / 2, py + 26, 'PAUSA', 28, '#ffe082', true).setOrigin(0.5));
   const ayuda = modoTactil() ? 'Toca una pestaña para cambiar' : '◄ ►  cambiar pestaña   ·   P / Esc: volver a jugar';
-  capa.push(textoPausa(escena, px + pw - 18, py + 26, ayuda, 12, '#b5b1de')
+  capa.push(textoPausa(escena, px + pw - 18, py + 26, ayuda, 12, '#9e9e9e')
     .setOrigin(1, 0.5));
 
   // Pestañas (se achican si no caben en el panel)
@@ -126,9 +126,9 @@ function dibujarPausa(escena) {
     const cx = inicioP + i * sepP;
     const elegida = i === pestana;
     const g = escena.add.graphics();
-    marcoPixel(g, cx - anchoP / 2, py + 46, anchoP, 30, elegida ? PAUSA_DORADO : 0x5a50b8, elegida ? 0x4a3a12 : 0x17124a);
+    marcoPixel(g, cx - anchoP / 2, py + 46, anchoP, 30, elegida ? PAUSA_DORADO : 0x6d6a8a, elegida ? 0x4a3a12 : 0x2b2940);
     capa.push(g);
-    capa.push(textoPausa(escena, cx, py + 61, nombre, 14, elegida ? '#ffe14d' : '#cfd8dc', elegida).setOrigin(0.5));
+    capa.push(textoPausa(escena, cx, py + 61, nombre, 14, elegida ? '#ffe082' : '#cfd8dc', elegida).setOrigin(0.5));
     const zona = escena.add.zone(cx, py + 61, anchoP, 30).setInteractive({ useHandCursor: true });
     zona.on('pointerdown', () => { if (i !== escena.pestanaPausa) cambiarPestana(escena, i - (escena.pestanaPausa || 0)); });
     capa.push(zona);
@@ -189,7 +189,7 @@ function botonPausa(escena, capa, cx, cy, ancho, texto, alHacerClic) {
     marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : PAUSA_DORADO, encima ? 0x5a4718 : 0x3a2f14);
   };
   pintar(false);
-  const etiqueta = textoPausa(escena, cx, cy, texto, 16, '#ffe14d', true).setOrigin(0.5);
+  const etiqueta = textoPausa(escena, cx, cy, texto, 16, '#ffe082', true).setOrigin(0.5);
   const zona = escena.add.zone(cx, cy, ancho, alto).setInteractive({ useHandCursor: true });
   zona.on('pointerover', () => pintar(true));
   zona.on('pointerout', () => pintar(false));
@@ -200,7 +200,7 @@ function botonPausa(escena, capa, cx, cy, ancho, texto, alHacerClic) {
 // Casilla oscura con un ícono adentro (como las del inventario)
 function casillaIcono(escena, capa, x, y, clave, escala, apagado) {
   const lado = 40;
-  capa.push(escena.add.rectangle(x, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, apagado ? 0x3f388a : 0x5a50b8));
+  capa.push(escena.add.rectangle(x, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, apagado ? 0x555566 : 0x888899));
   if (clave && escena.textures.exists(clave)) {
     const icono = escena.add.image(x, y, clave, 0).setScale(escala);
     if (apagado) icono.setAlpha(0.3);
@@ -449,7 +449,7 @@ function seccionesPerroStats(escena) {
   }
 
   return [
-    { titulo: e.coop ? 'Perro: ' + e.textosRaza.nombre : 'Perro', color: '#ffe14d', filas: perro },
+    { titulo: e.coop ? 'Perro: ' + e.textosRaza.nombre : 'Perro', color: '#ffe082', filas: perro },
     { titulo: 'Ataques', color: '#ffab40', filas: ataques },
     { titulo: 'Árbol de habilidades', color: '#9ccc65', filas: arbol }
   ];
@@ -500,12 +500,12 @@ function pestanaStats(escena, capa, area) {
     yy += S.TITULO_TAMANO + 10;
     const linea = yy - 5; // línea bajo el título
     sec.filas.forEach((f) => {
-      const colorNombre = f.apagado ? '#aaa6d8' : (f.color || '#ffe14d');
+      const colorNombre = f.apagado ? '#8a8a99' : (f.color || '#ffe082');
       const nombre = poner(textoPausa(escena, x + r, yy, f.nombre, S.NOMBRE_TAMANO, colorNombre, true));
       let abajo = yy + nombre.height;
       if (f.valor) {
         const valor = poner(textoPausa(escena, x + anchoCol - r, yy, f.valor, S.NOMBRE_TAMANO,
-          f.apagado ? '#aaa6d8' : '#ffffff', true).setOrigin(1, 0));
+          f.apagado ? '#8a8a99' : '#ffffff', true).setOrigin(1, 0));
         // Si el valor no cabe al lado del nombre, va en la línea de abajo
         if (nombre.width + valor.width + 12 > adentro) {
           valor.y = abajo;
@@ -515,7 +515,7 @@ function pestanaStats(escena, capa, area) {
       }
       if (f.detalle) {
         const det = poner(textoPausa(escena, x + r, abajo + 1, f.detalle, S.DETALLE_TAMANO,
-          f.apagado ? '#a09bd0' : (f.colorDetalle || '#b0bec5'), false, adentro));
+          f.apagado ? '#77778a' : (f.colorDetalle || '#b0bec5'), false, adentro));
         abajo = det.y + det.height;
       }
       yy = abajo + S.FILA_ESPACIO;
@@ -599,7 +599,7 @@ function pestanaInventario(escena, capa, area) {
   let x = area.x;
   const espacios = CONFIG.ATAQUES.ESPACIOS_MAX || 0;
   capa.push(textoPausa(escena, x, area.y, 'Instintos (máximo Nv ' + CONFIG.INSTINTO_NIVEL_MAX + ')' +
-    (espacios ? '   Ataques ' + espaciosAtaqueUsados(escena) + ' / ' + espacios : ''), 16, '#ffe14d', true));
+    (espacios ? '   Ataques ' + espaciosAtaqueUsados(escena) + ' / ' + espacios : ''), 16, '#ffe082', true));
   const porColumna = Math.ceil(INSTINTOS.length / 2);
   const pasoChico = Math.min(40, (limite - (area.y + 40)) / Math.max(1, porColumna - 1));
   const anchoChico = anchoCol / 2 - 6;
@@ -613,7 +613,7 @@ function pestanaInventario(escena, capa, area) {
   // Objetos (derecha)
   x = area.x + anchoCol + 28;
   capa.push(textoPausa(escena, x, area.y, 'Objetos (máximo Nv ' + CONFIG.OBJETO_NIVEL_MAX + ')   ' +
-    escena.inventario.length + ' / ' + CONFIG.INVENTARIO_MAX + ' casillas', 16, '#ffe14d', true));
+    escena.inventario.length + ' / ' + CONFIG.INVENTARIO_MAX + ' casillas', 16, '#ffe082', true));
   OBJETOS.forEach((o, i) => {
     const y = area.y + 46 + i * paso;
     filaInventario(escena, capa, x, y, anchoCol, o.id, 2, o.nombre, escena.nivelObjeto(o.id), CONFIG.OBJETO_NIVEL_MAX, o.frase);
@@ -624,29 +624,29 @@ function pestanaInventario(escena, capa, area) {
 function filaInstintoChica(escena, capa, x, y, inst, nivel, max) {
   const tiene = nivel > 0;
   const lado = 30;
-  capa.push(escena.add.rectangle(x + lado / 2, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0x5a50b8 : 0x3f388a));
+  capa.push(escena.add.rectangle(x + lado / 2, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0x888899 : 0x555566));
   const clave = 'instinto_' + inst.id;
   if (escena.textures.exists(clave)) {
     const icono = escena.add.image(x + lado / 2, y, clave, 0).setScale(2);
     if (!tiene) icono.setAlpha(0.3);
     capa.push(icono);
   }
-  const color = !tiene ? '#aaa6d8' : inst.ataque ? '#ffcc80' : '#ffffff';
+  const color = !tiene ? '#8a8a99' : inst.ataque ? '#ffcc80' : '#ffffff';
   capa.push(textoPausa(escena, x + lado + 8, y - 15, inst.nombre, 14, color, true));
   const textoNivel = !tiene ? (inst.ataque ? 'ataque · no lo tienes' : 'mejora · no la tienes')
     : nivel >= max ? 'MAX' : 'Nv ' + nivel + ' / ' + max;
   capa.push(textoPausa(escena, x + lado + 8, y + 2, textoNivel, 12,
-    !tiene ? '#a09bd0' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
+    !tiene ? '#77778a' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
 }
 
 function filaInventario(escena, capa, x, y, ancho, clave, escala, nombre, nivel, max, frase) {
   const tiene = nivel > 0;
   casillaIcono(escena, capa, x + 20, y, clave, escala, !tiene);
   const textoNivel = !tiene ? 'No lo tienes' : nivel >= max ? 'MAX' : 'Nv ' + nivel + ' / ' + max;
-  capa.push(textoPausa(escena, x + 50, y - 18, nombre, 15, tiene ? '#ffffff' : '#aaa6d8', true));
+  capa.push(textoPausa(escena, x + 50, y - 18, nombre, 15, tiene ? '#ffffff' : '#8a8a99', true));
   capa.push(textoPausa(escena, x + 230, y - 18, textoNivel, 14,
-    !tiene ? '#a09bd0' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
-  capa.push(textoPausa(escena, x + 50, y + 2, frase, 13, tiene ? '#b0bec5' : '#938ec6', false, ancho - 60));
+    !tiene ? '#77778a' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
+  capa.push(textoPausa(escena, x + 50, y + 2, frase, 13, tiene ? '#b0bec5' : '#6d6d80', false, ancho - 60));
 }
 
 // ---------------- Pestaña "Fusiones" ----------------
@@ -674,7 +674,7 @@ function pestanaFusiones(escena, capa, area) {
     capa.push(textoPausa(escena, area.x + 56, y, '+', 18, '#ffffff', true));
     casillaIcono(escena, capa, area.x + 92, y + 7, f.objeto, 2, nivelO === 0);
 
-    capa.push(textoPausa(escena, area.x + 130, y - 20, f.nombre, 18, lograda ? '#ffd54f' : '#ffe14d', true));
+    capa.push(textoPausa(escena, area.x + 130, y - 20, f.nombre, 18, lograda ? '#ffd54f' : '#ffe082', true));
     capa.push(textoPausa(escena, area.x + 130, y + 4, f.frase, 13, '#b0bec5', false, 420));
 
     let estado;
@@ -716,13 +716,13 @@ function pestanaSinergias(escena, capa, area) {
     });
     const xTexto = area.x + 30 + s.requiere.length * 62;
 
-    capa.push(textoPausa(escena, xTexto, y - 20, s.nombre, 18, activa ? '#9ccc65' : '#ffe14d', true));
+    capa.push(textoPausa(escena, xTexto, y - 20, s.nombre, 18, activa ? '#9ccc65' : '#ffe082', true));
     capa.push(textoPausa(escena, xTexto + 220, y - 18, textoBonusSinergia(s), 15, '#ffffff', true));
     const requisitos = s.requiere.map((req) =>
       nombreRequisito(req) + (nivelRequisito(escena, req) >= (CONFIG.SINERGIA_NIVEL_MINIMO || 1) ? ' ✔' : ' ✘')).join('  +  ');
     capa.push(textoPausa(escena, xTexto, y + 4, requisitos + '   —   ' + s.frase, 13, '#b0bec5', false, 520));
     capa.push(textoPausa(escena, area.x + area.ancho - 14, y - 6, activa ? 'ACTIVA' : 'Inactiva', 16,
-      activa ? '#9ccc65' : '#a09bd0', activa).setOrigin(1, 0));
+      activa ? '#9ccc65' : '#77778a', activa).setOrigin(1, 0));
   });
 }
 
@@ -736,7 +736,7 @@ function pestanaDesafios(escena, capa, area) {
   let y = area.y;
 
   // Desafío actual
-  capa.push(textoPausa(e, x, y, 'Desafío actual', 16, '#ffe14d', true));
+  capa.push(textoPausa(e, x, y, 'Desafío actual', 16, '#ffe082', true));
   y += 30;
   const g = e.add.graphics();
   capa.push(g);
@@ -768,7 +768,7 @@ function pestanaDesafios(escena, capa, area) {
     (e.desafiosFallidos ? '   (fallidos: ' + e.desafiosFallidos + ')' : ''), 16, '#9ccc65', true));
   y += 28;
   if (hechos.length === 0) {
-    capa.push(textoPausa(e, x, y, 'Todavía ninguno.', 14, '#aaa6d8'));
+    capa.push(textoPausa(e, x, y, 'Todavía ninguno.', 14, '#8a8a99'));
   }
   const maxFilas = 7;
   hechos.slice(-maxFilas).forEach((h) => {
@@ -776,12 +776,12 @@ function pestanaDesafios(escena, capa, area) {
     capa.push(textoPausa(e, x + 120, y, h.minuto + '   ·   ' + h.recompensa, 14, '#b0bec5', false, anchoCol - 120));
     y += 22;
   });
-  if (hechos.length > maxFilas) capa.push(textoPausa(e, x, y, '(y ' + (hechos.length - maxFilas) + ' más)', 13, '#aaa6d8'));
+  if (hechos.length > maxFilas) capa.push(textoPausa(e, x, y, '(y ' + (hechos.length - maxFilas) + ' más)', 13, '#8a8a99'));
 
   // Zonas especiales (a la derecha): qué hace cada una y en cuál estás
   x = area.x + anchoCol + 28;
   y = area.y;
-  capa.push(textoPausa(e, x, y, 'Zonas especiales', 16, '#ffe14d', true));
+  capa.push(textoPausa(e, x, y, 'Zonas especiales', 16, '#ffe082', true));
   y += 40;
   const zonasLista = ZONAS.filter((z) => CONFIG.ZONAS[z.id])
     .filter((z) => z.id !== 'curacion' || (typeof zonasNuevas === 'function' && zonasNuevas(e))); // v0.50: la curación solo sale en La Plaza
@@ -800,7 +800,7 @@ function pestanaDesafios(escena, capa, area) {
     if (aqui) capa.push(textoPausa(e, x + anchoCol - 10, y - 16, 'ESTÁS AQUÍ', 13, '#9ccc65', true).setOrigin(1, 0));
     y += paso;
   });
-  if (MODO_PRUEBA) capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#aaa6d8'));
+  if (MODO_PRUEBA) capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#8a8a99'));
 }
 
 // ---------------- Pestaña "Colección" ----------------
@@ -831,19 +831,19 @@ function pestanaColeccion(escena, capa, area) {
     capa.push(g);
 
     // Ícono (silueta negra si todavía no lo encuentras)
-    capa.push(e.add.rectangle(x + 26, y, 40, 40, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0xce93d8 : 0x3f388a));
+    capa.push(e.add.rectangle(x + 26, y, 40, 40, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0xce93d8 : 0x555566));
     const icono = e.add.image(x + 26, y, claveColeccionable(c.id), 0).setScale(2);
     if (!tiene) icono.setTintFill(0x000000).setAlpha(0.7);
     capa.push(icono);
 
-    capa.push(textoPausa(e, x + 56, y - 20, tiene ? c.nombre : '???', 15, tiene ? '#ffffff' : '#aaa6d8', true));
+    capa.push(textoPausa(e, x + 56, y - 20, tiene ? c.nombre : '???', 15, tiene ? '#ffffff' : '#8a8a99', true));
     const nivel = !tiene ? 'No encontrado' : info.max ? 'Nv ' + max + ' MAX' : 'Nv ' + info.nivel + ' / ' + max +
       '  (' + info.progreso + '/' + info.necesita + ' copias)';
-    capa.push(textoPausa(e, x + anchoCol - 10, y - 20, nivel, 13, !tiene ? '#a09bd0' : info.max ? '#ffd54f' : '#ce93d8', tiene)
+    capa.push(textoPausa(e, x + anchoCol - 10, y - 20, nivel, 13, !tiene ? '#77778a' : info.max ? '#ffd54f' : '#ce93d8', tiene)
       .setOrigin(1, 0));
     capa.push(textoPausa(e, x + 56, y, tiene ? textoBonusColeccionable(c.id, info.nivel) : 'Búscalo en la plaza: cae muy poco de los enemigos.',
-      12, tiene ? '#c5e1a5' : '#938ec6', false, anchoCol - 66));
+      12, tiene ? '#c5e1a5' : '#6d6d80', false, anchoCol - 66));
   });
   capa.push(textoPausa(e, area.x, area.y + 20,
-    (MODO_PRUEBA ? 'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   ' : '') + 'El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#aaa6d8'));
+    (MODO_PRUEBA ? 'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   ' : '') + 'El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#8a8a99'));
 }

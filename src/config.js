@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.70';
+const VERSION_JUEGO = '0.69';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan si la dirección
 // termina en ?prueba=1. Así nadie las aprieta sin querer en una partida normal.
@@ -2276,26 +2276,6 @@ const CONFIG = {
     OJOS_MASCOTA: {},                                            // por raza: [x, y, separación, radio] en px del sprite (vacío = sin ojos encima)
     OJOS_MASCOTA_TOPE: 3,                                         // la pupila se mueve como mucho 3 px hacia la carta en foco
     FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
-  },
-
-  // ---------------------------------------------------------------
-  //  AMBIENTE (v0.70, src/ambiente.js): luces de color y clima. Solo es dibujo
-  // ---------------------------------------------------------------
-  AMBIENTE: {
-    HALOS_ACTIVOS: true,
-    HALOS_MAX: 14,                // cuántos faroles con halo se ven a la vez
-    HALO_ALFA: 0.3,               // qué tan fuerte es el halo (0 = nada)
-    HALO_COLOR: { plaza: 0xff9a3c, terminal: 0x7fb4ff, feria: 0xffb347 },
-
-    // Clima de cada noche, por mapa: número más alto = sale más seguido
-    CLIMAS: {
-      plaza: { despejado: 35, lluvia: 40, niebla: 25 },
-      terminal: { despejado: 60, niebla: 40 },   // bajo techo: sin lluvia
-      feria: { despejado: 35, lluvia: 40, niebla: 25 }
-    },
-    EMPIEZA_MS: [60000, 240000],  // en qué momento de la noche empieza (al azar entre estos dos)
-    DURA_MS: [150000, 270000],    // cuánto dura
-    TRANSICION_MS: 8000           // cuánto demora en llegar y en irse
   },
 
   // ---------------------------------------------------------------
