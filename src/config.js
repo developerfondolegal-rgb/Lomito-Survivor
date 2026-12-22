@@ -15,6 +15,9 @@ const VERSION_JUEGO = '0.76';
 const PRUEBA_LOCAL = /[?&]prueba=1(&|$)/.test(window.location.search) &&
   (window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname));
 let MODO_PRUEBA = PRUEBA_LOCAL;
+// Copias que Vercel publica de cada rama antes de la oficial (lomito-survivor-git-...): todos los lugares abiertos,
+// para probarlos sin tener que ganarlos. Los que no se ganaron jugando cuentan como partida de prueba (sin ranking)
+const VISTA_PREVIA = /^lomito-survivor-git-(?!main-)[a-z0-9-]+\.vercel\.app$/.test(window.location.hostname);
 // Huella SHA-256 del correo, no el correo (este archivo es público). Para sacar la de otra cuenta:
 // correo en minúsculas y, si es de Gmail, sin los puntos de antes de la @.
 const CUENTAS_DE_PRUEBA = ['f07275d0aad7021ebfd4f1812e6dee06fd35bd698d3efe5671de82cf215a9645'];

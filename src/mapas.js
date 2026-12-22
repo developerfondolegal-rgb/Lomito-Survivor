@@ -202,9 +202,9 @@ function factorDificultad(mapaId, clave) {
 function datosDesbloqueo() {
   try {
     const d = JSON.parse(window.localStorage.getItem(CONFIG.MAPAS.GUARDADO_DESBLOQUEO) || '{}') || {};
-    return { noches: d.noches && typeof d.noches === 'object' ? d.noches : {}, todos: !!d.todos };
+    return { noches: d.noches && typeof d.noches === 'object' ? d.noches : {}, todos: !!d.todos || VISTA_PREVIA };
   } catch (e) {
-    return { noches: {}, todos: false };
+    return { noches: {}, todos: VISTA_PREVIA };
   }
 }
 
