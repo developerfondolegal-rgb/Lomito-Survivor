@@ -16,7 +16,7 @@ function iniciarClaridad(escena) {
   const flecha = texturaFlechaPerro(escena);
   escena.perrosEnJuego().forEach((perro, i) => {
     escena.claridad.focos.push({
-      perro, fuerza: 0,
+      perro, fuerza: 0, bajoAviso: 0,
       // Copia del perro con su contorno, encima de los avisos (801): aparece solo cuando está rodeado
       copia: [2, 1, 0].map((anillo) => escena.add.image(perro.x, perro.y, anillo ? texturaContorno(escena, perro.texture.key, anillo) : perro.texture.key, perro.frame.name)
         .setDepth(801.9 - anillo * 0.01).setVisible(false)),
@@ -101,8 +101,8 @@ function seguirFocos(escena) {
     const ver = f.fuerza > 0.03 && p.active && !p.caido && !escena.gameOver;
     f.sombra.setVisible(ver);
     f.flecha.setVisible(ver && !escena.coop); // en cooperativo ya están P1 y P2 encima de cada perro
-    // La copia también sale con la pantalla llena, aunque nadie lo rodee: los avisos lo tapaban
-    const copia = Math.min(1, Math.max(f.fuerza, cl.ruido) * 1.6);
+    // La copia también sale con la pantalla llena o si tiene un aviso encima: lo teñía de coral
+    const copia = escena.tiempoSobrevivido < f.bajoAviso ? 1 : Math.min(1, Math.max(f.fuerza, cl.ruido) * 1.6);
     const verCopia = copia > 0.05 && p.active && !p.caido && !escena.gameOver;
     for (let i = 0; i < 3; i++) f.copia[i].setVisible(verCopia);
     if (!verCopia) continue;
@@ -153,7 +153,11 @@ function amenazaAlPerro(escena, x, y, angulo, largo, ancho) {
   for (let k = 0; k < perros.length; k++) {
     const p = perros[k];
     const t = Phaser.Math.Clamp((p.x - x) * c + (p.y - y) * s, 0, largo);
-    if (Math.hypot(p.x - x - c * t, p.y - y - s * t) < ancho + CONFIG.CLARIDAD.AVISO_AMENAZA) return true;
+    if (Math.hypot(p.x - x - c * t, p.y - y - s * t) < ancho + CONFIG.CLARIDAD.AVISO_AMENAZA) {
+      const foco = escena.claridad.focos[k];
+      if (foco) foco.bajoAviso = escena.tiempoSobrevivido + 150;
+      return true;
+    }
   }
   return false;
 }
