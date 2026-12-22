@@ -9,9 +9,15 @@
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
 const VERSION_JUEGO = '0.70';
 
-// Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan si la dirección
-// termina en ?prueba=1. Así nadie las aprieta sin querer en una partida normal.
-const MODO_PRUEBA = /[?&]prueba=1(&|$)/.test(window.location.search);
+// Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
+//  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
+//  - al abrir el juego en el propio computador con ?prueba=1 al final de la dirección.
+const PRUEBA_LOCAL = /[?&]prueba=1(&|$)/.test(window.location.search) &&
+  (window.location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname));
+let MODO_PRUEBA = PRUEBA_LOCAL;
+// Huella SHA-256 del correo, no el correo (este archivo es público). Para sacar la de otra cuenta:
+// correo en minúsculas y, si es de Gmail, sin los puntos de antes de la @.
+const CUENTAS_DE_PRUEBA = ['f07275d0aad7021ebfd4f1812e6dee06fd35bd698d3efe5671de82cf215a9645'];
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).

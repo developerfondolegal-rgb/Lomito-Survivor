@@ -308,7 +308,7 @@ class GameScene extends Phaser.Scene {
       rugirChow(this);
     }
 
-    // Teclas de prueba: solo con ?prueba=1 en la dirección (MODO_PRUEBA, src/config.js)
+    // Teclas de prueba: solo para las cuentas de prueba (MODO_PRUEBA, src/config.js)
     const prueba = (tecla) => MODO_PRUEBA && Phaser.Input.Keyboard.JustDown(tecla);
     // Modo de prueba: un enemigo de cada tipo cerca del perro
     if (prueba(this.teclaT)) {

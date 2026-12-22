@@ -102,7 +102,7 @@ No hay botón para atacar: el perro muerde solo.
 
 ### Modo de prueba (teclas T, Y, U, J, K, Z, X, C, V y E; U en la pantalla de mapas)
 
-**Desde v0.69 estas teclas (y la H del inicio) solo funcionan si abres el juego con `?prueba=1` al final de la dirección**, por ejemplo `https://lomito-survivor.vercel.app/?prueba=1` o `index.html?prueba=1`. Sin eso no hacen nada, para que nadie las apriete sin querer.
+**Desde v0.70 estas teclas (y la H del inicio) solo funcionan con la sesión de Google de la cuenta de prueba** (`CUENTAS_DE_PRUEBA` en `src/config.js`, que guarda la huella del correo y no el correo). Para los demás no hacen nada. En tu computador también se prenden abriendo `index.html?prueba=1`. Ojo: con la cuenta de prueba, apretar una de estas teclas hace que esa partida no vaya al ranking.
 
 - **T**: aparece un enemigo de cada tipo en un círculo alrededor del perro (la Manada aparece como grupo completo). Sirve para ver cómo se mueve cada enemigo sin esperar minutos. Estos enemigos **no sueltan huesos ni objetos ni cuentan** en el Game Over, pero sí hacen daño y atrapan como los normales.
 - **Y**: aparecen **4 objetos** alrededor del perro, uno de cada rareza (blanco, azul, morado y dorado). Cada vez que presionas Y salen objetos distintos, así en pocas veces tienes cada objeto en morado (épico) o dorado (legendario), que lo suben directo al nivel 3.

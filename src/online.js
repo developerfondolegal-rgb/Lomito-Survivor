@@ -88,12 +88,27 @@ function limpiarDireccion() {
   } catch (e) { /* no importa si no se puede */ }
 }
 
+// v0.70: prende las teclas de prueba solo para las cuentas de CUENTAS_DE_PRUEBA (src/config.js)
+// y las apaga al salir. Es una comodidad para probar, no una medida de seguridad.
+function revisarModoPrueba(usuario) {
+  MODO_PRUEBA = PRUEBA_LOCAL;
+  const conGoogle = usuario && usuario.app_metadata && (usuario.app_metadata.providers || [usuario.app_metadata.provider]).includes('google');
+  if (!conGoogle || !usuario.email || !window.crypto || !window.crypto.subtle) return;
+  const [nombre, dominio] = usuario.email.trim().toLowerCase().split('@');
+  const correo = (dominio === 'gmail.com' ? nombre.replace(/\./g, '') : nombre) + '@' + dominio;
+  window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(correo)).then((datos) => {
+    const huella = Array.from(new Uint8Array(datos)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (ONLINE.usuario && ONLINE.usuario.id === usuario.id && CUENTAS_DE_PRUEBA.includes(huella)) MODO_PRUEBA = true;
+  }).catch(() => {});
+}
+
 // Guarda el usuario y busca su apodo (solo si cambió de verdad)
 function cambiarUsuario(usuario) {
   const antes = ONLINE.usuario ? ONLINE.usuario.id : null;
   const ahora = usuario ? usuario.id : null;
   ONLINE.usuario = usuario;
   if (antes === ahora && !ONLINE.cargando) return;
+  revisarModoPrueba(usuario);
   ONLINE.cargando = false;
   ONLINE.apodo = null;
   ONLINE.apodoCargado = false;
