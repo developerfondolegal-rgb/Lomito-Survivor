@@ -288,6 +288,8 @@ function moverNubesGas(escena, delta) {
       const ang = i * 1.3 + n.t / 700;
       n.g.fillCircle(n.x + Math.cos(ang) * r * 0.5, n.y + Math.sin(ang) * r * 0.4, r * 0.22);
     }
+    escena.avisos.lineStyle(3, 0xb6f05a, a + 0.35); // v0.76: el borde se ve aunque haya enemigos encima
+    escena.avisos.strokeCircle(n.x, n.y, r);
     // daño a ratos
     if (n.t >= n.proximoTick) {
       n.proximoTick = n.t + c.NUBE_TICK_MS;

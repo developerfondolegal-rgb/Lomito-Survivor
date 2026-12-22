@@ -11,7 +11,7 @@
 //  el joystick y los botones del celular, de src/tactil.js)
 
 const COLOR_ATURDIDO = 0x9575cd; // morado: enemigo aturdido por la Mandíbula de hierro
-const COLOR_AVISO = 0xb9f6ca;    // verde claro: aviso de embestida del Drogadicto
+const COLOR_AVISO = 0xff6b57;    // coral: aviso de todo ataque que hace daño (v0.76; antes verde claro, se perdía) (src/claridad.js)
 const COLOR_JAULA = 0x64b5f6;    // azul: jaula cuando la Perrera te atrapa
 const COLOR_HUESO = 0xffb356;    // amarillo
 const COLOR_XP = 0x4fc3f7;       // celeste
@@ -177,7 +177,10 @@ class GameScene extends Phaser.Scene {
 
     // Enemigos
     this.enemigos = this.physics.add.group();
-    this.physics.add.collider(this.enemigos, this.enemigos); // que no se amontonen en uno solo
+    // que no se amontonen en uno solo: v0.76 los separa src/separacion.js, mucho más barato que el choque de Phaser
+    if (!CONFIG.MULTITUD.ACTIVO) this.physics.add.collider(this.enemigos, this.enemigos);
+    this.physics.world.useTree = !CONFIG.MULTITUD.ACTIVO; // el árbol de choques solo servía para eso
+    iniciarMultitud(this);
     this.physics.add.overlap(this.perro, this.enemigos, this.recibirGolpe, null, this);
 
     // Los obstáculos (bancas, árboles, pileta, basureros, autos) no se pueden atravesar
@@ -196,9 +199,10 @@ class GameScene extends Phaser.Scene {
     this.flechas = this.add.graphics().setScrollFactor(0).setDepth(900);
 
     // Líneas de aviso del Drogadicto y jaula de la Perrera
-    this.avisos = this.add.graphics().setDepth(4);
-    this.brillos = this.add.graphics().setDepth(7); // v0.31: brillo en el filo del Malandra (encima de los enemigos)
-    this.jaula = this.add.graphics().setDepth(12);
+    // v0.76: encima de los enemigos y de la oscuridad (800): antes el montón los tapaba
+    this.avisos = this.add.graphics().setDepth(801);
+    this.brillos = this.add.graphics().setDepth(801.2); // v0.31: brillo en el filo del Malandra
+    this.jaula = this.add.graphics().setDepth(802); // v0.76: sobre el perro aunque esté rodeado (src/claridad.js)
     this.escudo = this.add.graphics().setDepth(11); // anillo del "Cuero de calle"
     // Avisos de ataque del jefe (encima de la oscuridad para que se vean siempre)
     this.avisosJefe = this.add.graphics().setDepth(801);
@@ -260,6 +264,7 @@ class GameScene extends Phaser.Scene {
     }
     iniciarMordida(this); // v0.72: la mordida básica (src/mordida.js; antes que el contorno, que sigue al perro)
     iniciarLuces(this);   // v0.72: Noche mojada: luz, sombras, charcos y clima (src/luces.js)
+    iniciarClaridad(this); // v0.76: avisos, foco del perro y menos ruido (src/claridad.js)
     iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
     iniciarLogros(this);  // v0.75: lo que suma esta partida a los logros (src/logros.js)
     iniciarDiario(this);  // v0.75: presenta el desafío del día, si es uno (src/diario.js)
@@ -423,6 +428,8 @@ class GameScene extends Phaser.Scene {
     frenarEnemigosEnBarro(this);
     frenarEnemigosChow(this);     // v0.35: Nube de pelo y Lengua de intimidación (src/chowchow.js)
     frenarEnemigosGranDanes(this); // v0.36: Sombra larga del Gran danés (src/grandanes.js)
+    actualizarClaridad(this, delta); // v0.76: (src/claridad.js)
+    separarEnemigos(this, delta); // v0.76: cada enemigo con su espacio (src/separacion.js; después de todos los frenos)
     this.moverHuesos(delta);
     this.aparecerComida(delta);
     this.comer();
@@ -909,6 +916,7 @@ class GameScene extends Phaser.Scene {
   moverEnemigos() {
     const ahora = this.tiempoSobrevivido;
     this.avisos.clear();
+    this.avisosSuelo.clear();
     this.brillos.clear();
     this.dibujarMojados(ahora);
     this.dibujarAsustados(ahora); // v0.59
@@ -974,7 +982,7 @@ class GameScene extends Phaser.Scene {
       if (enemigo.spriteNuevo) {
         // v0.29: dibujos nuevos: idle, caminar, ataque (aviso y embestida) y daño
         const v = enemigo.body.velocity;
-        const empujado = ahora < enemigo.empujadoHasta;
+        const empujado = ahora < enemigo.empujadoHasta || detenidoEnMultitud(enemigo); // v0.76: el que no avanza no corre en el lugar
         // (v0.30: el limpiavidrios y el Malandra avisan parpadeando y recién al atacar juegan 'ataque')
         const avisoSinAnim = (cfg.COMPORTAMIENTO === 'limpiavidrios' || cfg.COMPORTAMIENTO === 'malandra' ||
           cfg.COMPORTAMIENTO === 'personalPerrera') && enemigo.estado === 'avisar';
@@ -994,11 +1002,13 @@ class GameScene extends Phaser.Scene {
           const clave = enemigo.texture.key + '_silbato';
           if (!enemigo.anims.currentAnim || enemigo.anims.currentAnim.key !== clave) enemigo.anims.play(clave);
         } else {
+          const mirabaIzquierda = enemigo.flipX;
           animarSpriteNuevo(enemigo, empujado ? 0 : v.x, empujado ? 0 : v.y, {
             dano,
             ataque: (!avisoSinAnim && (enemigo.estado === 'avisar' || enemigo.estado === 'embestir' || enemigo.estado === 'atacar')) ||
               ahora < (enemigo.ataqueAnimHasta || 0) // v0.39: golpe de contacto del Drogadicto
           });
+          mirarSinDudar(enemigo, mirabaIzquierda, ahora); // v0.76 (src/separacion.js)
         }
       } else if (ahora >= enemigo.empujadoHasta) {
         const v = enemigo.body.velocity;
@@ -1011,11 +1021,13 @@ class GameScene extends Phaser.Scene {
       if (ahora < enemigo.destelloHasta) tinte = 'destello';
       else if (ahora < enemigo.aturdidoHasta) tinte = 'aturdido';
       else if (avisando && Math.floor(ahora / 100) % 2 === 0) tinte = 'aviso'; // parpadeo
+      else if (enemigo.tinteBase === null && apagadoEnElMonton(this, enemigo)) tinte = 'apagado'; // v0.76 (src/claridad.js)
       if (enemigo.tinte !== tinte) {
         enemigo.tinte = tinte;
         if (tinte === 'destello') enemigo.setTintFill(COLOR_BLANCO);    // todo blanco
-        else if (tinte === 'aviso') enemigo.setTintFill(COLOR_AVISO);   // todo verde claro
+        else if (tinte === 'aviso') enemigo.setTintFill(COLOR_AVISO);   // todo coral
         else if (tinte === 'aturdido') enemigo.setTint(COLOR_ATURDIDO); // teñido morado
+        else if (tinte === 'apagado') enemigo.setTint(CONFIG.CLARIDAD.APAGADO_COLOR);
         else if (enemigo.tinteBase !== null) enemigo.setTint(enemigo.tinteBase);
         else enemigo.clearTint();
       }
@@ -1111,15 +1123,9 @@ class GameScene extends Phaser.Scene {
       if (enemigo.ataqueLimpia === 'escoba') {
         const largo = enemigo.radio + cfg.ESCOBA_ALCANCE;
         const medio = Phaser.Math.DegToRad(cfg.ESCOBA_ANGULO / 2);
-        this.avisos.fillStyle(COLOR_AVISO, 0.22);
-        this.avisos.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
-        this.avisos.fillPath();
-        this.avisos.lineStyle(2, COLOR_AVISO, 0.7);
-        this.avisos.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
-        this.avisos.strokePath();
-      } else {
-        this.avisos.lineStyle(3, 0xb3e5fc, 0.7);
-        this.avisos.lineBetween(enemigo.x, enemigo.y, enemigo.x + Math.cos(a) * 60, enemigo.y + Math.sin(a) * 60);
+        avisoArco(this, enemigo.x, enemigo.y, largo, a, medio, cargaAviso(enemigo, cfg.ESCOBA_AVISO_MS, ahora));
+      } else { // celeste: el agua no daña, moja
+        avisoFranja(this, enemigo.x, enemigo.y, a, cfg.AGUA_ALCANCE, cfg.AGUA_RADIO, cargaAviso(enemigo, cfg.AGUA_AVISO_MS, ahora), 0x7fd3ff);
       }
       if (ahora >= enemigo.estadoHasta) {
         if (enemigo.ataqueLimpia === 'escoba') {
@@ -1164,8 +1170,8 @@ class GameScene extends Phaser.Scene {
     const medio = Phaser.Math.DegToRad(grados / 2);
     const largo = enemigo.radio + alcance;
     // el golpe se ve un momento (arco que se desvanece)
-    const g = this.add.graphics().setDepth(7);
-    g.fillStyle(color, 0.35);
+    const g = this.add.graphics().setDepth(801.1);
+    g.fillStyle(color, 0.35 - 0.15 * ruidoVisual(this));
     g.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
     g.fillPath();
     this.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
@@ -1183,7 +1189,7 @@ class GameScene extends Phaser.Scene {
     const cfg = enemigo.cfg;
     const x = enemigo.x + Math.cos(angulo) * enemigo.radio;
     const y = enemigo.y + Math.sin(angulo) * enemigo.radio;
-    const g = this.add.circle(x, y, cfg.AGUA_RADIO * 0.7, 0xb3e5fc, 0.85).setStrokeStyle(2, 0xffffff, 0.9).setDepth(7);
+    const g = this.add.circle(x, y, cfg.AGUA_RADIO * 0.7, 0xb3e5fc, 0.85).setStrokeStyle(2, 0xffffff, 0.9).setDepth(802); // v0.76: sobre el montón
     this.aguasJabon.push({
       g, x, y, cfg, dueno: enemigo, recorrido: 0,
       vx: Math.cos(angulo) * cfg.AGUA_VELOCIDAD, vy: Math.sin(angulo) * cfg.AGUA_VELOCIDAD
@@ -1272,12 +1278,7 @@ class GameScene extends Phaser.Scene {
       const largo = enemigo.radio + cfg.CORTE_ALCANCE;
       const medio = Phaser.Math.DegToRad(cfg.CORTE_ANGULO / 2);
       // zona del corte (tenue) y el brillo en el filo, que parpadea
-      this.avisos.fillStyle(0xff8a80, 0.16);
-      this.avisos.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
-      this.avisos.fillPath();
-      this.avisos.lineStyle(2, 0xff8a80, 0.6);
-      this.avisos.slice(enemigo.x, enemigo.y, largo, a - medio, a + medio, false);
-      this.avisos.strokePath();
+      avisoArco(this, enemigo.x, enemigo.y, largo, a, medio, cargaAviso(enemigo, cfg.CORTE_AVISO_MS, ahora));
       if (!cfg.AVISO_SIN_BRILLO) { // v0.57: la Señora reutiliza esto sin el destello del filo
         const fx = enemigo.x + Math.cos(a) * (enemigo.radio + 8);
         const fy = enemigo.y + Math.sin(a) * (enemigo.radio + 8) - 6;
@@ -1333,11 +1334,7 @@ class GameScene extends Phaser.Scene {
     if (enemigo.estado === 'avisar') {
       enemigo.body.setVelocity(0, 0);
       const a = enemigo.anguloEmbestida;
-      const tx = enemigo.x + Math.cos(a) * cfg.RED_ALCANCE;
-      const ty = enemigo.y + Math.sin(a) * cfg.RED_ALCANCE;
-      this.avisos.lineStyle(2, COLOR_AVISO, 0.6);
-      this.avisos.lineBetween(enemigo.x, enemigo.y, tx, ty);
-      this.avisos.strokeCircle(tx, ty, cfg.RED_RADIO);
+      avisoFranja(this, enemigo.x, enemigo.y, a, cfg.RED_ALCANCE, cfg.RED_RADIO, cargaAviso(enemigo, cfg.RED_AVISO_MS, ahora));
       if (ahora >= enemigo.estadoHasta) {
         this.lanzarRed(enemigo, a);
         enemigo.recargaHasta = ahora + cfg.RED_ESPERA_MS;
@@ -1396,8 +1393,12 @@ class GameScene extends Phaser.Scene {
   lanzarRed(enemigo, angulo) {
     const cfg = enemigo.cfg;
     const r = cfg.RED_RADIO;
-    const g = this.add.graphics().setDepth(7);
-    g.lineStyle(2, 0xd7ccc8, 1);
+    const g = this.add.graphics().setDepth(802); // v0.76: sobre el montón y con borde oscuro
+    g.fillStyle(0x12081a, 0.45);
+    g.fillCircle(0, 0, r);
+    g.lineStyle(6, 0x12081a, 0.8);
+    g.strokeCircle(0, 0, r);
+    g.lineStyle(2, 0xfff3e0, 1);
     g.strokeCircle(0, 0, r);
     g.lineStyle(1, 0xd7ccc8, 0.9);
     for (let k = -2; k <= 2; k++) {
@@ -1456,8 +1457,8 @@ class GameScene extends Phaser.Scene {
   dibujarMojados(ahora) {
     this.perrosEnJuego().forEach((perro) => {
       if (!(ahora < (perro.mojadoHasta || 0)) || perro.caido) return;
-      this.avisos.fillStyle(0x81d4fa, 0.45);
-      this.avisos.fillEllipse(perro.x, perro.y + 14, 52, 18);
+      this.avisosSuelo.fillStyle(0x81d4fa, 0.45);
+      this.avisosSuelo.fillEllipse(perro.x, perro.y + 14, 52, 18);
     });
   }
 
@@ -1465,8 +1466,8 @@ class GameScene extends Phaser.Scene {
   dibujarAsustados(ahora) {
     this.perrosEnJuego().forEach((perro) => {
       if (!(ahora < (perro.asustadoHasta || 0)) || perro.caido) return;
-      this.avisos.lineStyle(3, 0xfff176, Math.floor(ahora / 150) % 2 === 0 ? 0.85 : 0.55);
-      this.avisos.strokeEllipse(perro.x, perro.y + 14, 58, 20);
+      this.avisosSuelo.lineStyle(3, 0xfff176, Math.floor(ahora / 150) % 2 === 0 ? 0.85 : 0.55);
+      this.avisosSuelo.strokeEllipse(perro.x, perro.y + 14, 58, 20);
     });
   }
 
@@ -1515,12 +1516,7 @@ class GameScene extends Phaser.Scene {
       enemigo.body.setVelocity(0, 0);
       // Línea que muestra por dónde va a pasar
       const largo = cfg.EMBESTIDA_VELOCIDAD * (cfg.EMBESTIDA_MS / 1000);
-      this.avisos.lineStyle(3, COLOR_AVISO, 0.7);
-      this.avisos.lineBetween(
-        enemigo.x, enemigo.y,
-        enemigo.x + Math.cos(enemigo.anguloEmbestida) * largo,
-        enemigo.y + Math.sin(enemigo.anguloEmbestida) * largo
-      );
+      avisoFranja(this, enemigo.x, enemigo.y, enemigo.anguloEmbestida, largo, enemigo.radio, cargaAviso(enemigo, cfg.AVISO_MS, ahora));
       if (ahora >= enemigo.estadoHasta) {
         enemigo.estado = 'embestir';
         enemigo.estadoHasta = ahora + cfg.EMBESTIDA_MS;
@@ -1968,7 +1964,7 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
-    enemigo.destelloHasta = this.tiempoSobrevivido + 80; // destello blanco breve
+    if (destelloVisible(this, danoReal)) enemigo.destelloHasta = this.tiempoSobrevivido + 80; // destello blanco breve
     if (enemigo.spriteNuevo) enemigo.danoAnimHasta = this.tiempoSobrevivido + CONFIG.ENEMIGOS_SPRITE_NUEVO.DANO_ANIM_MS;
   }
 
@@ -3002,6 +2998,7 @@ class GameScene extends Phaser.Scene {
     this.perro.setAlpha(1);
     this.flechas.clear();
     this.avisos.clear();
+    this.avisosSuelo.clear();
     this.brillos.clear();
     this.jaula.clear();
     this.escudo.clear();
@@ -3215,11 +3212,11 @@ class GameScene extends Phaser.Scene {
       if (listo) {
         this.textoPoder.setText(this.poder === 'sprint' || this.poder === 'melena' ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
         this.textoPoder.setScale(Math.min(1, 92 / this.textoPoder.width)); // que no se salga del panel
-        this.textoPoder.setColor('#ffc46e');
+        colorTexto(this.textoPoder, '#ffc46e');
       } else {
         const faltan = (this.poderEsperaTotal - this.poderCarga) / 1000;
         this.textoPoder.setText(faltan.toFixed(1) + ' s').setScale(1);
-        this.textoPoder.setColor('#cfcaf5');
+        colorTexto(this.textoPoder, '#cfcaf5');
       }
     }
 
@@ -3228,8 +3225,8 @@ class GameScene extends Phaser.Scene {
       const carga = this.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS;
       this.barraEsquive.clear();
       barraNoche(this.barraEsquive, m + 4, this.yEsquive, 106, 8, carga, carga >= 1 ? 0x8fe3ff : 0x5d7fb0);
-      this.textoEsquive.setText('Esquivar' + (carga >= 1 ? '' : ' ' + ((1 - carga) * CONFIG.ESQUIVE.ESPERA_MS / 1000).toFixed(1) + ' s'))
-        .setColor(carga >= 1 ? '#a8e6ff' : '#cfcaf5');
+      this.textoEsquive.setText('Esquivar' + (carga >= 1 ? '' : ' ' + ((1 - carga) * CONFIG.ESQUIVE.ESPERA_MS / 1000).toFixed(1) + ' s'));
+      colorTexto(this.textoEsquive, carga >= 1 ? '#a8e6ff' : '#cfcaf5');
     }
 
     this.textoHuesitos.setText(huesitosDePartida(this) + ' huesitos');

@@ -67,8 +67,7 @@ function moverJefeBorracho(escena, en, ahora) {
       }
     } else if (ataque === 'lanzar') {
       // adónde va la botella (círculo tenue)
-      g.lineStyle(2, COLOR_JEFE_BORRACHO_GOLPE, 0.5);
-      g.strokeCircle(en.objetivoX, en.objetivoY, cfg.BOTELLA_RADIO);
+      avisoCirculo(escena, en.objetivoX, en.objetivoY, cfg.BOTELLA_RADIO, 0);
       if (ahora >= en.estadoHasta) {
         lanzarBotella(escena, en);
         if (en.furia) segundaBotellaJefeBorracho(escena, en);

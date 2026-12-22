@@ -172,7 +172,8 @@ function impactoDano(escena, enemigo, dano) {
   const fuerte = !!escena.golpeFuerte;
   mostrarNumeroDano(escena, enemigo, dano, fuerte);
   if (!escena.golpeDeMordida) sonido(escena, 'golpe'); // la mordida ya tiene su propio sonido
-  if (!efectosLimitados(escena) || fuerte) {
+  // v0.76: con la pantalla llena, chispas solo en la mordida y los golpes fuertes
+  if (fuerte || (!efectosLimitados(escena) && (escena.golpeDeMordida || ruidoVisual(escena) < 0.4))) {
     soltarPedazos(escena, enemigo.x, enemigo.y, fuerte ? 7 : 3, fuerte ? 0xffd54f : 0xffffff, fuerte ? 190 : 120);
   }
 }
@@ -187,6 +188,15 @@ function mostrarNumeroDano(escena, enemigo, dano, fuerte) {
     n.total += dano;
     fuerte = fuerte || n.fuerte;
   } else {
+    // v0.76: con la pantalla llena, los golpes de un mismo lugar se juntan en un solo número
+    if (!fuerte && ruidoVisual(escena) > 0.25) {
+      const junto = numeroCercano(im, C, enemigo.x, enemigo.y);
+      if (junto) {
+        junto.total += dano;
+        junto.texto.setText(String(Math.max(1, Math.round(junto.total))));
+        return;
+      }
+    }
     // Con muchos números a la vez se omiten algunos de los normales, para que no tapen la pelea
     if (!fuerte && im.numerosVivos > C.NUMEROS_LIMITAR_DESDE && Math.random() < 0.7) return;
     im.numerosVivos++;
@@ -202,6 +212,16 @@ function mostrarNumeroDano(escena, enemigo, dano, fuerte) {
   n.fuerte = fuerte;
   n.texto.setText(String(Math.max(1, Math.round(n.total)))).setScale(fuerte ? 3 : 2)
     .setTint(fuerte ? 0xffd54f : 0xffffff).setPosition(n.x, n.y).setAlpha(1).setVisible(true);
+}
+
+// Un número normal que acaba de salir cerca de ahí
+function numeroCercano(im, C, x, y) {
+  for (let i = 0; i < im.numeros.length; i++) {
+    const n = im.numeros[i];
+    if (n.fuerte || n.ms < C.NUMERO_MS - C.NUMERO_ZONA_MS) continue;
+    if (Math.abs(n.x - x) < C.NUMERO_ZONA && Math.abs(n.y - y) < C.NUMERO_ZONA) return n;
+  }
+  return null;
 }
 
 function soltarPedazos(escena, x, y, cuantos, color, fuerza) {
@@ -225,7 +245,7 @@ function impactoMuerte(escena, enemigo) {
   const grande = enemigo.esJefe || enemigo.elite || enemigo.cfg.MINIJEFE || enemigo.tipo === 'tripaseca';
   if (!grande && !seVeEnPantalla(escena, enemigo.x, enemigo.y)) return;
   sonido(escena, grande ? 'muerteGrande' : 'muerte');
-  soltarPedazos(escena, enemigo.x, enemigo.y, grande ? 24 : efectosLimitados(escena) ? 3 : 8,
+  soltarPedazos(escena, enemigo.x, enemigo.y, grande ? 24 : efectosLimitados(escena) ? 3 : Math.round(8 - 4 * ruidoVisual(escena)),
     grande ? 0xffd54f : enemigo.cfg.COLOR || 0xffffff, grande ? 320 : 170);
   if (grande) pausaDeGolpe(escena, CONFIG.IMPACTO.PAUSA_GRANDE_MS, true);
 }

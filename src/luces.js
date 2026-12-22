@@ -30,7 +30,7 @@ function iniciarLuces(escena) {
   const vacio = 'pixel_luz';
   if (!escena.textures.exists(vacio)) { const t = escena.textures.createCanvas(vacio, 2, 2); t.refresh(); }
   lu.sombras = lista(nPersonajes, () => escena.add.image(0, 0, vacio).setDepth(2.6).setVisible(false));
-  lu.brillos = lista(nPersonajes, () => escena.add.image(0, 0, vacio).setBlendMode(ADD).setDepth(6.05).setVisible(false));
+  lu.brillos = lista(nPersonajes, () => escena.add.image(0, 0, vacio).setDepth(6.05).setVisible(false)); // v0.76: color normal, no suma de luz: se dibujan todos juntos y el montón no se quema
   // encima de la oscuridad (800) y debajo de los avisos (801)
   lu.halos = lista(movil ? C.HALOS_MAX_MOVIL : C.HALOS_MAX, () => escena.add.image(0, 0, halo).setBlendMode(ADD).setTint(lu.color).setDepth(800.4).setVisible(false));
   lu.focos = lista(movil ? C.HALOS_MAX_MOVIL : C.HALOS_MAX, () => escena.add.image(0, 0, halo).setBlendMode(ADD).setTint(lu.color).setDepth(800.6).setVisible(false));
@@ -330,9 +330,29 @@ function destelloDeLuz(escena, x, y, fuerza, color) {
 
 // ---------------- Cada cuadro ----------------
 
+// v0.76: los bordes iluminados de cada enemigo se dibujan de a uno al empezar la partida.
+// Antes se hacían cuando aparecía el primero de cada tipo, y el juego se trababa un instante.
+function prepararBrillos(escena, lu, delta) {
+  if (lu.pendientes && lu.pendientes.length === 0) return;
+  if (!lu.pendientes) {
+    lu.pendientes = [];
+    lu.esperaBrillo = 0;
+    new Set(Object.values(CONFIG.ENEMIGOS).map((c) => c.SPRITE)).forEach((clave) => {
+      if (!clave || !escena.textures.exists(clave)) return;
+      ['izq', 'der'].forEach((lado) => { if (!escena.textures.exists('brillo_' + lado + '_' + clave)) lu.pendientes.push([clave, lado]); });
+    });
+  }
+  lu.esperaBrillo -= delta;
+  if (lu.esperaBrillo > 0 || lu.pendientes.length === 0) return;
+  lu.esperaBrillo = 250;
+  const [clave, lado] = lu.pendientes.shift();
+  texturaBrillo(escena, clave, lado);
+}
+
 function actualizarLuces(escena, delta) {
   const lu = escena.luces;
   if (!lu) return;
+  prepararBrillos(escena, lu, delta);
   const C = CONFIG.LUCES;
   const v = escena.cameras.main.worldView;
   const ahora = escena.tiempoSobrevivido;
@@ -403,6 +423,7 @@ function iluminarPersonajes(escena) {
   // Sombra y borde iluminado de cada personaje que se ve
   let n = 0;
   let r = 0;
+  const calma = 1 - 0.55 * ruidoVisual(escena); // v0.76: con la pantalla llena, menos bordes iluminados (src/claridad.js)
   const personaje = (p) => {
     if (n >= lu.sombras.length || !p.active || !p.visible) return;
     if (p.x < v.x - 60 || p.y < v.y - 60 || p.x > v.right + 60 || p.y > v.bottom + 60) return;
@@ -430,7 +451,7 @@ function iluminarPersonajes(escena) {
       b.setVisible(!!clave);
       if (clave) {
         b.setTexture(clave, p.frame.name).setFlipX(p.flipX).setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setRotation(p.rotation)
-          .setTint(lu.color).setDepth(p.depth + 0.05).setAlpha(Math.min(1, fuerza * C.BRILLO_ALFA) * p.alpha);
+          .setTint(lu.color).setDepth(p.depth + 0.000001).setAlpha(Math.min(1, fuerza * C.BRILLO_ALFA) * p.alpha * (p.apagado ? 0.25 : p.cfg ? calma : 1));
       }
     } else {
       s.setVisible(false);

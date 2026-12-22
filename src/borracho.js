@@ -100,8 +100,8 @@ function golpeadorBorracho(enemigo) {
 function golpeBotellazo(escena, enemigo) {
   const cfg = enemigo.cfg;
   const a = enemigo.anguloEmbestida;
-  const g = escena.add.graphics().setDepth(7);
-  g.fillStyle(0xc5e1a5, 0.35);
+  const g = escena.add.graphics().setDepth(801.1);
+  g.fillStyle(0xc5e1a5, 0.35 - 0.15 * ruidoVisual(escena));
   g.slice(enemigo.x, enemigo.y, cfg.BOTELLAZO_DISTANCIA, a - 0.8, a + 0.8, false);
   g.fillPath();
   escena.tweens.add({ targets: g, alpha: 0, duration: 200, onComplete: () => g.destroy() });
@@ -136,7 +136,7 @@ function lanzarBotella(escena, enemigo) {
   const x0 = enemigo.x + Math.cos(enemigo.anguloEmbestida) * 14;
   const y0 = enemigo.y - (cfg.BOTELLA_ORIGEN_Y || 18); // sale de la mano levantada (v0.60: el Jefe borracho, más alto, usa BOTELLA_ORIGEN_Y)
   const dist = Phaser.Math.Distance.Between(x0, y0, destinoX, destinoY);
-  const sprite = escena.add.image(x0, y0, texturaBotella(escena)).setScale(2).setDepth(8);
+  const sprite = escena.add.image(x0, y0, texturaBotella(escena)).setScale(2).setDepth(802.1); // v0.76: sobre el montón
   const sombra = escena.add.ellipse(x0, enemigo.y + 10, 14, 6, 0x000000, 0.3).setDepth(4.5);
   if (!escena.botellas) escena.botellas = [];
   escena.botellas.push({
@@ -161,9 +161,7 @@ function moverBotellas(escena, delta) {
     b.sprite.setPosition(x, ySuelo - Math.sin(p * Math.PI) * b.altura);
     b.sprite.rotation += delta * 0.018; // gira en el aire
     b.sombra.setPosition(x, ySuelo + 4).setScale(0.6 + 0.4 * p);
-    // dónde va a caer (círculo tenue)
-    escena.avisos.lineStyle(2, 0xc5e1a5, 0.5);
-    escena.avisos.strokeCircle(b.destinoX, b.destinoY, b.radio);
+    avisoCirculo(escena, b.destinoX, b.destinoY, b.radio, p); // dónde va a caer (src/claridad.js)
     if (p < 1) return true;
     romperBotella(escena, b);
     return false;
@@ -191,13 +189,13 @@ function romperBotella(escena, b) {
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.random() * 0.5;
     const color = i % 3 === 0 ? 0xffffff : i % 3 === 1 ? 0xb8c86a : 0x5a6e2c;
-    const v = escena.add.rectangle(x, y, 4, 3, color).setDepth(7).setRotation(Math.random() * 3);
+    const v = escena.add.rectangle(x, y, 4, 3, color).setDepth(802).setRotation(Math.random() * 3);
     escena.tweens.add({
       targets: v, x: x + Math.cos(a) * (14 + Math.random() * 16), y: y + Math.sin(a) * (10 + Math.random() * 12),
       rotation: v.rotation + 4, alpha: 0, duration: 320, onComplete: () => v.destroy()
     });
   }
-  const destello = escena.add.circle(x, y, b.radio * 0.6, 0xffffff, 0.5).setDepth(7);
+  const destello = escena.add.circle(x, y, b.radio * 0.6, 0xffffff, 0.5 - 0.3 * ruidoVisual(escena)).setDepth(802);
   escena.tweens.add({ targets: destello, scale: 1.6, alpha: 0, duration: 200, onComplete: () => destello.destroy() });
   if (pego) return;
   // vidrios en el suelo (solo se ven, no dañan)
