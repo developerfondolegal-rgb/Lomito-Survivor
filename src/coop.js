@@ -233,7 +233,7 @@ function iniciarCoop(escena) {
     nubesHedor: [], moscasHedor: [], radioHedorDibujado: 0,
     esperaCuraArbol: 0, esperaTesoro: 0, esperaAullido: 0, sieteVidasUsada: false, muertesDueno: 0,
     rastro: [], esperaHuella: 0, esperaGolpeRastro: 0,
-    escudo: escena.add.graphics().setDepth(11), jaula: escena.add.graphics().setDepth(12),
+    escudo: escena.add.graphics().setDepth(11), jaula: escena.add.graphics().setDepth(802),
     esperaCaracu: 0, sinergiasActivas: {},
     tronoEscudo: 0, tronoQuietoMs: 0, tronoEspera: 0, esperaBostezo: 0, graficoChow: null, // v0.35 (Chow chow)
     estatuaHasta: 0, estatuaListaEn: 0, esperaEsquina: 0, tocandoPaso: [], ladridoGrave: null, graficoSombra: null, // v0.36 (Gran danés)

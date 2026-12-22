@@ -167,7 +167,7 @@ function avisoFranja(escena, x, y, angulo, largo, medio, t, color) {
   f.x = x; f.y = y; f.angulo = angulo; f.largo = largo; f.medio = medio;
   f.t = Phaser.Math.Clamp(t, 0, 1);
   f.color = color || COLOR_AVISO;
-  f.puesto = amenazaAlPerro(escena, x, y, angulo, largo, medio) ? f.t : -1; // la que no va hacia el perro, al final
+  f.puesto = amenazaAlPerro(escena, x, y, angulo, largo, medio) ? (color ? f.t * 0.01 : f.t) : -1; // primero las que dañan; la que no va hacia el perro, al final
 }
 
 function pintarFranjas(escena) {
@@ -222,41 +222,54 @@ function cintaAviso(g, x1, y1, x2, y2, ox, oy) {
 
 // Abanico de un golpe de cerca (escobillazo, corte, carterazo)
 function avisoArco(escena, x, y, largo, angulo, medio, t, color) {
-  const g = escena.avisos;
-  color = color || COLOR_AVISO;
-  t = Phaser.Math.Clamp(t, 0, 1);
-  const abanico = (r) => g.slice(x, y, r, angulo - medio, angulo + medio, false, 0.05);
-  g.fillStyle(color, 0.12);
-  abanico(largo);
-  g.fillPath();
-  g.fillStyle(color, 0.24);
-  abanico(Math.max(6, largo * t));
-  g.fillPath();
-  g.lineStyle(4, 0x12081a, 0.5);
-  abanico(largo);
-  g.strokePath();
-  g.lineStyle(2, color, 1);
-  abanico(largo);
-  g.strokePath();
+  sectorAviso(escena.avisos, x, y, largo, angulo - medio, angulo + medio, Phaser.Math.Clamp(t, 0, 1), color || COLOR_AVISO, true);
 }
 
 // Círculo donde va a caer algo (botella, salto, red, panzazo)
 function avisoCirculo(escena, x, y, radio, t, color) {
-  const g = escena.avisos;
   color = color || COLOR_AVISO;
   if (!amenazaAlPerro(escena, x, y, 0, 0, radio)) { // cae lejos del perro
-    g.lineStyle(2, color, 0.4);
-    g.strokeCircle(x, y, radio);
+    bordeAviso(escena.avisos, x, y, radio, 0, Math.PI * 2, 2, color, 0.4, false);
     return;
   }
-  g.fillStyle(color, 0.1);
-  g.fillCircle(x, y, radio);
-  g.fillStyle(color, 0.22);
-  g.fillCircle(x, y, radio * Phaser.Math.Clamp(t, 0, 1));
-  g.lineStyle(4, 0x12081a, 0.5);
-  g.strokeCircle(x, y, radio);
-  g.lineStyle(2, color, 1);
-  g.strokeCircle(x, y, radio);
+  sectorAviso(escena.avisos, x, y, radio, 0, Math.PI * 2, Phaser.Math.Clamp(t, 0, 1), color, false);
+}
+
+// Los círculos de Phaser tienen 100 lados. Con pocas líneas rectas se ven igual en pixel art y cuestan la quinta parte
+function sectorAviso(g, x, y, r, desde, hasta, t, color, conLados) {
+  g.fillStyle(color, 0.11);
+  rellenoAviso(g, x, y, r, desde, hasta);
+  g.fillStyle(color, 0.22); // se llena: al llegar al borde, pega
+  rellenoAviso(g, x, y, Math.max(5, r * t), desde, hasta);
+  bordeAviso(g, x, y, r, desde, hasta, 4, 0x12081a, 0.5, conLados);
+  bordeAviso(g, x, y, r, desde, hasta, 2, color, 1, conLados);
+}
+
+function ladosAviso(desde, hasta) {
+  return Math.max(4, Math.round((hasta - desde) / (Math.PI * 2) * 18));
+}
+
+function rellenoAviso(g, x, y, r, desde, hasta) {
+  const n = ladosAviso(desde, hasta);
+  const paso = (hasta - desde) / n;
+  for (let i = 0; i < n; i++) {
+    const a = desde + paso * i;
+    g.fillTriangle(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a + paso) * r, y + Math.sin(a + paso) * r);
+  }
+}
+
+function bordeAviso(g, x, y, r, desde, hasta, grosor, color, alfa, conLados) {
+  const n = ladosAviso(desde, hasta);
+  g.lineStyle(grosor, color, alfa);
+  g.beginPath();
+  if (conLados) g.moveTo(x, y);
+  for (let i = 0; i <= n; i++) {
+    const a = desde + (hasta - desde) * i / n;
+    if (i === 0 && !conLados) g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    else g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+  }
+  if (conLados) g.lineTo(x, y);
+  g.strokePath();
 }
 
 // Cuánto lleva cargado el ataque de un enemigo que avisa durante totalMs

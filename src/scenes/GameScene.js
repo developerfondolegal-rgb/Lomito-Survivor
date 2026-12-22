@@ -200,7 +200,7 @@ class GameScene extends Phaser.Scene {
     // v0.76: encima de los enemigos y de la oscuridad (800): antes el montón los tapaba
     this.avisos = this.add.graphics().setDepth(801);
     this.brillos = this.add.graphics().setDepth(801.2); // v0.31: brillo en el filo del Malandra
-    this.jaula = this.add.graphics().setDepth(12);
+    this.jaula = this.add.graphics().setDepth(802); // v0.76: sobre el perro aunque esté rodeado (src/claridad.js)
     this.escudo = this.add.graphics().setDepth(11); // anillo del "Cuero de calle"
     // Avisos de ataque del jefe (encima de la oscuridad para que se vean siempre)
     this.avisosJefe = this.add.graphics().setDepth(801);
@@ -1123,7 +1123,7 @@ class GameScene extends Phaser.Scene {
         const medio = Phaser.Math.DegToRad(cfg.ESCOBA_ANGULO / 2);
         avisoArco(this, enemigo.x, enemigo.y, largo, a, medio, cargaAviso(enemigo, cfg.ESCOBA_AVISO_MS, ahora));
       } else { // celeste: el agua no daña, moja
-        avisoFranja(this, enemigo.x, enemigo.y, a, 90, cfg.AGUA_RADIO, cargaAviso(enemigo, cfg.AGUA_AVISO_MS, ahora), 0x7fd3ff);
+        avisoFranja(this, enemigo.x, enemigo.y, a, cfg.AGUA_ALCANCE, cfg.AGUA_RADIO, cargaAviso(enemigo, cfg.AGUA_AVISO_MS, ahora), 0x7fd3ff);
       }
       if (ahora >= enemigo.estadoHasta) {
         if (enemigo.ataqueLimpia === 'escoba') {
