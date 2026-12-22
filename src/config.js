@@ -2134,6 +2134,32 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
+  //  TUTORIAL: consejos de la primera partida (src/tutorial.js)
+  // ---------------------------------------------------------------
+  TUTORIAL: {
+    ACTIVO: true,               // false = nunca salen
+    PARTIDAS_MAX: 5,            // después de esta cantidad de partidas ya no sale ninguno, aunque falten
+    PRIMERO_MS: 700,            // cuándo sale el primero
+    ENTRE_MS: 1100,             // descanso entre uno y otro
+    MINIMO_MS: 1700,            // cada uno se queda al menos este rato, para alcanzar a leerlo
+    MAXIMO_MS: 12000,           // si no se cumple en este rato, se va...
+    REPETIR_MS: 20000,          // ...y puede volver después de este otro
+    REPETIR_MAX: 2,             // cuántas veces sale como máximo si nunca se cumple
+    CARTAS_ABAJO: 39,           // mientras se eligen cartas, a esta distancia del borde de abajo (sobre "Tu equipo")
+
+    // Cuándo sale y cuándo se cumple cada uno
+    MOVER_PX: 260,              // moverse: hay que caminar esto
+    ENEMIGO_PX: 300,            // la mordida: cuando un enemigo está así de cerca
+    HUESOS: 3,                  // juntar huesos: cuántos
+    ESQUIVE_DESDE_MS: 14000,    // esquivar: desde este momento de la partida...
+    ESQUIVE_PX: 150,            // ...cuando un enemigo está así de cerca
+    VIDA_COMER: 0.65,           // comer: cuando queda menos que esta parte de la vida y hay comida cerca
+    META_DESDE_MS: 35000,       // la meta de la noche: desde este momento...
+    META_MS: 5500,              // ...y dura esto
+    AVISO_EXTRA_MS: 1400        // la primera vez que viene el curao o la jauría, avisan este rato más
+  },
+
+  // ---------------------------------------------------------------
   //  BIENVENIDA: la primera pantalla al abrir el juego
   //  (src/scenes/BienvenidaScene.js). Cada vez sale una frase al azar.
   //  Puedes agregar, cambiar o borrar frases (entre comillas y con coma).
