@@ -1000,11 +1000,13 @@ class GameScene extends Phaser.Scene {
           const clave = enemigo.texture.key + '_silbato';
           if (!enemigo.anims.currentAnim || enemigo.anims.currentAnim.key !== clave) enemigo.anims.play(clave);
         } else {
+          const mirabaIzquierda = enemigo.flipX;
           animarSpriteNuevo(enemigo, empujado ? 0 : v.x, empujado ? 0 : v.y, {
             dano,
             ataque: (!avisoSinAnim && (enemigo.estado === 'avisar' || enemigo.estado === 'embestir' || enemigo.estado === 'atacar')) ||
               ahora < (enemigo.ataqueAnimHasta || 0) // v0.39: golpe de contacto del Drogadicto
           });
+          mirarSinDudar(enemigo, mirabaIzquierda, ahora); // v0.76 (src/separacion.js)
         }
       } else if (ahora >= enemigo.empujadoHasta) {
         const v = enemigo.body.velocity;

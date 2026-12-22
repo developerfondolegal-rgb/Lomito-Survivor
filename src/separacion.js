@@ -20,7 +20,7 @@ function iniciarMultitud(escena) {
   const lista = () => new Float32Array(n);
   escena.multitud = {
     n, cols, filas, cabeza: new Int16Array(cols * filas), sig: new Int16Array(n), casilla: new Int32Array(n), clase: new Uint8Array(n), suelto: lista(), vecinos: new Uint8Array(n),
-    pasosAntes: 1,
+    pasosAntes: 1, rigidez: 0,
     x: lista(), y: lista(), r: lista(), vx: lista(), vy: lista(), rx: lista(), ry: lista(), sx: lista(), sy: lista()
   };
 }
@@ -53,6 +53,7 @@ function separarEnemigos(escena, delta) {
   const mundo = escena.physics.world;
   const porSegundo = m.pasosAntes > 0 ? mundo.fps / m.pasosAntes : 0;
   m.pasosAntes = mundo.stepsLastFrame;
+  m.rigidez = C.RIGIDEZ * Math.min(1, 17.5 / delta); // en un equipo lento cada cuadro dura más: con toda la fuerza rebotaban
 
   cabeza.fill(-1);
   for (let i = 0; i < n; i++) {
@@ -133,7 +134,7 @@ function parDeMultitud(m, C, i, j) {
   const nx = dx / largo;
   const ny = dy / largo;
   const falta = espacio - Math.sqrt(d2);
-  const fuerza = wi + wj > 0 ? falta * C.RIGIDEZ / (wi + wj) : 0;
+  const fuerza = wi + wj > 0 ? falta * m.rigidez / (wi + wj) : 0;
   sx[i] -= nx * fuerza * wi; sy[i] -= ny * fuerza * wi;
   sx[j] += nx * fuerza * wj; sy[j] += ny * fuerza * wj;
   const freno = Math.min(1, falta / (espacio * C.FRENO_EN));
@@ -173,7 +174,7 @@ function espacioDelPerro(m, C, i, perros) {
     const ny = dy / d;
     const hacia = -(vx[i] * nx + vy[i] * ny);
     if (hacia > 0) { vx[i] += nx * hacia; vy[i] += ny * hacia; }
-    const f = (espacio - d) * C.RIGIDEZ;
+    const f = (espacio - d) * m.rigidez;
     sx[i] += nx * f;
     sy[i] += ny * f;
   }
@@ -181,7 +182,15 @@ function espacioDelPerro(m, C, i, perros) {
 
 // true si está detenido en el montón (camina en el lugar): se dibuja quieto
 function detenidoEnMultitud(e) {
-  if (e.apretado === undefined || e.apretado < 1) { e.detenido = false; return false; }
+  if (e.apretado === undefined || e.apretado < 1 || e.estado !== 'acercarse') { e.detenido = false; return false; }
   e.detenido = e.rapidez < (e.detenido ? 34 : 18); // dos límites, para que no parpadee entre quieto y caminando
   return e.detenido;
+}
+
+// Uno que rodea a otros o a un puesto cambia de lado a cada rato: no se da vuelta más de una vez
+// cada GIRO_MS. El que ataca mira siempre hacia donde ataca.
+function mirarSinDudar(e, mirabaIzquierda, ahora) {
+  if (e.flipX === mirabaIzquierda) return;
+  if (e.estado === 'acercarse' && ahora < (e.giroHasta || 0)) e.setFlipX(mirabaIzquierda);
+  else e.giroHasta = ahora + CONFIG.MULTITUD.GIRO_MS;
 }

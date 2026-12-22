@@ -2352,6 +2352,7 @@ const CONFIG = {
     RODEAR: 0.45,                 // qué parte de la velocidad perdida usa para pasar por el lado
     RODEAR_VECINOS: 2,            // con esta cantidad de vecinos encima deja de buscar lado y espera (si no, tiemblan)
     EMBESTIDA_FRENO: 1,           // cuánto frena el montón al que embiste (0 = lo atraviesa entero, 1 = no pasa)
+    GIRO_MS: 400,                 // cada cuánto puede darse vuelta el dibujo de un enemigo
     CONTACTO_PERRO: 0.86          // qué tan cerca del perro llegan (menos de 1 = lo tocan; 0 = se paran encima)
   },
 
