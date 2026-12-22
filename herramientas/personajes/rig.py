@@ -85,8 +85,11 @@ def perro(b,pose='idle',f=0):
     if pose=='aullido':                       # solo el jefe: cabeza al cielo
         b=dict(b);b['hocico']=dict(b['hocico'],a=[-.35,-.95,-1.05][f],l=[9.6,7.4,7.8][f],y=[1.6,-1.6,-2.4][f]);b['aulla']=1
         hx_+=[-1,-2.4,-2.8][f];hy+=[-.6,1.6,1.0][f];boca=[1,2,2][f];cola=[.1,-.2,-.3][f];parp=f>0
+    if pose=='sacudida':                      # shar pei (razas con 'pliegues'): plantado, la cabeza y la piel van de lado a lado
+        L.meneo=[-1,.35,1,-.35][f];hx_+=L.meneo*1.7;hy+=[1.6,.4,1.6,.4][f];an=[-.26,-.12,.30,.16];dy=[1.0,.5,1.0,.5][f];boca=[2,1,2,1][f];cola=-L.meneo*.45;parp=True
     if pose=='dano':hx_-=2;hy+=1.8;an=[-.35,-.15,.45,.25];boca=2;parp=2;dy=.9;cola=-.7
     cx-=est;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est
+    L.gesto=(pose,f,boca,parp)                # para las razas que dibujan su propia cara (extra)
     rl=b['pata'];
     def pata(i,x,y,lejos,tras):
         a=an[i];rp=q2 if not lejos else [q2[0],q2[0],q2[0],q2[1],q2[1]];rpn=pn if not lejos else [pn[0],pn[0],pn[1],pn[1],pn[2]]
@@ -114,6 +117,7 @@ def perro(b,pose='idle',f=0):
         for (a0,b0,r0),(a1,b1,r1) in zip(X,X[1:]):
             ux,uy=a1-a0,b1-b0;t=np.clip(((xx-a0)*ux+(yy-b0)*uy)/(ux*ux+uy*uy+1e-9),0,1);d=np.minimum(d,np.hypot(xx-a0-ux*t,yy-b0-uy*t)-(r0+(r1-r0)*t))
         z=m&(d<0);sh=np.clip((yy-(cy+b['rc']*.1))/6,0,1);T=np.where(sh>.75,1,np.where(sh>.45,2,3));L.c[z]=np.array([hx(c) for c in b['panza'][0]])[T][z]
+    if 'pliegues' in b:b['pliegues'](L,'cuerpo',cx,cy,px_,py)   # arrugas del lomo y los hombros
     if 'crin' in b:                           # pelos parados en el lomo
         for i in range(6):
             t=i/5;X=cx+(px_-cx)*t+1;Y=cy+(py-cy)*t-(b['rc']+(b['rp']-b['rc'])*t)*.86+(1.2 if 0<t<1 else .4)
@@ -138,6 +142,7 @@ def perro(b,pose='idle',f=0):
         ox,oy=hx_+E.get('x',-1)+(3.0 if lejos else 0),hy+E.get('y',-hr*.6)+(-.6 if lejos else 0);rp=E.get('p',q);rp=rp if not lejos else [rp[0],rp[0],rp[1],rp[2],rp[2]];bat=0
         if pose=='correr':bat=math.sin(f/6*2*math.pi+1)*.35
         if pose=='dano':bat=.5
+        if pose=='sacudida':bat=L.meneo*1.1
         if E['t']=='caida':
             s=E['l'];g=lambda x,y:rot((x,y),bat*.9,(0,0));p1,p2,p3=g(-.6,s*.2),g(-1.4,s*.6),g(-.6,s)
             L.parte([(ox,oy,E['r']*.72)]+[(ox+p[0],oy+p[1],E['r']*k) for p,k in((p1,.95),(p2,1.05),(p3,.85))],rp,linea=lin,luz=-.03)
@@ -160,6 +165,7 @@ def perro(b,pose='idle',f=0):
         lg=b.get('lengua',['#c23a5e','#ff7f98']);L.parte([(x0+hl*.3,y0+ab*.62+1.0,.9),(jx-.9+(0 if boca<2 else -.5),jy-.6+(1.5 if boca==1 else .3),1.0)],[lg[0],lg[0],lg[1],lg[1],lg[1]],linea=None)
     L.parte([(hx_,hy,hr)]+[(hx_+x,hy+y,r) for x,y,r in b.get('craneo',[])],b.get('cabp',q),[(f_(xx-hx_,yy-hy),R[r]) for f_,r in b.get('cabm',[])],pelo=b.get('pelo',0)*.6,sem=22,linea=lin if 'melena' not in b else lin,grupo=500)
     L.parte([(x0-.4,y0,hr0),(x0+hl,y0+ha*hl,hr1)],hp,[(f_(xx-hx_,yy-hy),R[r]) for f_,r in b.get('hocm',[])],linea=None,luz=.02,grupo=500)
+    if 'pliegues' in b:b['pliegues'](L,'cara',hx_,hy,x0,y0)
     tx,ty=x0+hl+hr1*.45,y0+ha*hl-hr1*.75
     nz=b.get('nariz','#170d18');L.sello(tx-1.4,ty-.6,['.kk.','kwkk','.kk.'],dict(k=nz,w='#8f8aa8'))
     # boca cerrada: línea y colmillo
@@ -215,6 +221,7 @@ def cuadros(b):
     """Todas las animaciones de un perro: { nombre: [imagenes] }"""
     n=b.get('n',48);lienzo(n);s=n-2
     o={'idle':[perro(b,'idle',f) for f in range(4)],'correr':[perro(b,'correr',f) for f in range(6)],'ataque':[perro(b,'ataque',f) for f in range(2)],'dano':[perro(b,'dano')]}
+    if 'pliegues' in b:o['sacudida']=[perro(b,'sacudida',f) for f in range(4)]
     if b.get('jefe'):o['aullido']=[perro(b,'aullido',f) for f in range(3)]
     d=o['dano'][0];o['muerte']=[girar(d,28,s),girar(d,95,s),girar(d,180,s)]
     return {k:[sombra(i,s) for i in v] for k,v in o.items()}

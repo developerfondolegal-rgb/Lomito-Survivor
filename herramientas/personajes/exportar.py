@@ -11,6 +11,7 @@ H = ['idle', 'caminar', 'ataque', 'dano', 'muerte']
 DEST = {
     'raza_quiltro': ('quiltro', 'correr', R), 'raza_pitbull': ('pitbull', 'correr', R), 'raza_galgo': ('galgo', 'correr', R),
     'raza_beagle': ('beagle', 'correr', R), 'raza_chowchow': ('chowchow', 'correr', R), 'raza_gran_danes': ('grandanes', 'correr', R),
+    'raza_sharpei': ('sharpei', 'correr', R + ['sacudida']),
     'nuevo_limpiavidrios_perro': ('perroJabon', 'correr', E), 'nuevo_cuchilla_perro': ('perroMalandra', 'correr', E),
     'nuevo_perroSenora': ('perroSenora', 'caminar', E), 'nuevo_jefePlaza': ('jefe', 'caminar', E + ['aullido']),
     'nuevo_rival': ('rival', 'caminar', E), 'nuevo_manada': ('manada', 'caminar', E), 'nuevo_quiltroBravo': ('bravo', 'caminar', E),
