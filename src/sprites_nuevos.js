@@ -71,6 +71,7 @@ const SPRITES_NUEVOS = {
   nuevo_gatoJefe: { nombre: 'Gato callejero', datos: () => (typeof GATO_JEFE_SPRITE !== 'undefined' ? GATO_JEFE_SPRITE : null) }, // v0.43: enemigo normal
   nuevo_rival: { nombre: 'Perro rival', datos: () => (typeof RIVAL_SPRITE !== 'undefined' ? RIVAL_SPRITE : null) }, // v0.45
   nuevo_quiltroBravo: { nombre: 'Quiltro bravo', datos: () => (typeof QUILTRO_BRAVO_SPRITE !== 'undefined' ? QUILTRO_BRAVO_SPRITE : null) }, // v0.53
+  nuevo_paloma: { nombre: 'Paloma', datos: () => null }, // v0.70: solo existe en src/personajes_hd.js
   nuevo_manada: { nombre: 'Manada', datos: () => (typeof MANADA_SPRITE !== 'undefined' ? MANADA_SPRITE : null) }, // v0.45
   nuevo_jefePlaza: { nombre: 'Jefe de la Plaza', datos: () => (typeof JEFE_PLAZA_SPRITE !== 'undefined' ? JEFE_PLAZA_SPRITE : null) }, // v0.52: El Rey Completo
   nuevo_gatoCapo: { nombre: 'Gato capo', datos: () => (typeof GATO_CAPO_SPRITE !== 'undefined' ? GATO_CAPO_SPRITE : null) }, // v0.61
@@ -105,6 +106,18 @@ function crearSpritesNuevos(escena) {
   const listos = [];
   const faltan = [];
   Object.keys(SPRITES_NUEVOS).forEach((id) => {
+    const hd = personajeHD(id); // v0.70: dibujo nuevo (src/personajes_hd.js)
+    if (hd) {
+      crearTexturaHD(escena, id, hd);
+      Object.keys(hd.anims).forEach((nombre) => {
+        if (escena.anims.exists(id + '_' + nombre)) return;
+        const [fps, repetir] = SPRITES_NUEVOS_VELOCIDAD[nombre] || [8, 0];
+        escena.anims.create({ key: id + '_' + nombre, frames: cuadrosHD(hd, nombre).map((i) => ({ key: id, frame: i })), frameRate: fps, repeat: repetir });
+      });
+      listos.push(id);
+      return;
+    }
+    if (id === 'nuevo_paloma') return; // sin el dibujo nuevo se usa el de siempre (src/items_nuevos.js)
     const datos = SPRITES_NUEVOS[id].datos();
     if (!datos || !datos.anims || !datos.paleta) {
       faltan.push(id);

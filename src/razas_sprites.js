@@ -2759,6 +2759,11 @@ function datosSpriteRaza(id) {
   return null;
 }
 const RAZAS_SPRITE_ESCALA = 2;    // 32 x 32 agrandado 2 veces = 64 x 64 px en pantalla (nítido)
+// v0.70: los perros nuevos miden 48 x 48 y van a 1.5 (72 px): se ven del mismo porte, con más detalle
+function escalaSpriteRaza(clave) {
+  const hd = personajeHD(clave);
+  return hd ? 72 / hd.lado : RAZAS_SPRITE_ESCALA;
+}
 const RAZAS_SPRITE_ANIMS = [      // nombre, cuadros por segundo, se repite
   ['idle', 6, -1],
   ['correr', 12, -1],
@@ -2787,6 +2792,16 @@ function crearSpritesRazas(escena) {
   ids.forEach((id) => {
     const datos = datosSpriteRaza(id);
     const clave = 'raza_' + id;
+    const hd = personajeHD(clave); // v0.70: dibujo nuevo (src/personajes_hd.js)
+    if (hd) {
+      crearTexturaHD(escena, clave, hd);
+      RAZAS_SPRITE_ANIMS.forEach(([nombre, fps, repetir]) => {
+        const lista = cuadrosHD(hd, nombre);
+        if (escena.anims.exists(clave + '_' + nombre) || lista.length === 0) return;
+        escena.anims.create({ key: clave + '_' + nombre, frames: lista.map((i) => ({ key: clave, frame: i })), frameRate: fps, repeat: repetir });
+      });
+      return;
+    }
     const cuadros = [];
     const indices = {};
     RAZAS_SPRITE_ANIMS.forEach(([nombre]) => {

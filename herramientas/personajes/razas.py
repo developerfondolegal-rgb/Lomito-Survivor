@@ -32,17 +32,18 @@ B['perroSenora']=dict(pelaje=Q['negroc'],linea='#0c0a18',cont='#0c0814',cad=(17.
  cabm=[(lambda x,y:(x>1.6)&(y>1.8),'tan'),(lambda x,y:((x-2.0)**2+(y+3.2)**2<1.5),'tan')],ojo=(1.8,-.8),iris='#d03030',claro=1,fiero=1,ceja='#0c0814',boca=2)
 
 Q['jef']=['#4a2418','#74401f','#a8672c','#cf9040','#f2c26a']
-def corona(L,hx_,hy,px_,py):
+def corona(L,hx_,hy,px_,py,b):
     o=['#8a4a10','#c47a14','#f2b21e','#ffdc4a','#fff6b0'];x,y=hx_-7,hy-9.5
     L.forma([(x,y+4.4),(x-1.4,y-6),(x+3,y-1.4),(x+5.6,y-8.4),(x+8.6,y-1.6),(x+13.4,y-5.4),(x+12.4,y+4)],o,linea='#5a2c0c')
     for i,c in enumerate(('#e8323c','#7ed04a','#fff6e0')):L.sello(x+1.4+i*3.8,y+1.4,['cc','cc'],dict(c=c))
-    a,b=hx_+8,hy+3.4                       # hocico: nariz grande, arrugas y dientes
-    L.sello(a+8.4,b-3.4,['.kkkk.','kwwkkk','kkkkkk','.kkkk.'],dict(k='#170d18',w='#8f8aa8'))
-    L.sello(a+1,b-2.6,['c..c','.c..c'],dict(c='#5a2c14'))
-    for i,(dx,h) in enumerate(((-1,2),(2,2),(4,4),(7,2),(9,3))):
-        for k in range(h):L.px(a+dx,b+4.0+k+dx*.12,'#ffffff');k<h-1 and L.px(a+dx+1,b+4.0+k+dx*.12,'#dfe6f4')
-    for dx,h in((2,3),(6,2)):
-        for k in range(h):L.px(a+dx,b+9.6-k,'#ffffff')
+    if not b.get('aulla'):
+        a,q=hx_+8,hy+3.4                       # hocico: nariz grande, arrugas y dientes
+        L.sello(a+8.4,q-3.4,['.kkkk.','kwwkkk','kkkkkk','.kkkk.'],dict(k='#170d18',w='#8f8aa8'))
+        L.sello(a+1,q-2.6,['c..c','.c..c'],dict(c='#5a2c14'))
+        for i,(dx,h) in enumerate(((-1,2),(2,2),(4,4),(7,2),(9,3))):
+            for k in range(h):L.px(a+dx,q+4.0+k+dx*.12,'#ffffff');k<h-1 and L.px(a+dx+1,q+4.0+k+dx*.12,'#dfe6f4')
+        for dx,h in((2,3),(6,2)):
+            for k in range(h):L.px(a+dx,q+9.6-k,'#ffffff')
     for i in range(6):L.sello(hx_-3+i*.7,hy-1+i*1.1,['r'],dict(r='#ff8a7a'))      # cicatriz
     for i in range(7):                       # crin erizada
         t=i/6;X=hx_-10.5-t*20;Y=hy+7.0+t*7.6-math.sin(t*3.1)*1.4

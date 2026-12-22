@@ -226,7 +226,7 @@ class ComoJugarScene extends Phaser.Scene {
         obj = this.add.sprite(x, y, id, 0);
         const alto = obj.height || 16;
         obj.setScale(Math.max(1, Math.min(ESCALA_PIXEL, 56 / alto)));
-        if (id === 'nuevo_jefePlaza') obj.setScale(2);   // v0.52: El Rey Completo (48x48)
+        if (id === 'nuevo_jefePlaza') obj.setScale(96 / alto);   // v0.52: El Rey Completo (48x48)
         if (this.anims.exists(id + '_idle')) obj.play(id + '_idle');
       }
       this.capaCarta.push(obj);

@@ -23,7 +23,7 @@ const CARRUSEL = {
 function dibujarPerro(escena, x, y, razaId) {
   crearSpritesRazas(escena);
   const nueva = claveSpriteRaza(razaId);
-  if (nueva) return escena.add.sprite(x, y, nueva, 0).setScale(RAZAS_SPRITE_ESCALA).play(nueva + '_idle');
+  if (nueva) return escena.add.sprite(x, y, nueva, 0).setScale(escalaSpriteRaza(nueva)).play(nueva + '_idle');
   const clave = claveSprite(razaId, SPRITE_PERRO_POR_DEFECTO);
   const perro = agregarSprite(escena, x, y, clave);
   if (clave !== razaId && CONFIG.RAZAS[razaId]) perro.setTint(CONFIG.RAZAS[razaId].COLOR);

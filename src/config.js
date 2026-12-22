@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.69';
+const VERSION_JUEGO = '0.70';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan si la dirección
 // termina en ?prueba=1. Así nadie las aprieta sin querer en una partida normal.
@@ -594,6 +594,8 @@ const CONFIG = {
     // Palomas (solo en la plaza): bandadas que revolotean en zigzag. Débiles pero molestas
     paloma: {
       COLOR: 0x8e9aaf,          // gris paloma
+      SPRITE: 'nuevo_paloma',   // v0.70 (src/personajes_hd.js); si está apagado usa el dibujo de siempre
+      ESCALA: 1.5,
       RADIO: 10,
       VIDA: 6,
       VELOCIDAD: 150,
@@ -2277,6 +2279,10 @@ const CONFIG = {
     OJOS_MASCOTA_TOPE: 3,                                         // la pupila se mueve como mucho 3 px hacia la carta en foco
     FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
   },
+
+  // v0.70: personajes rehechos (6 razas, El Rey Completo, 3 perros enemigos y palomas).
+  // false = vuelven los dibujos de antes. Solo cambia el dibujo, no los números.
+  PERSONAJES_HD: true,
 
   // ---------------------------------------------------------------
   //  IMPACTO (v0.69, src/impacto.js): que los golpes se sientan

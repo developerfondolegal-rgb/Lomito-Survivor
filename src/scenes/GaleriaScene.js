@@ -6,6 +6,15 @@
 const GALERIA_FONDO = '#1f2440';
 const GALERIA_ESCALAS = { 1: 'real', 2: 'como los perros jugables', 3: 'como los enemigos viejos' };
 
+// v0.70: los personajes nuevos (src/personajes_hd.js) con la misma forma { size, anims }
+function datosGaleria(id) {
+  const hd = personajeHD(id);
+  if (!hd) return SPRITES_NUEVOS[id].datos();
+  const anims = {};
+  Object.keys(hd.anims).forEach((n) => { anims[n] = cuadrosHD(hd, n); });
+  return { size: hd.lado, anims };
+}
+
 class GaleriaScene extends Phaser.Scene {
   constructor() {
     super('GaleriaScene');
@@ -96,7 +105,7 @@ class GaleriaScene extends Phaser.Scene {
 
   datosActual() {
     const id = this.ids[this.indice];
-    return { id, info: SPRITES_NUEVOS[id], datos: SPRITES_NUEVOS[id].datos() };
+    return { id, info: SPRITES_NUEVOS[id], datos: datosGaleria(id) };
   }
 
   cambiarPersonaje(paso) {

@@ -82,6 +82,9 @@ def perro(b,pose='idle',f=0):
         dy=-1.3-math.sin(t*1+.6)*1.3;est=math.cos(t)*.9;hy+=math.sin(t+.4)*.9;cola=math.sin(t)*.28-.2;boca=max(boca,1)
     if pose=='ataque':
         k=[-1,1][f];hx_+=[-1.6,2.6][f];hy+=[-1.2,1.4][f];px_+=k*.9;cx+=k*.4;an=[.12,.3,[.25,-.5][f],[.1,-.8][f]];lev=[0,0,0,[0,3.5][f]];boca=[3,2][f];dy=[-.4,.2][f]
+    if pose=='aullido':                       # solo el jefe: cabeza al cielo
+        b=dict(b);b['hocico']=dict(b['hocico'],a=[-.35,-.95,-1.05][f],l=[9.6,7.4,7.8][f],y=[1.6,-1.6,-2.4][f]);b['aulla']=1
+        hx_+=[-1,-2.4,-2.8][f];hy+=[-.6,1.6,1.0][f];boca=[1,2,2][f];cola=[.1,-.2,-.3][f];parp=f>0
     if pose=='dano':hx_-=2;hy+=1.8;an=[-.35,-.15,.45,.25];boca=2;parp=2;dy=.9;cola=-.7
     cx-=est;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est
     rl=b['pata'];
@@ -141,7 +144,9 @@ def perro(b,pose='idle',f=0):
     oreja(True)
     ho=b['hocico'];hp=ho.get('p',q);hl,ha,hr0,hr1=ho['l'],ho['a'],ho['r0'],ho['r1'];x0,y0=hx_+hr*.35,hy+ho.get('y',1.4)
     if boca:   # mandíbula
-        ab={1:1.7,2:3.0,3:4.2}[boca];jx,jy=x0+hl*.80,y0+ab+hr1*.7+ha*hl;L.parte([(x0-.6,y0+1.4,hr0*.62),(jx,jy,hr1*.62)],hp,linea=lin,luz=-.22)
+        ab={1:1.7,2:3.0,3:4.2}[boca];jx,jy=x0+hl*.80,y0+ab+hr1*.7+ha*hl;
+        if b.get('aulla') and f:jx,jy=x0+hl*.98+2.6,y0+ha*hl*.42+2.2
+        L.parte([(x0-.6,y0+1.4,hr0*.62),(jx,jy,hr1*.62)],hp,linea=lin,luz=-.22)
         if boca>=1:L.parte([(x0+.6,y0+1.2+ab*.25,1.1),(jx-.6,jy-1.0,.95)],[ '#5c1030','#7a1a3c','#a82a4a','#c84058','#c84058'],linea=None)
         lg=b.get('lengua',['#c23a5e','#ff7f98']);L.parte([(x0+hl*.3,y0+ab*.62+1.0,.9),(jx-.9+(0 if boca<2 else -.5),jy-.6+(1.5 if boca==1 else .3),1.0)],[lg[0],lg[0],lg[1],lg[1],lg[1]],linea=None)
     L.parte([(hx_,hy,hr)]+[(hx_+x,hy+y,r) for x,y,r in b.get('craneo',[])],b.get('cabp',q),[(f_(xx-hx_,yy-hy),R[r]) for f_,r in b.get('cabm',[])],pelo=b.get('pelo',0)*.6,sem=22,linea=lin if 'melena' not in b else lin,grupo=500)
@@ -156,27 +161,54 @@ def perro(b,pose='idle',f=0):
         if b.get('fiero') or boca>1:L.px(x0+hl*.85,y0+ha*hl+hr1*.9+1.2,'#ffffff')
     # ojo con brillo y ceja
     if b.get('jefe') and not parp:
-        ex,ey=hx_+b['ojo'][0],hy+b['ojo'][1];L.sello(ex-2,ey-3,['cccc...','..cccc.','kkkkkcc','kwikwk.','kwiikk.','.kkkk..'],dict(k='#1a0f1c',i=b['iris'],w='#fff6c8',c=b['ceja']));oreja(False);b['extra'](L,hx_,hy,px_,py);return L.listo()
+        ex,ey=hx_+b['ojo'][0],hy+b['ojo'][1];L.sello(ex-2,ey-3,['cccc...','..cccc.','kkkkkcc','kwikwk.','kwiikk.','.kkkk..'],dict(k='#1a0f1c',i=b['iris'],w='#fff6c8',c=b['ceja']));oreja(False);b['extra'](L,hx_,hy,px_,py,b);return L.listo()
     ex,ey=hx_+b['ojo'][0],hy+b['ojo'][1];ir=b.get('iris','#5a2c14');ce=b.get('ceja',lin)
-    if parp:
+    if parp and b.get('jefe'):
+        L.sello(ex-2,ey-1,['k...k.','.kkk..'] if parp is True else ['kk..kk','.kkkk.','..kk..','.kkkk.','kk..kk'],dict(k='#1a0f1c'))
+    elif parp:
         L.sello(ex-1,ey,['k..','.kk'] if parp is True else ['k.k','.k.','k.k'],dict(k='#1a0f1c'))
     else:
         L.sello(ex-1,ey-1,['kkk.','kiwk','kikk','.kk.'] if not b.get('claro') else ['kkkk','wiwk','wikk','.kk.'],dict(k='#1a0f1c',i=ir,w='#ffffff'))
         if b.get('fiero') or pose=='ataque':L.sello(ex-2,ey-3,['cc...','.ccc.','...cc'],dict(c=ce))
         elif 'cejac' in b:L.sello(ex-1,ey-3,['.ccc'],dict(c=b['cejac']))
     oreja(False)
-    if 'extra' in b:b['extra'](L,hx_,hy,px_,py)
+    if 'extra' in b:b['extra'](L,hx_,hy,px_,py,b)
     return L.listo()
 
-def paloma(f=0):
-    lienzo(48);L=Lienzo('#14142a');g=R['gris'];y=[30,28.6][f]
-    for x in(22,26):
-        for k in range(5):L.px(x+(k>2),y+8+k,'#e8607a')
-        L.sello(x,y+12,['ppp'],dict(p='#ff8a9c'))
-    L.parte([(15,y+3,2.6),(6.5,y+6.5,2.2)],R['gris2'],linea='#24253a');L.parte([(17,y+1.6,6),(25,y,7.2),(29,y-3,6)],g,[((xx>26)&(yy>y-1),R['plata'])],linea='#24253a')
-    L.parte([(30,y-4,4.6),(32,y-11,3.6)],['#1c4a4a','#2a7a68','#3fae86','#8a62c8','#c79af0'],linea=None);L.parte([(33,y-13,4.6)],g,linea=None)
-    L.forma([(37,y-14.4),(42.4,y-11.4),(37,y-10.4)],['#8a4a1c','#b8661c','#f0982c','#ffc04a','#ffe08a'],linea='#24253a')
-    if f:L.forma([(27,y-1),(24,y-20),(15,y-24),(8,y-16),(12,y-3),(18,y+3)],R['plata'],[]and 0 or 0,linea='#24253a',marcas=[(yy<y-15,R['gris2'])])
-    else:L.parte([(25,y-1.6,4.6),(17,y+1.8,4.4),(9,y+5.4,2)],R['plata'],[((np.abs(xx-17)<1)|(np.abs(xx-12.6)<1),R['gris2'])],linea='#24253a')
-    L.sello(33,y-15,['kkk.','kokw','kkkk'],dict(k='#1a0f1c',o='#ff7a2a',w='#ffffff'));L.sello(30,y-17,['cc..','.ccc'],dict(c='#24253a'))
+def paloma(pose='idle',f=0):
+    """32x32. idle 2, caminar (vuelo) 2, dano 1"""
+    lienzo(32);L=Lienzo('#14142a');g=R['gris'];vuela=pose!='idle';y=(19.4+(.5 if f else 0)) if not vuela else [17,16][f];cb=(0,.8)[f] if pose=='idle' else 0
+    if not vuela:
+        for x in(14,17):
+            for k in range(4):L.px(x,y+5+k,'#e8607a')
+            L.px(x+1,y+8,'#ff8a9c')
+    L.parte([(10,y+2,1.8),(4.4,y+4,1.5)],R['gris2'],linea='#24253a');L.parte([(11.4,y+1,3.8),(16.4,y,4.7),(19,y-2,3.9)],g,[((xx>17)&(yy>y-1),R['plata'])],linea='#24253a')
+    L.parte([(19.6,y-2.6,3.0),(21,y-7+cb,2.4)],['#1c4a4a','#2a7a68','#3fae86','#8a62c8','#c79af0'],linea=None);L.parte([(21.6,y-8.4+cb,3.2)],g,linea=None)
+    L.forma([(24,y-9.6+cb),(28.4,y-7.2+cb),(24,y-6.4+cb)],['#8a4a1c','#b8661c','#f0982c','#ffc04a','#ffe08a'],linea='#24253a')
+    if vuela and f==0:L.forma([(18,y-1),(16,y-12),(10.5,y-15),(5,y-10),(8,y-2),(12,y+2)],R['plata'],linea='#24253a',marcas=[(yy<y-9.4,R['gris2'])])
+    elif vuela:L.forma([(18,y-1),(13,y+1),(7,y+9),(10,y+11),(17,y+7),(20,y+2)],R['plata'],linea='#24253a',marcas=[(yy>y+6.6,R['gris2'])])
+    else:L.parte([(16.4,y-1,3.1),(11,y+1.2,2.9),(6,y+3.4,1.4)],R['plata'],[((np.abs(xx-11.4)<.6)|(np.abs(xx-8.4)<.6),R['gris2'])],linea='#24253a')
+    if pose=='dano':L.sello(21,y-10+cb,['k.k','.k.','k.k'],dict(k='#1a0f1c'))
+    else:L.sello(21,y-10+cb,['kkk','kok','kkk'],dict(k='#1a0f1c',o='#ff7a2a'))
     return L.listo()
+
+def girar(im,grados,suelo):
+    """Gira un cuadro (para la caída) y lo apoya en el piso"""
+    n=im.shape[0];g=Image.fromarray(im).resize((n*8,n*8),0).rotate(grados,resample=0).resize((n,n),0);a=np.array(g);ys=np.where(a[...,3].any(1))[0]
+    return np.roll(a,suelo-ys.max(),0)
+def sombra(im,suelo,alfa=85):
+    """Sombra suave en el piso, debajo del dibujo"""
+    n=im.shape[0];a=im.copy();m=im[...,3]>0;xs=np.where(m[int(n*.45):].any(0))[0]
+    if len(xs)==0:return a
+    c=(xs.min()+xs.max())/2;r=min((xs.max()-xs.min())*.46,n*.40);y,x=np.mgrid[0:n,0:n];e=(((x-c)/r)**2+((y-suelo)/(n*.045))**2<1)&~m
+    a[e]=(0,0,0,alfa);return a
+def cuadros(b):
+    """Todas las animaciones de un perro: { nombre: [imagenes] }"""
+    n=b.get('n',48);lienzo(n);s=n-2
+    o={'idle':[perro(b,'idle',f) for f in range(4)],'correr':[perro(b,'correr',f) for f in range(6)],'ataque':[perro(b,'ataque',f) for f in range(2)],'dano':[perro(b,'dano')]}
+    if b.get('jefe'):o['aullido']=[perro(b,'aullido',f) for f in range(3)]
+    d=o['dano'][0];o['muerte']=[girar(d,28,s),girar(d,95,s),girar(d,180,s)]
+    return {k:[sombra(i,s) for i in v] for k,v in o.items()}
+def cuadros_paloma():
+    o={'idle':[paloma('idle',f) for f in(0,1)],'caminar':[paloma('caminar',f) for f in(0,1)],'dano':[paloma('dano')]};d=o['dano'][0];o['muerte']=[girar(d,40,29),girar(d,110,29),girar(d,180,29)]
+    return {k:[sombra(i,30,70) for i in v] for k,v in o.items()}

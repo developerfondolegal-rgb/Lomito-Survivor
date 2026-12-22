@@ -81,7 +81,9 @@ function crearJefe(escena) {
   // v0.52: dibujo nuevo animado, como los enemigos con SPRITE 'nuevo_...'
   crearSpritesNuevos(escena); // ya corrió en GameScene.create; aquí solo por si acaso (no repite nada)
   const jefe = agregarSprite(escena, lugar.x, lugar.y, SPRITE_JEFE);
-  jefe.setScale(ESCALA_JEFE).setDepth(7);
+  const hd = personajeHD(SPRITE_JEFE);
+  jefe.setScale(hd ? 144 / hd.lado : ESCALA_JEFE) // v0.70: el dibujo nuevo mide 72 x 72 y queda en los mismos 144 px
+    .setDepth(7);
   jefe.spriteNuevo = true;   // así el daño juega 'dano' y al morir queda su animación de 'muerte' (GameScene)
   jefe.danoAnimHasta = 0;
   jefe.aullando = false;     // mientras juega 'aullido' no lo pisa otra animación
