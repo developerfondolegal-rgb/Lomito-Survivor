@@ -181,24 +181,43 @@ function leyendaTeclas(escena, lista) {
 }
 
 // Perro en grande, con el lado del farol iluminado. (x, y) = los pies.
-// Devuelve { cambiar(raza), mover(x, y), destruir(), sprite }
+// El reposo se ve con el dibujo de 96x96 (src/personajes_grandes.js) si la raza lo tiene; las demás animaciones,
+// y las razas sin versión grande, usan el de 48. El tamaño en pantalla y la línea del suelo son los mismos.
+// Devuelve { cambiar(raza), fijar(prof), destruir(), sprite }
 function perroGrande(escena, x, y, razaId, escala, conReflejo) {
   let sprite = null;
   let brillo = null;
   let reflejo = null;
+  let chica = null;   // clave del dibujo de 48
+  let grande = null;  // y del de 96, si la raza lo tiene
+  let puesta = null;  // la que se está viendo
   const crear = (id) => {
+    const lugar = sprite ? escena.children.getIndex(sprite) : -1;
     [sprite, brillo, reflejo].forEach((o) => { if (o) o.destroy(); });
     sprite = dibujarPerro(escena, x, y, id);
-    const lado = sprite.height;
-    const e = (escala * 48) / lado;
-    sprite.setOrigin(0.5, 0.95).setScale(e);
+    chica = sprite.texture.key;
+    grande = typeof crearPersonajeGrande === 'function' ? crearPersonajeGrande(escena, chica) : null;
+    if (grande) sprite.play(grande + '_idle');
+    sprite.setOrigin(0.5, 0.95);
     const clave = texturaBrillo(escena, sprite.texture.key, 'der');
-    brillo = clave ? escena.add.image(x, y, clave, 0).setOrigin(0.5, 0.95).setScale(e).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff9d45).setAlpha(0.75) : null;
-    reflejo = conReflejo ? escena.add.image(x, y, sprite.texture.key, 0).setOrigin(0.5, 0.05).setFlipY(true).setScale(e, e * 0.5).setAlpha(0.16) : null;
+    brillo = clave ? escena.add.image(x, y, clave, 0).setOrigin(0.5, 0.95).setBlendMode(Phaser.BlendModes.ADD).setTint(0xff9d45).setAlpha(0.75) : null;
+    reflejo = conReflejo ? escena.add.image(x, y, sprite.texture.key, 0).setOrigin(0.5, 0.05).setFlipY(true).setAlpha(0.16) : null;
+    // Al cambiar de raza ocupa el lugar del anterior: si no, el reflejo taparía las miniaturas
+    if (lugar >= 0) [sprite, brillo, reflejo].filter(Boolean).forEach((o, i) => escena.children.moveTo(o, lugar + i));
+    puesta = null;
     seguir();
   };
   const seguir = () => {
     if (!sprite || !sprite.active) return;
+    const anim = sprite.anims.currentAnim;
+    if (grande && anim && anim.key === chica + '_idle') sprite.play(grande + '_idle'); // volvió al reposo desde una pose de 48
+    if (sprite.texture.key !== puesta) { // cambió de dibujo (96 o 48): mismo tamaño en pantalla, y brillo y reflejo a juego
+      puesta = sprite.texture.key;
+      const e = (escala * 48) / sprite.height;
+      sprite.setScale(e);
+      if (brillo) brillo.setTexture(texturaBrillo(escena, puesta, 'der'), sprite.frame.name).setScale(e);
+      if (reflejo) reflejo.setTexture(puesta, sprite.frame.name).setScale(e, e * 0.5);
+    }
     const n = sprite.frame.name;
     if (brillo) brillo.setFrame(n).setPosition(sprite.x, sprite.y).setFlipX(sprite.flipX).setVisible(sprite.visible);
     if (reflejo) reflejo.setFrame(n).setPosition(sprite.x, sprite.y).setFlipX(sprite.flipX);

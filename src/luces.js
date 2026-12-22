@@ -220,7 +220,7 @@ function texturaBrillo(escena, clave, lado) {
         if (!lleno(x, y)) continue;
         // el primer píxel es el contorno oscuro: el brillo va en los dos siguientes
         let a = 0;
-        if (!lleno(x + s, y) || !lleno(x, y - 1)) a = 0;
+        if (!lleno(x + s, y) || !lleno(x, y - 1) || (f.cutWidth >= 96 && !lleno(x, y + 1))) a = 0; // en los perros grandes, tampoco puntos sueltos bajo las patas
         else if (!lleno(x + s * 2, y) || !lleno(x + s, y - 1)) a = 235;
         else if (!lleno(x + s * 3, y) || !lleno(x + s * 2, y - 2)) a = 120;
         else if (!lleno(x + s * 5, y - 1)) a = 45;

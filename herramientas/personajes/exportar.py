@@ -1,8 +1,9 @@
-# Crea src/personajes_hd.js con todos los personajes nuevos. Uso: python3 exportar.py
+# Crea src/personajes_hd.js (todos los personajes nuevos) y src/personajes_grandes.js (las razas jugables en grande,
+# para los menús). Uso: python3 exportar.py
 import base64, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from rig import cuadros, cuadros_paloma, cuadros_persona
+from rig import cuadros, cuadros_grandes, cuadros_paloma, cuadros_persona
 from razas import B, P
 # dibujo del juego -> (raza de razas.py, nombre que usa el juego para correr, animaciones que lleva)
 R = ['idle', 'correr', 'dano', 'ataque']
@@ -81,3 +82,33 @@ function cuadrosHD(d, nombre) {
 }
 ''')
 print(os.path.getsize(ruta) // 1024, 'KB')
+
+# Versión grande: el reposo de cada raza jugable (toda clave raza_*) al doble de detalle. Va aparte porque la partida no la usa
+grandes = {clave: codificar(cuadros_grandes(B[raza])) for clave, (raza, _, _) in DEST.items() if clave.startswith('raza_')}
+ruta = os.path.join(os.path.dirname(ruta), 'personajes_grandes.js')
+with open(ruta, 'w', encoding='utf-8') as f:
+    f.write('''// Perros jugables en 96x96, solo en reposo: los usa perroGrande (src/estilo.js) en los menús.
+// Generado por herramientas/personajes/exportar.py: no se edita a mano. Mismo formato que src/personajes_hd.js.
+''')
+    f.write('const PERSONAJES_GRANDES = {\n' + ',\n'.join("  %s: %s" % (k, json.dumps(v)) for k, v in grandes.items()) + '\n};\n')
+    f.write('''
+// Prepara el reposo en grande de una raza ('raza_quiltro') y devuelve su clave ('raza_quiltro_grande'),
+// o null si no existe o los personajes nuevos están apagados en config.js
+function crearPersonajeGrande(escena, clave) {
+  const d = CONFIG.PERSONAJES_HD !== false && PERSONAJES_GRANDES[clave];
+  if (!d) return null;
+  const grande = clave + '_grande';
+  crearTexturaHD(escena, grande, d);
+  // El reposo va a la misma velocidad que el chico. Las demás animaciones siguen en 48, pero también se encuentran
+  // con la clave grande, así quien arma el nombre desde la textura (Apuestas) no necesita saber cuál está puesta
+  RAZAS_SPRITE_ANIMS.forEach(([nombre, fps, repetir]) => {
+    if (!escena.anims.exists(clave + '_' + nombre) || escena.anims.exists(grande + '_' + nombre)) return;
+    const chica = escena.anims.get(clave + '_' + nombre);
+    const lista = cuadrosHD(d, nombre);
+    const frames = lista.length ? lista.map((i) => ({ key: grande, frame: i })) : chica.frames.map((c) => ({ key: clave, frame: c.textureFrame }));
+    escena.anims.create({ key: grande + '_' + nombre, frames, frameRate: fps, repeat: repetir });
+  });
+  return grande;
+}
+''')
+print(os.path.getsize(ruta) // 1024, 'KB (grandes)')
