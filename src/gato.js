@@ -61,7 +61,7 @@ function moverGato(escena, enemigo, ahora) {
   const perro = perroMasCercano(escena, enemigo.x, enemigo.y);
   const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
   if (ahora >= enemigo.proximoSalto && !perro.caido && ahora >= enemigo.rodeandoHasta &&
-    d >= cfg.SALTO_DISTANCIA_MIN && d <= cfg.SALTO_DISTANCIA_MAX) {
+    d >= cfg.SALTO_DISTANCIA_MIN && d <= cfg.SALTO_DISTANCIA_MAX && pedirTurno(escena, enemigo, perro)) {
     enemigo.estado = 'avisar';
     enemigo.anguloEmbestida = Phaser.Math.Angle.Between(enemigo.x, enemigo.y, perro.x, perro.y);
     enemigo.estadoHasta = ahora + cfg.SALTO_AVISO_MS;

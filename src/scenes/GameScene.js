@@ -918,6 +918,7 @@ class GameScene extends Phaser.Scene {
     this.avisos.clear();
     this.avisosSuelo.clear();
     this.brillos.clear();
+    repartirTurnos(this); // v0.76: cuántos pueden avisar un ataque a la vez (src/separacion.js)
     this.dibujarMojados(ahora);
     this.dibujarAsustados(ahora); // v0.59
 
@@ -1150,7 +1151,7 @@ class GameScene extends Phaser.Scene {
     enemigo.estado = 'acercarse';
     const perro = perroMasCercano(this, enemigo.x, enemigo.y);
     const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
-    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.AGUA_DISTANCIA_MAX) {
+    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.AGUA_DISTANCIA_MAX && pedirTurno(this, enemigo, perro)) {
       // Cerca: escobillazo. Lejos: agua. La dirección se fija ahora (el perro puede esquivar)
       enemigo.ataqueLimpia = d <= cfg.ESCOBA_DISTANCIA ? 'escoba' : 'agua';
       enemigo.estado = 'avisar';
@@ -1311,7 +1312,7 @@ class GameScene extends Phaser.Scene {
     enemigo.estado = 'acercarse';
     const perro = perroMasCercano(this, enemigo.x, enemigo.y);
     const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
-    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.CORTE_DISTANCIA) {
+    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.CORTE_DISTANCIA && pedirTurno(this, enemigo, perro)) {
       enemigo.estado = 'avisar';
       enemigo.anguloEmbestida = Phaser.Math.Angle.Between(enemigo.x, enemigo.y, perro.x, perro.y);
       enemigo.estadoHasta = ahora + cfg.CORTE_AVISO_MS;
@@ -1362,7 +1363,7 @@ class GameScene extends Phaser.Scene {
     }
     const perro = perroMasCercano(this, enemigo.x, enemigo.y);
     const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
-    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.RED_DISTANCIA) {
+    if (ahora >= enemigo.recargaHasta && !perro.caido && d <= cfg.RED_DISTANCIA && pedirTurno(this, enemigo, perro)) {
       // La dirección se fija ahora: moviéndose se esquiva
       enemigo.estado = 'avisar';
       enemigo.anguloEmbestida = Phaser.Math.Angle.Between(enemigo.x, enemigo.y, perro.x, perro.y);
@@ -1501,7 +1502,7 @@ class GameScene extends Phaser.Scene {
     if (enemigo.estado === 'acercarse') {
       const perro = perroMasCercano(this, enemigo.x, enemigo.y);
       const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
-      if (d <= cfg.DISTANCIA_EMBESTIDA) {
+      if (d <= cfg.DISTANCIA_EMBESTIDA && pedirTurno(this, enemigo, perro)) {
         // Fija la dirección ahora: el perro puede esquivar moviéndose
         enemigo.estado = 'avisar';
         enemigo.anguloEmbestida = Phaser.Math.Angle.Between(enemigo.x, enemigo.y, perro.x, perro.y);
