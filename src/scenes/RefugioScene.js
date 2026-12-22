@@ -96,7 +96,7 @@ class RefugioScene extends Phaser.Scene {
     // Al entrar: partes de tesoros nuevas (por si se ganaron sin pasar por la pantalla final), o qué hacer
     const nuevas = partesNuevasRefugio();
     if (nuevas.length) this.aviso(nuevas.length === 1 ? 'Parte nueva: ' + nuevas[0].nombre + ' de ' + nuevas[0].adorno : 'Tienes ' + nuevas.length + ' partes de tesoros nuevas. Míralas en Adornar');
-    else if (!PIEZAS_REFUGIO.some((p) => etapaPieza(p.id) > 0)) this.aviso('La casona está botada. Toca una pieza para arreglarla');
+    else if (!PIEZAS_REFUGIO.some((p) => etapaPieza(p.id) > 0)) this.aviso('La casona está abandonada. Toca una pieza para arreglarla');
     this.cameras.main.fadeIn(220, 11, 13, 32);
   }
 
