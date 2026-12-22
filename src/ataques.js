@@ -1164,7 +1164,7 @@ function limpiarAtaques(escena) {
 
 // Ladridos "guau-guau" de la jauría (sonido del navegador, sin archivos)
 function tocarLadridos(escena) {
-  const volumen = CONFIG.CURAO.BOCINA_VOLUMEN || 0;
+  const volumen = efectosActivados() ? CONFIG.CURAO.BOCINA_VOLUMEN || 0 : 0; // v0.69: respeta el parlante
   const ctx = escena.sound && escena.sound.context;
   if (volumen <= 0 || !ctx) return;
   try {
@@ -1193,7 +1193,7 @@ function tocarLadridos(escena) {
 // Bocina "piii-piii" hecha con el sonido del navegador (no necesita archivos).
 // Si el navegador no deja sonar (o el volumen es 0), no pasa nada.
 function tocarBocina(escena, veces) {
-  const volumen = CONFIG.CURAO.BOCINA_VOLUMEN || 0;
+  const volumen = efectosActivados() ? CONFIG.CURAO.BOCINA_VOLUMEN || 0 : 0; // v0.69: respeta el parlante
   const ctx = escena.sound && escena.sound.context;
   if (volumen <= 0 || !ctx) return;
   try {

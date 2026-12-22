@@ -455,6 +455,7 @@ function ladridoFuerte(escena, nv) {
     escena.danarEnemigo(en, d.dano);
   });
   escena.marcarAtaqueVisual();
+  sonido(escena, 'ladrido', { tono: 0.75 });
 
   // Dos anillos rojos que se expanden y un temblor chico
   [0, 90].forEach((retraso, i) => {

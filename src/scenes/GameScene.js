@@ -245,6 +245,7 @@ class GameScene extends Phaser.Scene {
       actualizarCamaraCoop(this, true);
       this.actualizarHUD();
     }
+    iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
   }
 
   update(time, delta) {
@@ -289,7 +290,9 @@ class GameScene extends Phaser.Scene {
       return;
     }
 
+    if (enPausaDeGolpe(this, delta)) return; // v0.69: pausa mínima en los golpes fuertes (src/impacto.js)
     this.tiempoSobrevivido += delta;
+    actualizarImpacto(this, delta);          // v0.69: números de daño y pedacitos
 
     this.cargarPoder(delta);
 
@@ -305,18 +308,20 @@ class GameScene extends Phaser.Scene {
       rugirChow(this);
     }
 
+    // Teclas de prueba: solo con ?prueba=1 en la dirección (MODO_PRUEBA, src/config.js)
+    const prueba = (tecla) => MODO_PRUEBA && Phaser.Input.Keyboard.JustDown(tecla);
     // Modo de prueba: un enemigo de cada tipo cerca del perro
-    if (Phaser.Input.Keyboard.JustDown(this.teclaT)) {
+    if (prueba(this.teclaT)) {
       this.partidaDePrueba = true;
       this.modoPrueba();
     }
     // Modo de prueba: un objeto de cada rareza cerca del perro
-    if (Phaser.Input.Keyboard.JustDown(this.teclaY)) {
+    if (prueba(this.teclaY)) {
       this.partidaDePrueba = true;
       this.pruebaObjetos();
     }
     // Modo de prueba: subir 5 niveles de golpe (salen las cartas)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaU)) {
+    if (prueba(this.teclaU)) {
       this.partidaDePrueba = true;
       this.nivel += 5;
       this.nivelesPendientes += 5;
@@ -324,38 +329,38 @@ class GameScene extends Phaser.Scene {
       if (this.eligiendo) return;
     }
     // Modo de prueba: el jefe aparece al tiro (si no hay uno vivo)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaJ) && !this.jefeVivo() && !this.amaneciendo) {
+    if (prueba(this.teclaJ) && !this.jefeVivo() && !this.amaneciendo) {
       this.partidaDePrueba = true;
       this.aparecerJefe();
     }
     // Modo de prueba: el reloj de la noche salta 1 minuto
-    if (Phaser.Input.Keyboard.JustDown(this.teclaK) && !this.amaneciendo) {
+    if (prueba(this.teclaK) && !this.amaneciendo) {
       this.partidaDePrueba = true;
       this.tiempoSobrevivido += 60000;
       this.textoFlotante('+1 minuto (prueba)', '#b3e5fc');
     }
     // Modo de prueba: una zona especial de cada tipo cerca del perro
-    if (Phaser.Input.Keyboard.JustDown(this.teclaZ) && !this.amaneciendo) {
+    if (prueba(this.teclaZ) && !this.amaneciendo) {
       this.partidaDePrueba = true;
       pruebaZonas(this);
     }
     // Modo de prueba: empieza un desafío al azar
-    if (Phaser.Input.Keyboard.JustDown(this.teclaX) && !this.amaneciendo) {
+    if (prueba(this.teclaX) && !this.amaneciendo) {
       this.partidaDePrueba = true;
       pruebaDesafio(this);
     }
     // Modo de prueba: un ultra raro coleccionable al azar cerca del perro
-    if (Phaser.Input.Keyboard.JustDown(this.teclaC)) {
+    if (prueba(this.teclaC)) {
       this.partidaDePrueba = true;
       pruebaUltra(this);
     }
     // Modo de prueba: el curao al volante viene al tiro (src/ataques.js)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaV) && !this.amaneciendo) {
+    if (prueba(this.teclaV) && !this.amaneciendo) {
       if (curaoDelMapa(this)) this.partidaDePrueba = true; // v0.64: en la Terminal solo sale el aviso
       pruebaCurao(this);
     }
     // v0.64: modo de prueba: un bus loco por el carril más cercano (src/terminal_buses.js)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaB)) {
+    if (prueba(this.teclaB)) {
       if (this.busesTerminal) {
         this.partidaDePrueba = true;
         pruebaBusTerminal(this);
@@ -364,7 +369,7 @@ class GameScene extends Phaser.Scene {
       }
     }
     // v0.65: modo de prueba: una multitud por el pasillo más cercano (src/terminal_gente.js)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaH)) {
+    if (prueba(this.teclaH)) {
       if (this.genteTerminal) {
         this.partidaDePrueba = true;
         pruebaGenteTerminal(this);
@@ -373,7 +378,7 @@ class GameScene extends Phaser.Scene {
       }
     }
     // Modo de prueba: la jauría viene al tiro (src/ataques.js)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaE) && !this.amaneciendo) {
+    if (prueba(this.teclaE) && !this.amaneciendo) {
       this.partidaDePrueba = true;
       pruebaJauria(this);
     }
@@ -384,6 +389,7 @@ class GameScene extends Phaser.Scene {
     this.moverPerro();
     if (this.coop) moverJugador2(this, delta); // J2 y la correa (src/coop.js)
     this.moverEnemigos();
+    aplicarRetrocesos(this);     // v0.69: el mordido retrocede un poco (src/impacto.js)
     this.moverAguasJabon(delta);  // v0.30: agua jabonosa del limpiavidrios
     this.moverRedes(delta);       // v0.32: red del Personal de la Perrera
     moverBotellas(this, delta);   // v0.37: botellas del borracho (src/borracho.js)
@@ -473,7 +479,7 @@ class GameScene extends Phaser.Scene {
 
     // Parpadeo mientras es invulnerable (cooperativo: medio transparente si está caído)
     const invulnerable = this.tiempoSobrevivido < this.invulnerableHasta;
-    this.perro.setAlpha(this.perro.caido ? 0.45 : invulnerable ? 0.5 : 1);
+    this.perro.setAlpha(this.perro.caido ? 0.45 : invulnerable ? CONFIG.IMPACTO.INVULNERABLE_ALFA : 1);
 
     // Cooperativo: cámara compartida e indicadores P1 / P2 (src/coop.js)
     if (this.coop) {
@@ -510,6 +516,7 @@ class GameScene extends Phaser.Scene {
       if (primera) {
         this.mostrarAvisoGrande(nombre, 'Sobrevive hasta las ' + horaDeLaNoche(duracionNocheMs()), '#b3e5fc');
       } else if (nombre) {
+        sonido(this, 'aviso');
         this.mostrarAvisoGrande(nombre, '¡La noche se pone más peligrosa!', '#ffcc80');
       }
       if (!primera && CONFIG.APUESTAS.EN_CAMBIO_DE_FASE) this.abrirRincon();
@@ -564,6 +571,7 @@ class GameScene extends Phaser.Scene {
     this.jefeDerrotado = false;   // si aparece otro con la tecla J, hay que derrotarlo también
     this.jefeAparecidoEn = this.tiempoSobrevivido;
     this.jefe = crearJefe(this);
+    sonido(this, 'jefe');
     this.mostrarAvisoGrande('¡' + NOMBRE_JEFE + '!', 'Un perro enorme llegó a ' + buscarMapa(this.mapaId).lugar, '#ff5252'); // "lugar" en src/mapas.js
     this.cameras.main.shake(400, 0.008);
   }
@@ -787,6 +795,7 @@ class GameScene extends Phaser.Scene {
   moverPerro() {
     this.moverPerroSinAnimar();
     const v = this.perro.body.velocity;
+    if (this.vidaAnterior !== undefined && this.vida < this.vidaAnterior) sonido(this, 'dano'); // v0.69: cualquier golpe
     if (claveSpriteRaza(this.razaId)) {
       // v0.23: sprites nuevos (src/razas_sprites.js). Daño: cuando baja la vida (cualquier golpe);
       // ataque: al morder o ladrar
@@ -795,6 +804,7 @@ class GameScene extends Phaser.Scene {
       this.vidaAnterior = this.vida;
       animarPerroRaza(this.perro, v.x, v.y, ahora < (this.danoVisualHasta || 0), ahora < (this.ataqueVisualHasta || 0));
     } else {
+      this.vidaAnterior = this.vida;
       animarCaminar(this.perro, v.x, v.y);
     }
   }
@@ -1539,6 +1549,7 @@ class GameScene extends Phaser.Scene {
 
   iniciarSprint() {
     this.direccionSprint = this.ultimaDireccion.clone();
+    sonido(this, 'sprint');
     this.sprintHasta = this.tiempoSobrevivido + this.base.SPRINT_DURACION_MS + bonusArbol(this, 'SPRINT_DURACION_MS') +
       sprintExtraEvolucion(this); // Embestida de galgo (src/ataques.js)
     this.poderCarga = 0;
@@ -1811,6 +1822,7 @@ class GameScene extends Phaser.Scene {
     if (!elite) return;
 
     const nombre = (ENEMIGOS.find((e) => e.id === tipo) || { nombre: tipo }).nombre;
+    sonido(this, 'aviso');
     this.mostrarAviso('¡Apareció un élite: ' + nombre + '!', '#ffd54f');
   }
 
@@ -1894,9 +1906,12 @@ class GameScene extends Phaser.Scene {
   danarEnemigo(enemigo, dano, ajeno) {
     if (!enemigo.active) return;
     if (!ajeno) dano *= this.multDanoJugador();
-    enemigo.vida -= danoContraMarcado(this, enemigo, dano); // Aullido rastreador: los marcados reciben más
+    const danoReal = danoContraMarcado(this, enemigo, dano); // Aullido rastreador: los marcados reciben más
+    enemigo.vida -= danoReal;
+    impactoDano(this, enemigo, danoReal); // v0.69: número, chispas y sonido (src/impacto.js)
 
     if (enemigo.vida <= 0) {
+      impactoMuerte(this, enemigo); // v0.69
       // v0.29: los dibujos nuevos dejan un "cadáver" con la animación de muerte;
       // los huesos y el objeto caen recién cuando termina (ver soltarAlMorir)
       const cadaver = enemigo.spriteNuevo ? this.cadaverEnemigo(enemigo) : null;
@@ -2007,7 +2022,10 @@ class GameScene extends Phaser.Scene {
       .slice(0, cuantos)
       .map((o) => o.enemigo);
     if (lebrel && objetivos.length > 0) this.lebrelListo = false;
-    if (objetivos.length > 0) this.marcarAtaqueVisual();
+    if (objetivos.length > 0) {
+      this.marcarAtaqueVisual();
+      sonido(this, 'mordida');
+    }
     const berserker = this.enBerserker();
 
     objetivos.forEach((objetivo, i) => {
@@ -2044,7 +2062,15 @@ class GameScene extends Phaser.Scene {
       this.mostrarMordida(objetivo, fuerte, critico);
       const ox = objetivo.x;
       const oy = objetivo.y;
+      // v0.69: impacto de la mordida (src/impacto.js): número amarillo si es fuerte o crítica y retroceso
+      const golpazo = fuerte || critico;
+      this.golpeDeMordida = true;
+      this.golpeFuerte = golpazo;
+      if (golpazo) sonido(this, 'critico');
       this.danarEnemigo(objetivo, dano);
+      this.golpeDeMordida = false;
+      this.golpeFuerte = false;
+      impactoMordida(this, objetivo, golpazo);
 
       // Evoluciones (src/ataques.js): Mordida callejera (rebota) y Agarre de pitbull
       reboteMordida(this, ox, oy, objetivo, dano);
@@ -2090,6 +2116,7 @@ class GameScene extends Phaser.Scene {
   ladrar(opciones) {
     const op = opciones || {};
     this.marcarAtaqueVisual();
+    sonido(this, 'ladrido');
     const radio = op.radio || this.radioLadrido();
     const dano = op.dano || this.danoLadrido();
 
@@ -2147,6 +2174,7 @@ class GameScene extends Phaser.Scene {
 
       if (d <= distanciaRecoger) {
         hueso.destroy();
+        sonidoHueso(this);
         // Placa de identificación y Cascabel: más experiencia por hueso
         this.ganarXP(this.xpPorHueso());
         return;
@@ -2265,6 +2293,7 @@ class GameScene extends Phaser.Scene {
       if (this.vida >= this.vidaMax) return;
       if (Phaser.Math.Distance.Between(this.perro.x, this.perro.y, comida.x, comida.y) <= alcance) {
         comida.destroy();
+        sonido(this, 'comer');
         // Zapatilla perdida: cura más. Árbol (Estómago de fierro): cura un % más
         const cura = (CONFIG.COMIDA_CURA + bonusColeccion('zapatilla', 'COMIDA_CURA')) * (1 + bonusArbol(this, 'COMIDA') + bonusArbol(this, 'LENGUA_COMIDA')); // v0.35: Lengua azul
         this.curar(Math.round(cura), '#9ccc65');
@@ -2418,6 +2447,7 @@ class GameScene extends Phaser.Scene {
     const rareza = buscarRareza(rarezaId);
     const cfgRareza = CONFIG.RAREZAS[rareza.id] || { SUBE: 1 };
     const max = CONFIG.OBJETO_NIVEL_MAX;
+    sonido(this, 'objeto');
 
     // v0.21: nunca una recompensa inútil. La bolsa de huesitos, un objeto que ya está al
     // máximo o uno que no cabe en el inventario se cambian por huesitos.
@@ -2949,6 +2979,8 @@ class GameScene extends Phaser.Scene {
     this.gameOver = true;
     cerrarEfectosV2(this);        // v0.67: si la explosión de la carta seguía encima del juego
     pararMusica();                // v0.42: fade out de la música (src/musica.js)
+    limpiarImpacto(this);         // v0.69 (src/impacto.js)
+    sonido(this, victoria ? 'victoria' : 'derrota');
     this.avisosJefe.clear();
     dibujarBarraJefe(this, null);
     dibujarBarraTripaSeca(this, null); // v0.33

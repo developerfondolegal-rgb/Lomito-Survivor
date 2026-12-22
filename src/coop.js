@@ -379,7 +379,7 @@ function actualizarJugador2(escena, delta) {
     escena.dibujarJaula();
     escena.dibujarEscudo();
     const invulnerable = escena.tiempoSobrevivido < escena.invulnerableHasta;
-    escena.perro.setAlpha(caido ? 0.45 : invulnerable ? 0.5 : 1);
+    escena.perro.setAlpha(caido ? 0.45 : invulnerable ? CONFIG.IMPACTO.INVULNERABLE_ALFA : 1);
   });
   // Las cartas de los huesos que juntó J2 se muestran ahora (elige el del turno)
   if (escena.nivelesPendientes > 0 && !escena.eligiendo && !escena.gameOver) escena.mostrarCartas();

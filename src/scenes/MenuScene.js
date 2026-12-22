@@ -304,7 +304,7 @@ class MenuScene extends Phaser.Scene {
     if (Phaser.Input.Keyboard.JustDown(this.teclaRanking)) this.scene.start('RankingScene');
     if (Phaser.Input.Keyboard.JustDown(this.teclaApodo)) pedirApodo(true);
     if (Phaser.Input.Keyboard.JustDown(this.teclaComoJugar)) this.scene.start('ComoJugarScene');    // Modo de prueba: H da huesitos guardados (cuánto, en CONFIG.HUESITOS.PRUEBA_TECLA_H)
-    if (Phaser.Input.Keyboard.JustDown(this.teclaH)) {
+    if (MODO_PRUEBA && Phaser.Input.Keyboard.JustDown(this.teclaH)) {
       sumarHuesitos(CONFIG.HUESITOS.PRUEBA_TECLA_H);
       this.actualizarHuesitos();
       const t = this.add.text(14 + this.margenExtra, 36 + this.margenExtra / 2, '+' + CONFIG.HUESITOS.PRUEBA_TECLA_H + ' (prueba)', {

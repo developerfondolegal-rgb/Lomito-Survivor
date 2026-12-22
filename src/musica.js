@@ -211,6 +211,16 @@ function musicaEnPausa(pausada) {
   if (MUSICA.sonido) MUSICA.sonido.setVolumen(volumenMusica(MUSICA.sonido.clave));
 }
 
+// v0.69: el parlante da la vuelta: música y efectos → solo efectos → silencio.
+// Devuelve el texto del estado nuevo.
+function cambiarSonido() {
+  if (MUSICA.activada && efectosActivados()) { cambiarMusicaActivada(); return 'Solo efectos'; }
+  if (efectosActivados()) { activarEfectos(false); return 'Silencio'; }
+  activarEfectos(true);
+  if (!MUSICA.activada) cambiarMusicaActivada();
+  return 'Música y efectos';
+}
+
 function cambiarMusicaActivada() {
   MUSICA.activada = !MUSICA.activada;
   try { localStorage.setItem(MUSICA_CFG.CLAVE_GUARDADO, MUSICA.activada ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
@@ -235,7 +245,8 @@ function botonMusica(escena, x, y, lado) {
   const pintar = (encima) => {
     g.clear();
     marcoPixel(g, x - L / 2, y - L / 2, L, L, encima ? 0xffffff : 0xffd54f, encima ? 0x4a3a2a : 0x2b2333);
-    const c = MUSICA.activada ? 0xffe082 : 0x9e9e9e;
+    const suena = MUSICA.activada || efectosActivados();
+    const c = suena ? 0xffe082 : 0x9e9e9e;
     const p = L / 15; // "píxel" del dibujo
     const ox = x - 5 * p;
     const oy = y - 4 * p;
@@ -243,12 +254,14 @@ function botonMusica(escena, x, y, lado) {
     g.fillRect(ox, oy + 2.5 * p, 2 * p, 3 * p);          // cuerpo
     g.fillRect(ox + 2 * p, oy + 1.5 * p, 1 * p, 5 * p);   // cono
     g.fillRect(ox + 3 * p, oy + 0.5 * p, 1 * p, 7 * p);
-    if (MUSICA.activada) { // ondas
+    if (suena) { // ondas (una sola = solo efectos)
       g.fillRect(ox + 5.5 * p, oy + 3 * p, 1 * p, 2 * p);
+    }
+    if (MUSICA.activada) {
       g.fillRect(ox + 7 * p, oy + 1.5 * p, 1 * p, 1.5 * p);
       g.fillRect(ox + 7 * p, oy + 5 * p, 1 * p, 1.5 * p);
       g.fillRect(ox + 8 * p, oy + 3 * p, 1 * p, 2 * p);
-    } else { // X roja
+    } else if (!suena) { // X roja
       g.fillStyle(0xff5252, 1);
       for (let i = 0; i < 4; i++) {
         g.fillRect(ox + 5.5 * p + i * p, oy + 2 * p + i * p, p, p);
@@ -263,8 +276,11 @@ function botonMusica(escena, x, y, lado) {
   zona.on('pointerout', () => pintar(false));
   zona.on('pointerdown', (pointer, lx, ly, evento) => {
     if (evento && evento.stopPropagation) evento.stopPropagation(); // no cuenta como toque del juego
-    cambiarMusicaActivada();
+    const estado = cambiarSonido();
     pintar(!pointer.wasTouch);
+    if (!escena.pausado) { // en pausa los avisos quedarían congelados
+      avisoBreve(escena, Phaser.Math.Clamp(x, 100, escena.scale.width - 100), y + (y > escena.scale.height / 2 ? -40 : 40), estado).setScrollFactor(0);
+    }
   });
   return [g, zona];
 }

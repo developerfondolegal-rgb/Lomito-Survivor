@@ -758,7 +758,7 @@ function pestanaDesafios(escena, capa, area) {
     else if (e.jefeVivo()) espera = 'Mientras el jefe está vivo no hay desafíos.';
     else espera = 'El próximo llega en ' + e.formatearTiempo(Math.max(0, e.proximoDesafio - e.tiempoSobrevivido)) + '.';
     capa.push(textoPausa(e, x + 12, y, 'Ninguno por ahora', 18, '#cfd8dc', true));
-    capa.push(textoPausa(e, x + 12, y + 28, espera + '  (tecla X: empezar uno de prueba)', 13, '#b0bec5', false, anchoCol - 24));
+    capa.push(textoPausa(e, x + 12, y + 28, espera + (MODO_PRUEBA ? '  (tecla X: empezar uno de prueba)' : ''), 13, '#b0bec5', false, anchoCol - 24));
   }
 
   // Completados en esta partida
@@ -800,7 +800,7 @@ function pestanaDesafios(escena, capa, area) {
     if (aqui) capa.push(textoPausa(e, x + anchoCol - 10, y - 16, 'ESTÁS AQUÍ', 13, '#9ccc65', true).setOrigin(1, 0));
     y += paso;
   });
-  capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#8a8a99'));
+  if (MODO_PRUEBA) capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#8a8a99'));
 }
 
 // ---------------- Pestaña "Colección" ----------------
@@ -845,5 +845,5 @@ function pestanaColeccion(escena, capa, area) {
       12, tiene ? '#c5e1a5' : '#6d6d80', false, anchoCol - 66));
   });
   capa.push(textoPausa(e, area.x, area.y + 20,
-    'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#8a8a99'));
+    (MODO_PRUEBA ? 'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   ' : '') + 'El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#8a8a99'));
 }

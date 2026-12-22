@@ -7,7 +7,11 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.68';
+const VERSION_JUEGO = '0.69';
+
+// Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan si la dirección
+// termina en ?prueba=1. Así nadie las aprieta sin querer en una partida normal.
+const MODO_PRUEBA = /[?&]prueba=1(&|$)/.test(window.location.search);
 
 const CONFIG = {
   // Tamaño del mapa que se está jugando (en píxeles).
@@ -2272,6 +2276,120 @@ const CONFIG = {
     OJOS_MASCOTA: {},                                            // por raza: [x, y, separación, radio] en px del sprite (vacío = sin ojos encima)
     OJOS_MASCOTA_TOPE: 3,                                         // la pupila se mueve como mucho 3 px hacia la carta en foco
     FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
+  },
+
+  // ---------------------------------------------------------------
+  //  IMPACTO (v0.69, src/impacto.js): que los golpes se sientan
+  // ---------------------------------------------------------------
+  IMPACTO: {
+    // Contorno claro del perro, para no perderlo entre los enemigos
+    CONTORNO_ACTIVO: true,
+    CONTORNO_COLOR: 0xfff3c4,     // en cooperativo se usan COOP.COLOR_J1 y COLOR_J2
+    POCA_VIDA: 0.25,              // con esta parte de la vida o menos, el contorno parpadea en rojo
+    INVULNERABLE_ALFA: 0.75,      // transparencia del perro justo después de un golpe (antes 0.5: se perdía)
+
+    // Números de daño
+    NUMEROS_ACTIVOS: true,
+    NUMEROS_MAX: 40,              // cuántos se ven a la vez (si no caben, se reemplaza el más viejo)
+    NUMEROS_MAX_MOVIL: 16,
+    NUMEROS_LIMITAR_DESDE: 9,     // con más números que esto a la vez, solo sale 1 de cada 3 (los críticos salen siempre)
+    NUMERO_MS: 650,               // cuánto dura cada uno
+    NUMERO_JUNTAR_MS: 200,        // golpes al mismo enemigo dentro de este tiempo se suman en un número
+
+    // Chispas y pedacitos
+    PEDAZOS_ACTIVOS: true,
+    PEDAZOS_MAX: 120,
+    PEDAZOS_MAX_MOVIL: 40,
+    PEDAZO_MS: 380,
+
+    // Retroceso del enemigo mordido (px por segundo y cuánto dura). 0 = sin retroceso.
+    // Con 150 y 90 retrocede unos 13 px.
+    RETROCESO: 150,
+    RETROCESO_MS: 90,
+
+    // Pausa mínima del juego en golpes fuertes (0 = sin pausa)
+    PAUSA_CRITICO_MS: 40,
+    PAUSA_GRANDE_MS: 90,          // al derrotar un élite, mini jefe o jefe
+    PAUSA_CADA_MS: 500            // tiempo mínimo entre dos pausas de crítico
+  },
+
+  // ---------------------------------------------------------------
+  //  SONIDOS (v0.69, src/sonidos.js): efectos de la partida
+  //  VOL: volumen de cada uno · ESPERA: ms mínimos entre dos iguales
+  //  VARIACION: 0.1 = el tono cambia hasta 10% cada vez
+  //  IMPORTANTE: suena aunque ya haya muchos sonando
+  //  NOTAS: tipo de onda, de → a (tono en Hz), dura e inicio (segundos), vol, filtro (0 a 1 = más apagado)
+  // ---------------------------------------------------------------
+  SONIDOS: {
+    VOLUMEN: 0.35,                // volumen general de los efectos (0 = sin efectos)
+    VOCES_MAXIMAS: 10,            // cuántos pueden sonar a la vez
+    RACHA_HUESOS_MS: 450,         // huesos seguidos dentro de este tiempo suenan cada vez más agudos
+    RACHA_HUESOS_MAX: 12,         // hasta cuánto sube (12 = una octava)
+    EFECTOS: {
+      mordida: { VOL: 0.55, ESPERA: 70, VARIACION: 0.12, NOTAS: [
+        { tipo: 'ruido', dura: 0.05, vol: 0.9, filtro: 0.55 },
+        { tipo: 'cuadrada', de: 300, a: 110, dura: 0.07, vol: 0.45, filtro: 0.5 },
+        { tipo: 'ruido', dura: 0.04, inicio: 0.045, vol: 0.6, filtro: 0.3 }] },
+      critico: { VOL: 0.7, ESPERA: 90, VARIACION: 0.06, NOTAS: [
+        { tipo: 'ruido', dura: 0.12, vol: 0.8, filtro: 0.6 },
+        { tipo: 'cuadrada', de: 520, a: 90, dura: 0.14, vol: 0.5, filtro: 0.3 },
+        { tipo: 'triangulo', de: 1300, a: 1900, dura: 0.1, inicio: 0.02, vol: 0.4 }] },
+      golpe: { VOL: 0.3, ESPERA: 90, VARIACION: 0.15, NOTAS: [
+        { tipo: 'ruido', dura: 0.05, vol: 0.7, filtro: 0.7 },
+        { tipo: 'triangulo', de: 220, a: 90, dura: 0.07, vol: 0.9 }] },
+      muerte: { VOL: 0.42, ESPERA: 60, VARIACION: 0.15, NOTAS: [
+        { tipo: 'cuadrada', de: 420, a: 70, dura: 0.16, vol: 0.45, filtro: 0.4 },
+        { tipo: 'ruido', dura: 0.12, vol: 0.5, filtro: 0.6 }] },
+      muerteGrande: { VOL: 0.9, ESPERA: 200, IMPORTANTE: true, NOTAS: [
+        { tipo: 'ruido', dura: 0.55, vol: 0.9, filtro: 0.8 },
+        { tipo: 'cuadrada', de: 300, a: 38, dura: 0.5, vol: 0.5, filtro: 0.4 },
+        { tipo: 'triangulo', de: 660, a: 660, dura: 0.14, inicio: 0.3, vol: 0.5 },
+        { tipo: 'triangulo', de: 990, a: 990, dura: 0.3, inicio: 0.42, vol: 0.5 }] },
+      hueso: { VOL: 0.3, ESPERA: 35, NOTAS: [
+        { tipo: 'triangulo', de: 660, a: 700, dura: 0.05, vol: 0.8 },
+        { tipo: 'triangulo', de: 990, a: 990, dura: 0.09, inicio: 0.035, vol: 0.8 }] },
+      dano: { VOL: 0.8, ESPERA: 150, VARIACION: 0.08, IMPORTANTE: true, NOTAS: [
+        { tipo: 'sierra', de: 760, a: 330, dura: 0.17, vol: 0.45, filtro: 0.45 },
+        { tipo: 'ruido', dura: 0.08, vol: 0.6, filtro: 0.7 }] },
+      comer: { VOL: 0.6, ESPERA: 80, NOTAS: [
+        { tipo: 'ruido', dura: 0.05, vol: 0.7, filtro: 0.4 },
+        { tipo: 'ruido', dura: 0.05, inicio: 0.09, vol: 0.7, filtro: 0.4 },
+        { tipo: 'triangulo', de: 520, a: 780, dura: 0.14, inicio: 0.16, vol: 0.6 }] },
+      objeto: { VOL: 0.5, ESPERA: 80, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 523, dura: 0.1, vol: 0.4, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 659, dura: 0.1, inicio: 0.07, vol: 0.4, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 784, dura: 0.22, inicio: 0.14, vol: 0.4, filtro: 0.3 }] },
+      ultra: { VOL: 0.7, ESPERA: 300, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 523, dura: 0.12, vol: 0.35, filtro: 0.2 },
+        { tipo: 'cuadrada', de: 659, dura: 0.12, inicio: 0.09, vol: 0.35, filtro: 0.2 },
+        { tipo: 'cuadrada', de: 784, dura: 0.12, inicio: 0.18, vol: 0.35, filtro: 0.2 },
+        { tipo: 'cuadrada', de: 1047, dura: 0.5, inicio: 0.27, vol: 0.35, filtro: 0.2 },
+        { tipo: 'triangulo', de: 1568, dura: 0.5, inicio: 0.33, vol: 0.4 }] },
+      ladrido: { VOL: 0.6, ESPERA: 120, VARIACION: 0.08, NOTAS: [
+        { tipo: 'sierra', de: 330, a: 170, dura: 0.12, vol: 0.6, filtro: 0.55 },
+        { tipo: 'ruido', dura: 0.06, vol: 0.4, filtro: 0.6 },
+        { tipo: 'sierra', de: 380, a: 160, dura: 0.14, inicio: 0.13, vol: 0.6, filtro: 0.55 }] },
+      sprint: { VOL: 0.55, ESPERA: 120, NOTAS: [
+        { tipo: 'ruido', dura: 0.28, vol: 0.7, filtro: 0.75 },
+        { tipo: 'triangulo', de: 240, a: 880, dura: 0.2, vol: 0.4 }] },
+      aviso: { VOL: 0.5, ESPERA: 400, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 440, dura: 0.14, vol: 0.4, filtro: 0.4 },
+        { tipo: 'cuadrada', de: 349, dura: 0.3, inicio: 0.15, vol: 0.4, filtro: 0.4 }] },
+      jefe: { VOL: 0.9, ESPERA: 400, IMPORTANTE: true, NOTAS: [
+        { tipo: 'sierra', de: 130, a: 52, dura: 1.0, vol: 0.6, filtro: 0.6 },
+        { tipo: 'sierra', de: 98, a: 41, dura: 1.0, inicio: 0.05, vol: 0.5, filtro: 0.6 },
+        { tipo: 'ruido', dura: 0.7, vol: 0.4, filtro: 0.85 }] },
+      victoria: { VOL: 0.7, ESPERA: 500, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 523, dura: 0.18, vol: 0.35, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 659, dura: 0.18, inicio: 0.15, vol: 0.35, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 784, dura: 0.18, inicio: 0.3, vol: 0.35, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 1047, dura: 0.8, inicio: 0.45, vol: 0.35, filtro: 0.3 },
+        { tipo: 'triangulo', de: 262, dura: 0.9, inicio: 0.45, vol: 0.5 }] },
+      derrota: { VOL: 0.7, ESPERA: 500, IMPORTANTE: true, NOTAS: [
+        { tipo: 'triangulo', de: 392, a: 370, dura: 0.3, vol: 0.6 },
+        { tipo: 'triangulo', de: 311, a: 294, dura: 0.3, inicio: 0.25, vol: 0.6 },
+        { tipo: 'triangulo', de: 262, a: 175, dura: 0.8, inicio: 0.5, vol: 0.7 }] }
+    }
   },
 
   // ---------------------------------------------------------------

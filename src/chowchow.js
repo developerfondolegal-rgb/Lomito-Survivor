@@ -68,7 +68,7 @@ function rugirChow(escena) {
 
 // Gruñido grave hecho con el sonido del navegador (como la bocina del curao, src/ataques.js)
 function tocarRugido(escena) {
-  const volumen = escena.base.RUGIDO_VOLUMEN || 0;
+  const volumen = efectosActivados() ? escena.base.RUGIDO_VOLUMEN || 0 : 0; // v0.69: respeta el parlante
   const ctx = escena.sound && escena.sound.context;
   if (volumen <= 0 || !ctx) return;
   try {

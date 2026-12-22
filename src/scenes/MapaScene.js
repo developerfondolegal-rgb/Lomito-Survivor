@@ -50,7 +50,7 @@ class MapaScene extends Phaser.Scene {
     this.textoAviso = this.add.text(w / 2, h - 62 - e / 2, '', {
       fontFamily: FUENTE, fontSize: '15px', color: '#ffab91', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
     }).setOrigin(0.5);
-    if (!modoTactil() && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
+    if (MODO_PRUEBA && !modoTactil() && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
       this.add.text(w - 10, 6, 'Prueba: U desbloquea todos los mapas (no van al ranking)', {
         fontFamily: FUENTE, fontSize: '11px', color: '#777777'
       }).setOrigin(1, 0);
@@ -87,7 +87,7 @@ class MapaScene extends Phaser.Scene {
     if (J(this.cursors.right) || J(this.teclaD)) this.mover(1);
     if (J(this.teclaEnter) || J(this.teclaEspacio)) this.jugar(this.indice);
     if (J(this.teclaEsc)) this.scene.start('MenuScene');
-    if (J(this.teclaU) && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
+    if (MODO_PRUEBA && J(this.teclaU) && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
       desbloquearTodosPrueba();
       this.scene.restart({ ...this.datosRazas(), aviso: 'Prueba: todos los mapas desbloqueados (no van al ranking)' });
       return;

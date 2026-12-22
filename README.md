@@ -2,7 +2,9 @@
 
 Juego 2D con vista desde arriba (estilo Vampire Survivors). Controlas a un perro callejero que debe sobrevivir una noche en una plaza.
 
-Versión actual: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
+Versión actual: **v0.69** — efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
+
+Versiones anteriores: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
 
 **Meta:** sobrevive la noche (de 22:00 a 06:00, 10 minutos de juego) y derrota al **Jefe de la Plaza**. Si lo logras, amanece y ganas.
 
@@ -68,6 +70,7 @@ Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión tácti
 | Árbol: elegir mejora / raza / comprar / reiniciar / volver | flechas · **Q** / **E** o **1**-**4** · **Enter** o **Espacio** · **R** (Enter confirma, Esc cancela) · **Esc** o **G** |
 | Volver del Álbum a la pantalla de inicio | **Esc** o **A** (o el botón Volver) |
 | Modo de prueba: +100 huesitos guardados (pantalla de inicio) | **H** |
+| Sonido: música y efectos → solo efectos → silencio | botón del **parlante** |
 | Mover al perro | **W A S D** o **flechas** |
 | Sprint (solo Galgo) | **Espacio** |
 | Pausa (abrir y cerrar el menú) | **P** o **Esc** |
@@ -98,6 +101,8 @@ Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión tácti
 No hay botón para atacar: el perro muerde solo.
 
 ### Modo de prueba (teclas T, Y, U, J, K, Z, X, C, V y E; U en la pantalla de mapas)
+
+**Desde v0.69 estas teclas (y la H del inicio) solo funcionan si abres el juego con `?prueba=1` al final de la dirección**, por ejemplo `https://lomito-survivor.vercel.app/?prueba=1` o `index.html?prueba=1`. Sin eso no hacen nada, para que nadie las apriete sin querer.
 
 - **T**: aparece un enemigo de cada tipo en un círculo alrededor del perro (la Manada aparece como grupo completo). Sirve para ver cómo se mueve cada enemigo sin esperar minutos. Estos enemigos **no sueltan huesos ni objetos ni cuentan** en el Game Over, pero sí hacen daño y atrapan como los normales.
 - **Y**: aparecen **4 objetos** alrededor del perro, uno de cada rareza (blanco, azul, morado y dorado). Cada vez que presionas Y salen objetos distintos, así en pocas veces tienes cada objeto en morado (épico) o dorado (legendario), que lo suben directo al nivel 3.
@@ -543,6 +548,13 @@ A los **9 minutos** (05:12 en el reloj) llega un perro enorme y oscuro con colla
 - El Ladrido y la Mandíbula le hacen daño, pero no lo empujan ni lo aturden.
 - Al morir suelta muchos huesos y un objeto **épico o legendario**.
 
+### Sonido e impacto (v0.69)
+
+- **Efectos de sonido** de mordida, crítico, golpes, muertes, huesos (suben de tono si juntas varios seguidos), daño, comida, objetos, ultra raros, ladrido, sprint, élites, fases, jefe, victoria y derrota. No usan archivos: se dibujan con notas en `src/config.js`, sección `SONIDOS` (`VOLUMEN` es el volumen general).
+- **Parlante**: cada toque cambia entre música y efectos, solo efectos y silencio. Se guarda en el navegador.
+- **Impacto** (`src/config.js`, sección `IMPACTO`): números de daño (amarillos y grandes si el golpe es fuerte o crítico), chispas, retroceso corto del enemigo mordido (no a jefes, mini jefes ni a quien está atacando) y una pausa mínima en los golpes fuertes. La pausa no avanza el reloj ni cambia el puntaje.
+- **Contorno del perro**: claro en 1 jugador, amarillo y celeste en cooperativo. Con poca vida parpadea en rojo.
+
 ### Pantalla de bienvenida
 
 Es lo primero que aparece al abrir el juego: el título **LOMITO SURVIVOR** en pixel art y la portada animada (`src/portada.js`): un **chow chow** negro y un **shar pei** canela sentados hombro con hombro, como hermanos, en estilo chibi. El chow chow mueve la cola, jadea con la lengua morada siempre afuera, a veces mueve una oreja y ladra; el shar pei respira, parpadea y le cuelga un hilo de baba que se balancea. Cada tanto se miran un momento y sale un corazoncito. Todo en una calle de noche con faroles que titilan, basureros, edificios con ventanas que se prenden y apagan, estrellas y luna, y una **frase perruna al azar** (distinta a la de la vez anterior). Si ya entraste con Google, te saluda: *"¡Guau, bienvenido de vuelta, [apodo]!"*. Toca la pantalla o presiona cualquier tecla para ir a la pantalla de inicio.
@@ -901,6 +913,8 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/scenes/MapaScene.js` — la pantalla Elige el mapa.
 - `src/noche.js` — el reloj de la noche, las fases y cuánto se aclara la oscuridad.
 - `src/jefe.js` — El Jefe de la Plaza: su dibujo, sus ataques y su barra de vida.
+- `src/sonidos.js` — v0.69: los efectos de sonido.
+- `src/impacto.js` — v0.69: números de daño, chispas, retroceso, pausa de golpe y contorno del perro.
 - `src/online.js` — login con Google, apodo, puntaje, envío de partidas y lectura del ranking (Supabase).
 - `src/main.js` — configuración del motor del juego.
 - `src/scenes/MenuScene.js` — la pantalla de inicio para elegir raza (y los botones Álbum, Árbol, Rincón de apuestas, Ranking y Entrar con Google / Salir).

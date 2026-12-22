@@ -1833,7 +1833,7 @@ let RUIDO_V2 = null;          // buffer de ruido blanco (uno por contexto de aud
 // nombre: 'caida' | 'hover' | 'elegir' | 'nivel' (notas en CONFIG.CARTAS_V2.SONIDOS)
 function sonidoCartaV2(escena, nombre) {
   const C = CONFIG.CARTAS_V2;
-  const volumen = C.SONIDO_VOLUMEN || 0;
+  const volumen = efectosActivados() ? C.SONIDO_VOLUMEN || 0 : 0; // v0.69: respeta el parlante
   const notas = C.SONIDOS && C.SONIDOS[nombre];
   const ctx = escena && escena.sound && escena.sound.context;
   if (volumen <= 0 || !notas || !ctx) return;

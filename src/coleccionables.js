@@ -765,6 +765,7 @@ function soltarUltra(escena, x, y, id) {
 function recogerUltra(escena, id) {
   const datos = buscarColeccionable(id);
   const antes = infoColeccionable(id);
+  sonido(escena, 'ultra');
   datosColeccion().copias[id] = antes.copias + 1;
   guardarColeccion();
   const despues = infoColeccionable(id);
