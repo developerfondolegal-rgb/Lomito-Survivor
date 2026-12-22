@@ -245,6 +245,8 @@ class GameScene extends Phaser.Scene {
       actualizarCamaraCoop(this, true);
       this.actualizarHUD();
     }
+    iniciarMordida(this); // v0.72: la mordida básica (src/mordida.js; antes que el contorno, que sigue al perro)
+    iniciarLuces(this);   // v0.72: Noche mojada: luz, sombras, charcos y clima (src/luces.js)
     iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
   }
 
@@ -292,6 +294,8 @@ class GameScene extends Phaser.Scene {
 
     if (enPausaDeGolpe(this, delta)) return; // v0.69: pausa mínima en los golpes fuertes (src/impacto.js)
     this.tiempoSobrevivido += delta;
+    actualizarLuces(this, delta);            // v0.72 (src/luces.js)
+    actualizarMordida(this, delta);          // v0.72 (src/mordida.js)
     actualizarImpacto(this, delta);          // v0.69: números de daño y pedacitos
 
     this.cargarPoder(delta);
@@ -2092,6 +2096,7 @@ class GameScene extends Phaser.Scene {
   // Dientes de pixel art sobre el enemigo que se desvanecen
   // (amarillos y más grandes si es la Mandíbula de hierro; rojos si es crítica)
   mostrarMordida(objetivo, fuerte, critico) {
+    if (mandibulaEn(this, objetivo, !!(fuerte || critico))) return; // v0.72: la mandíbula (src/mordida.js)
     // Celular con muchos enemigos: solo 1 de cada MOVIL.EFECTOS_UNO_DE_CADA (src/tactil.js)
     if (!fuerte && !critico && efectosLimitados(this) &&
         (this.mordidasOmitidas = (this.mordidasOmitidas || 0) + 1) % CONFIG.MOVIL.EFECTOS_UNO_DE_CADA !== 0) return;
@@ -2980,6 +2985,7 @@ class GameScene extends Phaser.Scene {
     cerrarEfectosV2(this);        // v0.67: si la explosión de la carta seguía encima del juego
     pararMusica();                // v0.42: fade out de la música (src/musica.js)
     limpiarImpacto(this);         // v0.69 (src/impacto.js)
+    limpiarMordida(this);         // v0.72 (src/mordida.js)
     sonido(this, victoria ? 'victoria' : 'derrota');
     this.avisosJefe.clear();
     dibujarBarraJefe(this, null);

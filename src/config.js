@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.71';
+const VERSION_JUEGO = '0.72';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
 //  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
@@ -2286,6 +2286,39 @@ const CONFIG = {
     FONDO_POR_MAPA: true                                          // false = siempre el barrio neón
   },
 
+  // ---------------------------------------------------------------
+  //  MORDIDA_VISUAL (v0.72, src/mordida.js): cómo se ve la mordida básica.
+  //  El daño, el alcance y la rapidez siguen en RAZAS y MORDIDA_ALCANCE.
+  // ---------------------------------------------------------------
+  MORDIDA_VISUAL: {
+    ACTIVO: true,                 // false = los dientes chicos de antes
+    EMBISTE_PX: 16,               // cuánto se lanza el perro hacia adelante
+    EMBISTE_MS: 190,
+    DURA_MS: 340,                 // la mandíbula: abre, cierra y se va
+    ESCALA: 2.2, ESCALA_FUERTE: 3, // tamaño normal y en críticos o golpes cargados
+    LETRERO_MS: 650,              // "¡ÑAM!" de los críticos
+    MAXIMO: 8, MAXIMO_MOVIL: 3    // mandíbulas a la vez
+  },
+
+  // ---------------------------------------------------------------
+  //  LUCES (v0.72, src/luces.js): estilo Noche mojada. Solo es dibujo
+  // ---------------------------------------------------------------
+  LUCES: {
+    ACTIVO: true,                 // false = la noche de antes
+    COLOR: { plaza: 0xff9d45, terminal: 0x86b6ff, feria: 0xffb04a }, // color de los faroles
+    POSTES: ['plaza', 'feria'],   // mapas con faroles de pie (la terminal tiene tubos en el techo)
+    ALCANCE: 330,                 // hasta dónde alcanza un farol para hacer sombra (px)
+    HALOS_MAX: 12, HALO_ESCALA: 7, HALO_ALFA: 0.24, HALOS_MAX_MOVIL: 5,
+    SOMBRA_ALFA: 0.5, BRILLO_ALFA: 1.7, // fuerza de la sombra y del borde iluminado
+    PERSONAJES_MAX: 90, PERSONAJES_MAX_MOVIL: 28, // cuántos llevan sombra y brillo a la vez
+    CHARCOS: { plaza: 210, feria: 150 },  // charcos en todo el mapa (0 o sin mapa = sin charcos)
+    REFLEJOS_MAX: 26,             // personajes reflejados a la vez (en celular no hay)
+    CLIMA: {
+      PROBABILIDAD: { plaza: { lluvia: 65, niebla: 15, despejado: 20 }, terminal: { niebla: 40, despejado: 60 }, feria: { lluvia: 65, niebla: 15, despejado: 20 } },
+      EMPIEZA_MS: [0, 60000], DURA_MS: [240000, 480000], TRANSICION_MS: 8000
+    }
+  },
+
   // v0.70: personajes rehechos (6 razas, El Rey Completo, 3 perros enemigos y palomas).
   // false = vuelven los dibujos de antes. Solo cambia el dibujo, no los números.
   PERSONAJES_HD: true,
@@ -2338,10 +2371,12 @@ const CONFIG = {
     RACHA_HUESOS_MS: 450,         // huesos seguidos dentro de este tiempo suenan cada vez más agudos
     RACHA_HUESOS_MAX: 12,         // hasta cuánto sube (12 = una octava)
     EFECTOS: {
-      mordida: { VOL: 0.55, ESPERA: 70, VARIACION: 0.12, NOTAS: [
-        { tipo: 'ruido', dura: 0.05, vol: 0.9, filtro: 0.55 },
-        { tipo: 'cuadrada', de: 300, a: 110, dura: 0.07, vol: 0.45, filtro: 0.5 },
-        { tipo: 'ruido', dura: 0.04, inicio: 0.045, vol: 0.6, filtro: 0.3 }] },
+      // v0.72: gruñido corto que sube y dos golpes secos: "grr-CHOMP"
+      mordida: { VOL: 0.7, ESPERA: 70, VARIACION: 0.1, NOTAS: [
+        { tipo: 'sierra', de: 120, a: 210, dura: 0.06, vol: 0.35, filtro: 0.6 },
+        { tipo: 'ruido', dura: 0.06, inicio: 0.045, vol: 1, filtro: 0.45 },
+        { tipo: 'triangulo', de: 190, a: 55, dura: 0.13, inicio: 0.045, vol: 0.9 },
+        { tipo: 'cuadrada', de: 900, a: 380, dura: 0.03, inicio: 0.05, vol: 0.3, filtro: 0.2 }] },
       critico: { VOL: 0.7, ESPERA: 90, VARIACION: 0.06, NOTAS: [
         { tipo: 'ruido', dura: 0.12, vol: 0.8, filtro: 0.6 },
         { tipo: 'cuadrada', de: 520, a: 90, dura: 0.14, vol: 0.5, filtro: 0.3 },
