@@ -266,6 +266,8 @@ function dibujarTienda(r) {
     const ir = (d) => elegirAdorno(r, lista[((pagina + d + paginas) % paginas) * TIENDA_POR_PAGINA].id);
     r.boton(capa, m + 26, y3, 52, 24, '<', false, () => ir(-1), 14, P + 1);
     r.boton(capa, m + ancho - 26, y3, 52, 24, '>', false, () => ir(1), 14, P + 1);
+    // El dedo necesita más espacio que el botón
+    [[m, -1], [m + ancho - 80, 1]].forEach(([x, d]) => r.poner(capa, r.add.zone(x, y3 - 19, 80, 38).setOrigin(0).setInteractive({ useHandCursor: true }), P + 3).on('pointerdown', () => ir(d)));
     r.texto(capa, m + ancho / 2, y3, (pagina + 1) + ' / ' + paginas, 14, NOCHE_UI.suave, {}, P + 1).setOrigin(0.5);
   }
 
@@ -301,7 +303,7 @@ function dibujarTienda(r) {
   if (st.tiene) {
     const donde = st.puestoEn && HUECOS_REFUGIO.find((q) => q.id === st.puestoEn);
     y += r.texto(capa, m, y, donde ? 'Está en: ' + nombrePiezaRefugio(donde.pieza) + '. Toca otro espacio para moverlo'
-      : huecosAbiertos(r).length ? 'Toca un espacio verde de la casa para ponerlo' : 'Todavía no hay dónde ponerlo: lleva una pieza a la etapa 2', 14, NOCHE_UI.texto, { wordWrap: { width: ancho } }, P + 1).height;
+      : huecosAbiertos(r).length ? 'Toca un espacio verde de la casa para ponerlo' : 'Todavía no hay dónde ponerlo: lleva ' + (st.lugar === 'patio' ? 'el patio' : 'una pieza') + ' a la etapa 2', 14, NOCHE_UI.texto, { wordWrap: { width: ancho } }, P + 1).height;
   }
 
   // Botón: uno solo, según lo que se pueda hacer

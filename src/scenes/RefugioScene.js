@@ -216,7 +216,7 @@ class RefugioScene extends Phaser.Scene {
       const o = imagenAdorno(this, id).setOrigin(...ORIGEN_ADORNO[h.lugar]);
       const p = lugarAdorno(h, o.displayWidth / E);
       o.setPosition(p.x * E, p.y * E);
-      if (h.lugar === 'patio') o.setTint(0xccd4f4); // afuera es de noche
+      if (h.lugar === 'patio') o.setTint(LUZ_DE_AFUERA[id] ? 0xffdcae : 0xccd4f4); // afuera es de noche
       (h.delante ? this.capaDelante : this.capaAdornos).add(o);
       this.adornoEn[h.id] = o;
       if (this.modo === 'adornar') {

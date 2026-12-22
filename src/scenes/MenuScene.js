@@ -134,7 +134,7 @@ class MenuScene extends Phaser.Scene {
     if (logros.length) {
       this.actualizarHuesitos();
       sonido(this, 'logro');
-      avisoBreve(this, w / 2, h - 66 - e, textoLogrosNuevos(logros) + ' huesitos');
+      avisoBreve(this, w - 260, h - 66 - e, textoLogrosNuevos(logros) + ' huesitos');
     }
   }
 
