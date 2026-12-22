@@ -13,6 +13,7 @@ const acotar = (v, tope) => (v > tope ? tope : v < -tope ? -tope : v);
 const MULTITUD_CASILLA = 100; // tiene que ser mayor que la distancia entre el enemigo más grande y uno normal
 
 function iniciarMultitud(escena) {
+  escena.turnosAtaque = null;
   const n = 512;
   const cols = Math.ceil(CONFIG.MAPA_ANCHO / MULTITUD_CASILLA);
   const filas = Math.ceil(CONFIG.MAPA_ALTO / MULTITUD_CASILLA);
@@ -37,6 +38,55 @@ function claseEnMultitud(escena, e, ahora) {
   if (s === 'embestir') return 4;
   if (s === 'saltar') return 3;
   return s === 'avisar' || s === 'atacar' || s === 'silbar' ? 2 : 0;
+}
+
+// ---------------- Turnos para atacar ----------------
+// Con el campo lleno llegaban a avisar más de 20 a la vez: el suelo quedaba tapado de franjas y no había
+// hacia dónde esquivar. Aquí hacen fila: nadie pierde su ataque, solo sale un poco después.
+
+// Una vez por cuadro, antes de mover a los enemigos: cuenta los que están avisando y reparte los turnos
+// que quedan entre los que pidieron en el cuadro anterior, del que más lleva esperando al que menos
+function repartirTurnos(escena) {
+  const tope = CONFIG.MULTITUD.AVISOS_JUNTOS;
+  const t = escena.turnosAtaque || (escena.turnosAtaque = { libres: [0, 0], fila: [] });
+  t.libres[0] = t.libres[1] = tope;
+  if (!(tope > 0)) { t.fila.length = 0; return; }
+  const enemigos = escena.enemigos.getChildren();
+  for (let i = 0; i < enemigos.length; i++) {
+    const e = enemigos[i];
+    e.turnoListo = false; // solo vale para el cuadro siguiente al que pidió
+    if (!e.conTurno) continue;
+    if (e.estado === 'avisar') t.libres[e.turnoPerro]--;
+    else e.conTurno = false; // ya atacó, o lo empujaron o aturdieron
+  }
+  t.fila.sort((a, b) => a.turnoDesde - b.turnoDesde);
+  for (let i = 0; i < t.fila.length; i++) {
+    const e = t.fila[i];
+    e.turnoListo = e.active && t.libres[e.turnoPerro] > 0;
+    if (e.turnoListo) t.libres[e.turnoPerro]--;
+  }
+  t.fila.length = 0;
+}
+
+// La llama cada enemigo común cuando ya puede atacar. true = que empiece a avisar;
+// false = todavía no: sigue persiguiendo y vuelve a preguntar en el cuadro siguiente
+function pedirTurno(escena, enemigo, perro) {
+  if (!(CONFIG.MULTITUD.AVISOS_JUNTOS > 0)) return true;
+  const t = escena.turnosAtaque;
+  const ahora = escena.tiempoSobrevivido;
+  const cual = escena.jugador2 && perro === escena.perrosCoop[1] ? 1 : 0; // cooperativo: cada perro tiene su cuenta
+  const listo = enemigo.turnoListo && enemigo.turnoPerro === cual;
+  enemigo.turnoListo = false;
+  enemigo.turnoPerro = cual;
+  if (listo || t.libres[cual] > 0) {
+    if (!listo) t.libres[cual]--;
+    enemigo.conTurno = true;
+    enemigo.turnoDesde = 0;
+    return true;
+  }
+  if (!enemigo.turnoDesde) enemigo.turnoDesde = ahora;
+  t.fila.push(enemigo);
+  return false;
 }
 
 // Una vez por cuadro, cuando todos los enemigos ya eligieron su velocidad (GameScene.update)

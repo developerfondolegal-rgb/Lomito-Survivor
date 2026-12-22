@@ -2613,7 +2613,11 @@ const CONFIG = {
     RODEAR_VECINOS: 2,            // con esta cantidad de vecinos encima deja de buscar lado y espera (si no, tiemblan)
     EMBESTIDA_FRENO: 1,           // cuánto frena el montón al que embiste (0 = lo atraviesa entero, 1 = no pasa)
     GIRO_MS: 400,                 // cada cuánto puede darse vuelta el dibujo de un enemigo
-    CONTACTO_PERRO: 0.86          // qué tan cerca del perro llegan (menos de 1 = lo tocan; 0 = se paran encima)
+    CONTACTO_PERRO: 0.86,         // qué tan cerca del perro llegan (menos de 1 = lo tocan; 0 = se paran encima)
+    // Ataques con aviso (embestida, salto, agua, escobillazo, corte, red, botella): cuántos enemigos comunes
+    // pueden estar avisando a la vez contra cada perro. Los demás esperan su turno persiguiéndolo, y pasa primero
+    // el que más lleva esperando. 0 = sin tope, como antes. No cuentan el jefe, los mini jefes ni el Tripa Seca
+    AVISOS_JUNTOS: 7
   },
 
   // ---------------------------------------------------------------

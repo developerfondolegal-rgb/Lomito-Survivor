@@ -57,7 +57,8 @@ function moverBorracho(escena, enemigo, ahora) {
     const d = Phaser.Math.Distance.Between(enemigo.x, enemigo.y, perro.x, perro.y);
     let ataque = null;
     if (d < cfg.BOTELLAZO_DISTANCIA && ahora >= enemigo.proximoBotellazo) ataque = 'botellazo';
-    else if (d >= cfg.LANZAR_DISTANCIA_MIN && d <= cfg.LANZAR_DISTANCIA_MAX && ahora >= enemigo.proximoLanzar) ataque = 'lanzar';
+    else if (d >= cfg.LANZAR_DISTANCIA_MIN && d <= cfg.LANZAR_DISTANCIA_MAX && ahora >= enemigo.proximoLanzar &&
+      pedirTurno(escena, enemigo, perro)) ataque = 'lanzar'; // el botellazo es casi al contacto y no se marca: no pide turno
     if (ataque) {
       enemigo.ataqueBorracho = ataque;
       enemigo.estado = 'avisar';
