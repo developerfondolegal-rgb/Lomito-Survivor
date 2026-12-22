@@ -2192,7 +2192,6 @@ const CONFIG = {
       COLUMNAS_ESPACIO: 16,     // espacio entre las dos columnas de tarjetas
       TARJETA_ESPACIO: 10,      // espacio entre una tarjeta y la de abajo
       TARJETA_RELLENO: 10,      // espacio entre el borde de la tarjeta y su texto
-      TARJETA_ALFA: 0.35,       // qué tan oscuro es el fondo de la tarjeta (0 = transparente, 1 = negro)
       TITULO_TAMANO: 16,        // tamaño de letra del título de cada tarjeta
       NOMBRE_TAMANO: 14,        // tamaño de letra del nombre y el valor de cada fila
       DETALLE_TAMANO: 12,       // tamaño de letra del desglose (la línea gris de abajo)
