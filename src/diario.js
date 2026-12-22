@@ -2,7 +2,8 @@
 // un perro, un lugar, dos reglas que cambian el juego y un objetivo con premio en huesitos.
 //  - Sale de la fecha (sorteoDelDia), así que no necesita internet.
 //  - El premio se cobra una vez al día y crece con la racha de días seguidos.
-//  - No va al ranking, porque las reglas cambian. Las noches y los tesoros sí cuentan.
+//  - No se mezcla con el ranking normal, porque las reglas cambian: tiene su propia tabla de cada día
+//    (src/online.js). Las noches y los tesoros sí cuentan.
 // Los números están en src/config.js, sección DIARIO. La pantalla: src/scenes/DiarioScene.js
 
 // Cada regla cambia algo de la partida (reglaDiario): 1.5 = 50% más. Sin la clave, no cambia.
@@ -60,7 +61,7 @@ function sorteoDelDia(dia) {
   return (lista) => lista[Math.floor(siguiente() * lista.length)];
 }
 
-// { dia, raza, mapa, reglas: [r1, r2], objetivo, meta }
+// { dia, raza, mapa, mapaDelDia, reglas: [r1, r2], objetivo, meta }
 function desafioDelDia(dia) {
   const d = dia || hoyDiario();
   const elegir = sorteoDelDia(d);
@@ -69,8 +70,20 @@ function desafioDelDia(dia) {
   const r1 = elegir(REGLAS_DIARIO);
   const r2 = elegir(REGLAS_DIARIO.filter((r) => r !== r1 && !REGLAS_SEPARADAS.some((p) => p.includes(r.id) && p.includes(r1.id))));
   const objetivo = elegir(OBJETIVOS_DIARIO);
-  // Si todavía no abriste ese lugar, se juega en el primero
-  return { dia: d, raza, mapa: desbloqueadoJugando(mapa) ? mapa : CONFIG.MAPAS.INICIAL, reglas: [r1, r2], objetivo, meta: CONFIG.DIARIO.METAS[objetivo.id] };
+  // Si todavía no abriste ese lugar, se juega en el primero: da el mismo premio, pero no entra a la tabla
+  // del día (en la plaza es más fácil). mapaDelDia es el que tocó para todos.
+  return { dia: d, raza, mapa: desbloqueadoJugando(mapa) ? mapa : CONFIG.MAPAS.INICIAL, mapaDelDia: mapa, reglas: [r1, r2], objetivo, meta: CONFIG.DIARIO.METAS[objetivo.id] };
+}
+
+// ¿Es el desafío de verdad, el mismo para todos? (si no, no entra a la tabla del día)
+function desafioReal(d) {
+  return d.mapa === d.mapaDelDia;
+}
+
+// La tabla de ese día (para cargarRanking, src/online.js). El perro y el lugar van en el filtro: si alguien
+// envía otra cosa, o si con una versión nueva cambia el sorteo, no se mezcla.
+function filtroDiario(d) {
+  return { dia: d.dia, mapa: d.mapaDelDia, raza: d.raza };
 }
 
 // Cuánto cambia algo por las reglas del día (1 = nada; las partidas normales, siempre 1)
@@ -134,6 +147,7 @@ function cobrarDiario(dia) {
 
 function iniciarDiario(escena) {
   escena.diarioListo = false;   // true cuando la partida llega al objetivo
+  escena.diarioPreguntado = false; // src/fin_partida.js: ya se preguntó si hay tabla del día
   escena.premioDiario = 0;
   escena.esperaDiario = 0;
   if (!escena.diario) return;

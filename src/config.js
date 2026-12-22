@@ -2461,7 +2461,7 @@ const CONFIG = {
   // ---------------------------------------------------------------
   //  ONLINE: inicio de sesión con Google y ranking (src/online.js,
   //  src/scenes/RankingScene.js). Usa Supabase.
-  //  Solo funciona en la versión online (GitHub Pages). Con doble clic
+  //  Solo funciona en la versión online (https://lomito-survivor.vercel.app). Con doble clic
   //  (file://) o sin internet el juego sigue igual, sin ranking.
   //  La base de datos se crea con supabase/migraciones/001_ranking.sql
   // ---------------------------------------------------------------
@@ -2486,7 +2486,11 @@ const CONFIG = {
     NUBE_REINTENTO_MS: 60000,   // si falla (sin internet), vuelve a intentar después de este rato
     NUBE_REVISAR_MS: 60000,     // al volver a la pestaña después de este rato, mira si guardaste en otro equipo
 
-    RANKING_CANTIDAD: 20,       // cuántos puestos muestra el ranking
+    RANKING_CANTIDAD: 50,       // cuántos puestos muestra el ranking (más abajo solo se ve el tuyo)
+    RANKING_MEMORIA_MS: 60000,  // una tabla ya vista no se vuelve a pedir hasta que pasa este rato (o con Actualizar)
+    ESPERA_MAXIMA_MS: 12000,    // si el servidor no contesta en este rato, se avisa
+    PENDIENTES_MAXIMO: 20,      // partidas sin enviar que se guardan en el navegador para mandarlas después
+    PAGINA: 'lomito-survivor.vercel.app', // la dirección que se muestra a quien juega sin conexión
 
     // Puntaje de una partida (se muestra en la pantalla final y va al ranking):
     //   segundos × POR_SEGUNDO + nivel × POR_NIVEL + enemigos × POR_ENEMIGO
@@ -2494,6 +2498,8 @@ const CONFIG = {
     // OJO: la base de datos vuelve a calcular el puntaje con estos mismos números
     // (función calcular_puntaje en supabase/migraciones/001_ranking.sql).
     // Si cambias algo aquí, cámbialo también allá (con una migración nueva).
+    // No hay multiplicador por lugar: los difíciles ya dan más por enemigo (llegan más) y cada uno
+    // tiene su propia tabla (005_ranking_mapas.sql).
     PUNTAJE: {
       POR_SEGUNDO: 10,
       POR_NIVEL: 50,
@@ -2503,6 +2509,8 @@ const CONFIG = {
     },
     // Máximo de segundos que se envían (la noche dura NOCHE.DURACION_MINUTOS más un
     // margen por si el jefe sigue vivo a las 06:00). Debe ser igual al CHECK de la base de datos.
+    // Otros límites de la base (005_ranking_mapas.sql) que hay que cambiar con una migración nueva si cambian
+    // aquí: las razas, los lugares, que el jefe sale a los 9 minutos (JEFE.MINUTO) y 1 nivel cada 3 s como máximo.
     SEGUNDOS_MAXIMOS: 1200
   }
 };

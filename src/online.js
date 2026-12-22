@@ -1,7 +1,9 @@
 // ===============================================================
 //  ONLINE: inicio de sesión con Google y ranking (Supabase)
 //  - La URL y la llave anon están en src/config.js, sección ONLINE.
-//  - La base de datos se crea con supabase/migraciones/001_ranking.sql
+//  - La base de datos se crea con supabase/migraciones (001 en adelante)
+//  - El ranking por lugar y el del desafío del día necesitan 005_ranking_mapas.sql.
+//    Sin ella el juego se da cuenta solo (faltaEnLaBase) y usa el ranking de siempre.
 //  - Si se abre con doble clic (file://), sin internet o si Supabase no
 //    carga, todo esto se apaga solo y el juego funciona igual que antes.
 //  Lo usan MenuScene (botón de Google y apodo), GameScene (enviar el
@@ -17,7 +19,9 @@ const ONLINE = {
   usuario: null,        // usuario de Google con sesión iniciada (null = sin sesión)
   apodo: null,          // apodo elegido (null = todavía no elige)
   apodoCargado: false,  // true cuando ya se preguntó a la base de datos por el apodo
-  avisos: []            // funciones a llamar cuando algo cambia (ver alCambiarOnline)
+  avisos: [],           // funciones a llamar cuando algo cambia (ver alCambiarOnline)
+  porLugar: null,       // ¿está 005_ranking_mapas.sql? true, false o null (no se sabe todavía)
+  enviandoPendientes: false
 };
 
 // true si el login y el ranking pueden funcionar en esta página
@@ -124,6 +128,7 @@ function cambiarUsuario(usuario) {
         ONLINE.apodo = data ? data.apodo : null;
         ONLINE.apodoCargado = !error;
         avisarCambioOnline();
+        enviarPendientes();
       });
   }, 0);
 }
@@ -188,6 +193,7 @@ function mensajeError(error) {
   if (!error) return 'Error desconocido';
   if (error.code === '23505') return 'Ese apodo ya está ocupado.';
   if (error.code === '23514') return 'Datos no válidos (no pasaron las reglas del ranking).';
+  if (error.code === 'LS001' || error.code === 'LS002') return error.message; // avisos de 005_ranking_mapas.sql
   if (error.code === '42501') return 'Sin permiso (revisa que la sesión siga iniciada).';
   if (error.code === '42P01' || error.code === 'PGRST205') return 'Falta crear las tablas del ranking en Supabase.';
   const texto = error.message || String(error);
@@ -202,12 +208,14 @@ function datosPartida(escena, victoria) {
   const segundos = Math.min(CONFIG.ONLINE.SEGUNDOS_MAXIMOS, Math.floor(escena.tiempoSobrevivido / 1000));
   const datos = {
     raza: escena.razaId,
+    mapa: escena.mapaId,
     segundos_sobrevividos: Math.max(0, segundos),
     nivel: Math.max(1, escena.nivel),
     enemigos: Math.max(0, escena.derrotados),
     jefe_derrotado: !!escena.jefeDerrotado,
     amanecer: !!victoria
   };
+  if (escena.diario) datos.dia = escena.diario.dia; // desafío del día: va en su propia tabla
   datos.puntaje = calcularPuntaje(datos);
   return datos;
 }
@@ -224,48 +232,173 @@ function calcularPuntaje(d) {
   );
 }
 
+// true si el error dice que a la base de datos le falta una tabla, vista o columna (migración sin correr)
+function faltaEnLaBase(error) {
+  return !!error && ['PGRST204', 'PGRST205', '42P01', '42703'].includes(error.code);
+}
+
+// Pregunta una vez si la base ya tiene el ranking por lugar (005_ranking_mapas.sql).
+// "No" se vuelve a preguntar cada vez que se abre una pantalla: puede llegar en cualquier momento.
+function revisarRankingPorLugar() {
+  if (!onlineDisponible()) return Promise.resolve(false);
+  if (ONLINE.porLugar) return Promise.resolve(true);
+  return conLimite(ONLINE.cliente.from('ranking_diario').select('jugador_id').limit(1)).then(({ error }) => {
+    if (!error) ONLINE.porLugar = true;
+    else if (faltaEnLaBase(error)) ONLINE.porLugar = false;
+    return ONLINE.porLugar === true;
+  }).catch(() => ONLINE.porLugar === true);
+}
+
+// Que una conexión mala no deje la pantalla esperando para siempre
+function conLimite(pedido) {
+  return new Promise((listo, fallo) => {
+    const reloj = setTimeout(() => fallo(new Error('El servidor no responde.')), CONFIG.ONLINE.ESPERA_MAXIMA_MS);
+    Promise.resolve(pedido).then((r) => { clearTimeout(reloj); listo(r); }, (e) => { clearTimeout(reloj); fallo(e); });
+  });
+}
+
+// Guarda una fila en partidas. Si la base no tiene 005, la manda como antes (sin lugar).
+function insertarPartida(datos) {
+  const insertar = (f) => conLimite(ONLINE.cliente.from('partidas').insert(f).select('puntaje').single());
+  const fila = Object.assign({}, datos, { jugador_id: ONLINE.usuario.id, version_juego: VERSION_JUEGO });
+  return insertar(fila).then((r) => {
+    if (!faltaEnLaBase(r.error)) return r;
+    ONLINE.porLugar = false;
+    if (fila.dia) return r; // el desafío del día no se mezcla con el ranking normal
+    delete fila.mapa;
+    return insertar(fila);
+  });
+}
+
 // Envía la partida al ranking. Devuelve una promesa con el puntaje que guardó el servidor.
+// Si no se puede ahora pero sí más tarde (sin conexión, o la base todavía no conoce a ese perro),
+// queda guardada en el navegador, se manda sola después y el error trae pendiente = true.
 function enviarPartida(datos) {
   if (!onlineDisponible()) return Promise.reject(new Error(TEXTO_SOLO_ONLINE));
   if (!ONLINE.usuario) return Promise.reject(new Error('Entra con Google en el menú para aparecer en el ranking.'));
   if (!ONLINE.apodo) return Promise.reject(new Error('Elige tu apodo en el menú para aparecer en el ranking.'));
-  const fila = Object.assign({}, datos, { jugador_id: ONLINE.usuario.id, version_juego: VERSION_JUEGO });
-  return ONLINE.cliente.from('partidas').insert(fila).select('puntaje').single()
+  const id = ONLINE.usuario.id;
+  return insertarPartida(datos)
+    .catch((e) => ({ error: e, data: null }))
     .then(({ data, error }) => {
-      if (error) throw new Error(mensajeError(error));
-      return data ? data.puntaje : datos.puntaje;
+      if (!error) { enviarPendientes(); return data ? data.puntaje : datos.puntaje; }
+      const e = new Error(mensajeError(error));
+      if (sePuedeDespues(error, datos)) e.pendiente = guardarPendiente(id, datos);
+      throw e;
     });
 }
 
-// ---------------- Ranking ----------------
+// ---------------- Partidas que no se pudieron enviar ----------------
+// Quedan en este navegador y se mandan al entrar con la misma cuenta. Solo la mejor por perro, lugar
+// y día, que es la única que cambia el ranking.
 
-// Carga el ranking. raza = null para el general (mejor partida de cada jugador)
-// o el id de una raza. Devuelve { filas, mia, posicion } (mia/posicion = tu mejor
-// partida y tu puesto, o null si no tienes).
-function cargarRanking(raza) {
-  if (!onlineDisponible()) return Promise.reject(new Error(TEXTO_SOLO_ONLINE));
-  const vista = raza ? 'ranking_top' : 'ranking_general';
-  const consulta = () => {
-    let q = ONLINE.cliente.from(vista).select('*');
-    if (raza) q = q.eq('raza', raza);
-    return q;
-  };
-  const top = consulta().order('puntaje', { ascending: false }).order('creado', { ascending: true })
-    .limit(CONFIG.ONLINE.RANKING_CANTIDAD);
-  return top.then(({ data, error }) => {
-    if (error) throw new Error(mensajeError(error));
-    const filas = data || [];
-    const yo = ONLINE.usuario && ONLINE.apodo ? ONLINE.usuario.id : null;
-    if (!yo) return { filas, mia: null, posicion: null };
-    const i = filas.findIndex((f) => f.jugador_id === yo);
-    if (i >= 0) return { filas, mia: filas[i], posicion: i + 1 };
-    // No estás en el top: busca tu mejor partida y cuenta cuántos te ganan
-    return consulta().eq('jugador_id', yo).maybeSingle().then(({ data: mia, error: e2 }) => {
-      if (e2 || !mia) return { filas, mia: null, posicion: null };
-      let mejores = ONLINE.cliente.from(vista).select('jugador_id', { count: 'exact', head: true }).gt('puntaje', mia.puntaje);
-      if (raza) mejores = mejores.eq('raza', raza);
-      return mejores.then(({ count }) => ({ filas, mia, posicion: (count || 0) + 1 }));
+const GUARDADO_PENDIENTES = 'lomitoSurvivor_pendientes'; // [{ jugador_id, datos }]
+
+// ¿Vale la pena guardarla? No, si la base la rechazó por sus reglas y ya está al día
+function sePuedeDespues(error, datos) {
+  if (faltaEnLaBase(error)) return !datos.dia;
+  if (error.code === '23514') return ONLINE.porLugar === false && !datos.dia; // falta 005: perro nuevo
+  if (error.code === 'LS002') return true;
+  return !/^(LS|22|23)/.test(error.code || ''); // sin código = no hubo conexión
+}
+
+function leerPendientes() {
+  try {
+    const l = JSON.parse(window.localStorage.getItem(GUARDADO_PENDIENTES));
+    return Array.isArray(l) ? l.filter((p) => p && p.jugador_id && p.datos) : [];
+  } catch (e) { return []; }
+}
+function escribirPendientes(lista) {
+  try {
+    if (lista.length) window.localStorage.setItem(GUARDADO_PENDIENTES, JSON.stringify(lista));
+    else window.localStorage.removeItem(GUARDADO_PENDIENTES);
+    return true;
+  } catch (e) { return false; }
+}
+const mismaPendiente = (a, b) => a.jugador_id === b.jugador_id && ['raza', 'mapa', 'dia'].every((k) => a.datos[k] === b.datos[k]);
+
+function guardarPendiente(id, datos) {
+  const nueva = { jugador_id: id, datos: { ...datos } };
+  const lista = leerPendientes();
+  const i = lista.findIndex((p) => mismaPendiente(p, nueva));
+  if (i < 0) lista.push(nueva);
+  else if (lista[i].datos.puntaje < datos.puntaje) lista[i] = nueva;
+  return escribirPendientes(lista.slice(-CONFIG.ONLINE.PENDIENTES_MAXIMO));
+}
+
+function enviarPendientes() {
+  const id = ONLINE.usuario && ONLINE.usuario.id;
+  if (ONLINE.enviandoPendientes || !id || !ONLINE.apodo) return Promise.resolve();
+  const mias = leerPendientes().filter((p) => p.jugador_id === id);
+  if (!mias.length) return Promise.resolve();
+  ONLINE.enviandoPendientes = true;
+  const quitar = (p) => escribirPendientes(leerPendientes().filter((x) => !(mismaPendiente(x, p) && x.datos.puntaje === p.datos.puntaje)));
+  const seguir = () => {
+    const p = mias.shift();
+    if (!p || !ONLINE.usuario || ONLINE.usuario.id !== id) return undefined;
+    return insertarPartida(p.datos).then(({ error }) => {
+      if (!error || !sePuedeDespues(error, p.datos)) quitar(p);
+      return seguir();
     });
+  };
+  return revisarRankingPorLugar().then(seguir)
+    .catch(() => {}) // sigue sin conexión: quedan para la próxima
+    .then(() => { ONLINE.enviandoPendientes = false; });
+}
+
+// ---------------- Ranking ----------------
+// Un filtro dice qué tabla se quiere ver: { raza, mapa, dia }. Todo es opcional:
+//   {} = general · { raza } · { mapa } · { mapa, raza } · { dia, mapa, raza } = desafío de ese día
+// Siempre es la mejor partida de cada cuenta. mapa y dia necesitan 005_ranking_mapas.sql.
+
+function vistaRanking(f) {
+  if (f.dia) return 'ranking_diario';
+  if (f.mapa) return f.raza ? 'ranking_mapas_razas' : 'ranking_mapas';
+  return f.raza ? 'ranking_top' : 'ranking_general';
+}
+function consultaRanking(f, columnas, opciones) {
+  let q = ONLINE.cliente.from(vistaRanking(f)).select(columnas, opciones);
+  ['dia', 'mapa', 'raza'].forEach((k) => { if (f[k]) q = q.eq(k, f[k]); });
+  return q;
+}
+const datosDe = ({ data, error, count }) => {
+  if (error) throw new Error(mensajeError(error));
+  return { data, count };
+};
+
+// Los primeros RANKING_CANTIDAD. Devuelve { filas, total, mia, posicion, siguiente }
+//   total: cuántos jugadores hay · mia, posicion: tu mejor partida y tu puesto (null si no tienes)
+//   siguiente: { apodo, puntaje } de quien va justo antes que tú (null si vas primero)
+function cargarRanking(filtro) {
+  if (!onlineDisponible()) return Promise.reject(new Error(TEXTO_SOLO_ONLINE));
+  const f = filtro || {};
+  return conLimite(consultaRanking(f, '*', { count: 'exact' })
+    .order('puntaje', { ascending: false }).order('creado', { ascending: true })
+    .limit(CONFIG.ONLINE.RANKING_CANTIDAD)).then(datosDe).then(({ data, count }) => {
+    const filas = data || [];
+    const r = { filas, total: Math.max(count || 0, filas.length), mia: null, posicion: null, siguiente: null };
+    const yo = ONLINE.usuario && ONLINE.apodo ? ONLINE.usuario.id : null;
+    if (!yo) return r;
+    const i = filas.findIndex((x) => x.jugador_id === yo);
+    if (i >= 0) return { ...r, mia: filas[i], posicion: i + 1, siguiente: filas[i - 1] || null };
+    if (filas.length >= r.total) return r; // están todos y no estás
+    return miPuesto(f).then((p) => ({ ...r, ...p }));
+  });
+}
+
+// Tu mejor partida en esa tabla y tu puesto, aunque no estés entre los primeros
+function miPuesto(f) {
+  const yo = ONLINE.usuario && ONLINE.usuario.id;
+  const nada = { mia: null, posicion: null, siguiente: null };
+  if (!yo) return Promise.resolve(nada);
+  return conLimite(consultaRanking(f, '*').eq('jugador_id', yo).limit(1)).then(datosDe).then(({ data }) => {
+    const mia = data && data[0];
+    if (!mia) return nada;
+    // Los que te ganan: más puntos, o los mismos pero antes. El menor de ellos es el que sigue.
+    const teGanan = 'puntaje.gt.' + mia.puntaje + ',and(puntaje.eq.' + mia.puntaje + ',creado.lt."' + mia.creado + '")';
+    return conLimite(consultaRanking(f, 'apodo, puntaje', { count: 'exact' }).or(teGanan)
+      .order('puntaje', { ascending: true }).order('creado', { ascending: false }).limit(1)).then(datosDe)
+      .then(({ data: d, count }) => ({ mia, posicion: (count || 0) + 1, siguiente: (d && d[0]) || null }));
   });
 }
 
