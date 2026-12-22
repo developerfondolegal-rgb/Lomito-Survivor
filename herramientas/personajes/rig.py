@@ -11,6 +11,9 @@ hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 def ruido(seed,s):
     r=np.random.default_rng(seed).standard_normal((W,W));r=N.gaussian_filter(r,s);return r/np.abs(r).max()
 CRUZ=np.array([[0,1,0],[1,1,1],[0,1,0]])
+def entera(m):
+    """Solo el pedazo más grande: el pelo a veces deja píxeles sueltos en el aire"""
+    e,n=N.label(m);return m if n<2 else e==1+np.argmax(N.sum(m,e,range(1,n+1)))
 def campo(pts,pelo=0,sem=1):
     """Cadena suave de círculos (x,y,radio): distancia al borde (negativa adentro) y altura en cada píxel"""
     X,Y=xx,yy
@@ -103,46 +106,54 @@ def perro(b,pose='idle',f=0):
         fases=[t,t+.55,t+math.pi*.95,t+math.pi*.95+.55]                      # galope: atrás cerca, atrás lejos, adelante cerca, adelante lejos
         an=[math.sin(p)*am*(1.05 if i<2 else 1) for i,p in enumerate(fases)];lev=[max(0,math.cos(p))*3.4 for p in fases]
         # el lomo se encoge con las patas juntas y se estira al alcanzar
-        dy=-1.3-math.sin(t*1+.6)*1.3;est=-math.sin(t)*.9;arco=-math.sin(t)*.7;hy+=math.sin(t+.4)*.9;cola=math.sin(t)*.28-.2;boca=max(boca,1)
-    if pose=='ataque':
-        k=[-1,1][f];hx_+=[-1.6,2.6][f];hy+=[-1.2,1.4][f];px_+=k*.9;cx+=k*.4;an=[.12,.3,[.25,-.5][f],[.1,-.8][f]];lev=[0,0,0,[0,3.5][f]];boca=[3,2][f];dy=[-.4,.2][f]
+        dy=-1.3-math.sin(t*1+.6)*1.3;est=-math.sin(t)*.9;arco=-math.sin(t)*.7;hy+=math.sin(t+.4)*.9;cola=math.sin(t)*.28-.2 if b['cola'][-1][1]<0 else math.sin(t)*.16+.34;   # la que cuelga se va hacia atrás con el aire
+        boca=max(boca,1)
+    if pose=='ataque':                        # al morder empuja con las de atrás y planta las de adelante
+        k=[-1,1][f];hx_+=[-1.6,2.6][f];hy+=[-1.2,1.4][f];px_+=k*.9;cx+=k*.4;an=[[.12,-.22][f],[.3,-.06][f],[.25,.10][f],[.1,.42][f]];lev=[0,0,0,[0,1.8][f]];boca=[3,2][f];dy=[-.4,.2][f]
     if pose=='aullido':                       # solo el jefe: cabeza al cielo
         b=dict(b);b['hocico']=dict(b['hocico'],a=[-.35,-.95,-1.05][f],l=[9.6,7.4,7.8][f],y=[1.6,-1.6,-2.4][f]);b['aulla']=1
         hx_+=[-1,-2.4,-2.8][f];hy+=[-.6,1.6,1.0][f];boca=[1,2,2][f];cola=[.1,-.2,-.3][f];parp=f>0
     if pose=='dano':hx_-=2;hy+=1.8;an=[-.35,-.15,.45,.25];boca=2;parp=2;dy=.9;cola=-.7
-    cx-=est;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est
+    cx-=est*.7;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est*.4
     rl=b['pata']
+    def dentro(P):
+        """Si la punta se sale del cuadro, corre la cadena de a poco desde la raíz (cola y patas estiradas)"""
+        for s_ in(1,-1):
+            q=[(x if s_>0 else W-x)-r for x,y,r in P];v=1.3-min(q);j=max(1,q.index(min(q)))
+            if v>0:P=[(x+s_*v*min(1,i/j),y,r) for i,(x,y,r) in enumerate(P)]
+        return P
     def pata(i,x,y,tras):
         """Cadena de la pata, de la cadera o el hombro hasta los dedos. k: cuánto la dobla al llevarla adelante"""
-        a=an[i];k=min(1,lev[i]/3.4);r0,r1=rl;l=suelo-y-lev[i]-1.2;e=(suelo-b['pecho'][1])/18*b.get('angulo',1.);px=max(x+a*l-(.5 if tras else k*1.3)*e,r1+1.4);py=suelo-1.5-lev[i];dedo=(px+1.75*r1/1.8,py+.1,r1*.98)
+        a=an[i];k=min(1,lev[i]/3.4);r0,r1=rl;py=suelo+.45-r1-lev[i];l=py-y+.3;e=(suelo-b['pecho'][1])/18*b.get('angulo',1.);px=x+a*l-(.5 if tras else k*1.3)*e;dedo=(px+1.75*r1/1.8,py+.1,r1*.98)
         if tras:   # muslo ancho, rodilla adelante, corvejón atrás y caña corta
-            return [(x,y-.8,r0*1.15),(x+.6*e+a*l*.14,y+l*.20,r0*1.04),(x+2.4*e+a*l*.38+k*.9*e,y+l*.45-k*.6,r0*.70),(x-2.4*e+a*l*.76-k*1.5*e,y+l*.71-k*.4,r1*.86),(px-.4,py-.8,r1*.84),(px+.1,py,r1),dedo]
-        return [(x+.7*e,y-1.2,r0*1.12),(x-.6*e+a*l*.34+k*.9*e,y+l*.36,r0*.84),(x-.3*e+a*l*.60+k*.4*e,y+l*.58,(r0*.84+r1)*.46),(x+a*l*.86+k*1.1*e,y+l*.78-k*.5,r1),(px-.1,py-.8,r1*.86),(px+.1,py,r1),dedo]
+            return dentro([(x,y-.8,r0*1.15),(x+.6*e+a*l*.14,y+l*.20,r0*1.04),(x+2.4*e+a*l*.38+k*.9*e,y+l*.45-k*.6,r0*.70),(x-2.4*e+a*l*.76-k*1.5*e,y+l*.71-k*.4,r1*.86),(px-.4,py-.8,r1*.84),(px+.1,py,r1),dedo])
+        return dentro([(x+.7*e,y-1.2,r0*1.12),(x-.6*e+a*l*.34+k*.9*e,y+l*.36,r0*.84),(x-.3*e+a*l*.60+k*.4*e,y+l*.58,(r0*.84+r1)*.46),(x+a*l*.86+k*1.1*e,y+l*.78-k*.5,r1),(px-.1,py-.8,r1*.86),(px+.1,py,r1),dedo])
     def piel_(i,lejos):
         """Rampas de la pata: las lejanas van en sombra"""
         g=lambda r:r if not lejos else [r[0],r[0],r[0],r[1],r[1]]
         return g(q2),(lambda r:r if not lejos else [r[0],r[0],r[1],r[1],r[2]])(pn)
-    def dedos(P,rampa,m):
+    def dedos(P,rampa,m,osc):
         """Una o dos hendiduras cortas al frente de la pata"""
         x,y,r=P[-1]
         for j in range(2 if r>1.7 else 1):
-            X=int(round(x+r*.45-j*2));Y=int(round(y+r*.55))
-            if 0<=X<W and Y<W-1 and m[Y,X] and not m[Y+1,X]:L.px(X,Y,rampa[0])
+            X=int(round(x+r*.45-j*max(2,r*.9)));Y=np.where(m[:,min(max(X,0),W-1)])[0]
+            if len(Y) and 0<=X<W and abs(Y.max()-y-r)<1.6:
+                for k in range(max(1,round(r*.5))):L.c[Y.max()-k,X]=hx(rampa[0])*.7+hx(lin)*osc
     def media(i):
         """Borde del calcetín: inclinado y disparejo, pegado a la pata para que se mueva con ella"""
         x,y,r=A[i][-1];return yy>y+.1-calc-(xx-x)*.2-.6*np.sin((xx-x)*1.9+i) if calc else yy<-1
     dx=b.get('sep',2.6);pf=b.get('pelo',0);calc=b.get('calcetin',3.2);A=[pata(0,cx-.6,cy+1.4,True),pata(1,cx+dx,cy+1.2,True),pata(2,px_-b.get('atrasd',1.6),py+1.9,False),pata(3,px_+b.get('sepd',dx*1.25),py+1.4,False)]
     for i in(1,3):
-        rp,rpn=piel_(i,True);d,h=campo(A[i],pf*.5,i+3);m=d<0
-        L.pon(m,brillo(m,h)-.05,rp,[(media(i),rpn)]);dedos(A[i],rpn,m)
+        rp,rpn=piel_(i,True);d,h=campo(A[i],pf*.5,i+3);m=entera(d<0)
+        L.pon(m,brillo(m,h)-.05,rp,[(media(i),rpn)]);dedos(A[i],rpn,m,.15)
     # cola
     c0=b['cola'];p0=(cx-b['rc']*.72,cy-b['rc']*.35);pts=[]
     for i,(x,y,r) in enumerate(c0):
         g=rot((x,y),cola*(i/len(c0)),(0,0));pts.append((p0[0]+g[0],p0[1]+g[1],r))
     cu_=b.get('cuello',(5.2,4.4));cu=[(cx,cy,b['rc'])]+[(cx+(px_-cx)*t,cy+(py-cy)*t+o_+arco,r) for t,o_,r in b['lomo']]+[(px_,py,b['rp'])]
     # Lomo, cuello, cola y patas de este lado comparten un solo relieve: la luz pasa de uno a otro sin corte
-    dt,ht=campo(cu,pf,5);dn,hn=campo([(px_-.4,py-2.2,cu_[0]),(hx_-1.6,hy+2.6,cu_[1])],pf,12);dc,hc=campo(pts,pf,30);D={i:campo(A[i],pf*.5,i+3) for i in(0,2)}
-    mt=dt<0;mc=dc<0;todo=mt|mc|(dn<0)|(D[0][0]<0)|(D[2][0]<0)
+    dt,ht=campo(cu,pf,5);dn,hn=campo([(px_-.4,py-2.2,cu_[0]),(hx_-1.6,hy+2.6,cu_[1])],pf,12);pts=dentro(pts);dc,hc=campo(pts,pf,30);D={i:campo(A[i],pf*.5,i+3) for i in(0,2)}
+    mt=entera(dt<0);mc=entera(dc<0);todo=mt|mc|(dn<0)|(D[0][0]<0)|(D[2][0]<0)
     su=brillo(todo,np.maximum.reduce([ht*.9,hn*.9,hc,D[0][1],D[2][1]]))
     for i,amp in((0,.26),(2,.18)):            # la anca y el hombro asoman; el ijar y la axila se hunden
         x,y,r=A[i][0];v=b['rc' if i==0 else 'rp'];g=lambda X,Y,R_:np.exp(-((xx-X)**2+(yy-Y)**2)/(R_*R_))
@@ -151,26 +162,33 @@ def perro(b,pose='idle',f=0):
     punta_=np.hypot(xx-p0[0],yy-p0[1])+.6*np.sin(xx*2.1)>b['colan'] if 'colan' in b else xx<-99
     L.pon(mc,su*(1-w)+brillo(mc,hc)*w,b.get('colap',q),[(punta_,pn)])
     mk=[(f_(xx-est*0,yy-dy),R[r]) for f_,r in b.get('marcas',[])]
-    borde=N.binary_dilation(mt,CRUZ)&~mt&L.a;raiz=borde&mc&(w<.9);L.c[borde&~raiz]=hx(lin)
-    L.pon(mt,su,q,mk)
+    cr=np.zeros((W,W),bool)
+    if 'crin' in b:                           # pelos parados: van detrás del lomo, así nacen de él
+        antes=L.a.copy()
+        for i in range(6):
+            t=i/5;X=cx+(px_-cx)*t+1;Y=cy+(py-cy)*t-(b['rc']+(b['rp']-b['rc'])*t)*.86+(1.2 if 0<t<1 else .4)+arco*4*t*(1-t)
+            L.forma([(X-1.8,Y+1.8),(X-2.6-(i%2)*.6,Y-2.6-(i%2)),(X+1.6,Y+1.4)],R[b['crin']],luz=.02)
+        cr=L.a&~antes
+    borde=N.binary_dilation(mt,CRUZ)&~mt&L.a;grupa=mc&(w<.9);raiz=borde&(grupa|cr);L.c[borde&~raiz]=hx(lin)
+    L.pon(mt,su,q,mk);idc=L.n+100
     if 'panza' in b:   # vientre y pecho claros: solo dentro del cuerpo
         m=mt;X=[(cx+(px_-cx)*t,cy+(py-cy)*t+o_,r) for t,o_,r in b['panza'][1]]
         d=np.full((W,W),1e9)
         for (a0,b0,r0),(a1,b1,r1) in zip(X,X[1:]):
             ux,uy=a1-a0,b1-b0;t=np.clip(((xx-a0)*ux+(yy-b0)*uy)/(ux*ux+uy*uy+1e-9),0,1);d=np.minimum(d,np.hypot(xx-a0-ux*t,yy-b0-uy*t)-(r0+(r1-r0)*t))
-        z=m&(d<0);sh=np.clip((yy-(cy+b['rc']*.1))/6,0,1);T=np.where(sh>.85,0,np.where(sh>.5,1,np.where(sh>.2,2,3)));L.c[z]=np.array([hx(c) for c in b['panza'][0]])[T][z];L.T[z]=T[z];L.R[z]=np.array([hx(c) for c in b['panza'][0]])
-    if 'crin' in b:                           # pelos parados en el lomo
-        for i in range(6):
-            t=i/5;X=cx+(px_-cx)*t+1;Y=cy+(py-cy)*t-(b['rc']+(b['rp']-b['rc'])*t)*.86+(1.2 if 0<t<1 else .4)
-            L.forma([(X-1.8,Y+1.8),(X-2.6-(i%2)*.6,Y-2.6-(i%2)),(X+1.6,Y+1.4)],R[b['crin']],luz=.02)
+        z=m&(d<0);sh=np.clip((yy-(cy+b['rc']*.1))/6,0,1);T=np.where(sh>.62,0,np.where(sh>.42,1,np.where(sh>.2,2,3)));L.c[z]=np.array([hx(c) for c in b['panza'][0]])[T][z];L.T[z]=T[z];L.R[z]=np.array([hx(c) for c in b['panza'][0]])
     un=b.get('union',1.)*b['rc']/5.6          # qué tan arriba llega la línea de la axila y del ijar (menos en los peludos)
     for i in(0,2):
-        d,h=D[i];m=d<0;x,y,r=A[i][0];w=.42+.58*suave((yy-y-r*.3)/(b['rc' if i==0 else 'rp']*.95))
+        d,h=D[i];m=entera(d<0);x,y,r=A[i][0];w=.42+.58*suave((yy-y-r*.3)/(b['rc' if i==0 else 'rp']*.95))
         b_=N.binary_dilation(m,CRUZ)&~m&L.a;pr=-dt/un;hondo=b_&mt&(yy>y)
-        L.c[b_&~mt]=hx(lin);L.c[hondo&(pr<1.1)]=hx(lin);L.baja(hondo&(pr>=1.1)&(pr<2.3),2);L.baja(hondo&(pr>=2.3)&(pr<(5 if i==0 else 3.6)),1)
-        rp,rpn=piel_(i,False);pie_=suave((yy-A[i][-1][1]+rl[1]*1.6)/rl[1])*.12;L.pon(m,su*(1-w)+(brillo(m,h)-.05+pie_)*w,rp,[(k_&(dt<-.2),r_) for k_,r_ in mk]+[(media(i),rpn)]);dedos(A[i],rpn,m)
+        o_=b_&~mt&~grupa;L.c[o_]=hx(lin)*.55+L.R[o_][:,0]*.45;L.c[hondo&(pr<1.1)]=hx(lin);L.baja(hondo&(pr>=1.1)&(pr<2.3),2);L.baja(hondo&(pr>=2.3)&(pr<(5 if i==0 else 3.6)),1)
+        rp,rpn=piel_(i,False);pie_=suave((yy-A[i][-1][1]+rl[1]*1.6)/rl[1])*.12;L.pon(m,su*(1-w)+(brillo(m,h)-.05+pie_)*w,rp,[(k_&(dt<-.2),r_) for k_,r_ in mk]+[(media(i),rpn)]);dedos(A[i],rpn,m,.3)
+    if 'panza' in b:                          # retazos claros de pocos píxeles que dejan las patas al cruzar: fuera
+        v=z&(L.id==idc)&~(dn<0);et,n=N.label(v)
+        for i in range(1,n+1):
+            if (et==i).sum()<6*un*un:L.R[et==i]=np.array([hx(c) for c in q]);L.baja(et==i,0)
     # cuello
-    L.pon(dn<0,su,b.get('cuellop',q),b.get('cuellom',lambda *a:[])(hx_,hy) if 'cuellom' in b else [],grupo=103+0)
+    L.pon(dn<0,su,b.get('cuellop',q),(mk if 'jefe' not in b else [])+(b['cuellom'](hx_,hy) if 'cuellom' in b else []),grupo=103)
     if 'melena' in b:
         for i,(x,y,r) in enumerate(b['melena']):L.parte([(hx_+x,hy+y,r)],b.get('melenap',q),pelo=b.get('pelo',0)*1.25,sem=40+i,linea=None,luz=.02,grupo=777)
     if 'collar' in b:
