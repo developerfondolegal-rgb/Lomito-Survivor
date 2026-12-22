@@ -33,7 +33,7 @@ const FE_DIBUJOS = {
   // Arco de la entrada: 232 x 86. Los postes quedan al costado de la avenida
   arco: (l, d, escena, clave) => {
     const suelo = d.h, letrero = (c) => {
-      const t = 'FERIA LIBRE', k = 3, w = feAnchoTexto(t, k), x = (d.w - w) >> 1, y = d.h - 53;
+      const t = 'FERIA LIBRE', k = 3, w = feAnchoTexto(t, k), x = (d.w - w) >> 1, y = d.h - 47;
       return { t, k, w, x, y, c };
     };
     [0, d.w - 16].forEach((x) => {          // torres de fierro
@@ -42,7 +42,7 @@ const FE_DIBUJOS = {
       [0, 13].forEach((i) => { l.r(x + i, 20, 3, suelo - 26, FE_METAL[2]); l.r(x + i, 20, 1, suelo - 26, FE_METAL[3]); l.r(x + i + 2, 20, 1, suelo - 26, FE_METAL[0]); });
       l.r(x - 1, suelo - 8, 18, 8, 0x6a6470); l.r(x - 1, suelo - 8, 18, 2, 0x9a94a0); l.r(x - 1, suelo - 1, 18, 1, FE_TINTA);
     });
-    const y0 = d.h - 62;
+    const y0 = d.h - 56;
     l.r(4, y0, d.w - 8, 34, FE_TINTA); l.r(5, y0 + 1, d.w - 10, 32, 0xf2b63c); l.r(5, y0 + 1, d.w - 10, 1, 0xffe9a0); l.r(5, y0 + 32, d.w - 10, 1, 0xa86a14);
     l.r(9, y0 + 5, d.w - 18, 24, FE_TINTA); l.r(10, y0 + 6, d.w - 20, 22, 0x8a1c20); l.r(10, y0 + 6, d.w - 20, 3, 0x6a1218); l.r(10, y0 + 24, d.w - 20, 4, 0xa82a28);
     // tomate y lechuga a los lados del nombre

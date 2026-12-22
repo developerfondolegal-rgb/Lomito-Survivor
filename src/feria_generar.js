@@ -22,7 +22,8 @@
 //    - La calle principal cruza todo el mapa de lado a lado.
 //    - Abajo: la cola de la feria (cachureos en paños), la calle de la ropa, la
 //      multicancha con el escenario (espacio abierto para los jefes) y la cocinería.
-//  Ninguna calle mide menos de 200 px y ninguna termina en un callejón.
+//  Las calles miden 200 px o más (entre los paños, mesas y pallets, 96 o más) y ninguna
+//  termina en un callejón.
 //
 //  No usa la escena: se puede llamar desde la miniatura (dibujarMiniaturaMapa).
 //  Siempre sale igual con la misma CONFIG.MAPA_SEMILLA.
@@ -75,7 +76,7 @@ const FE_ISLAS = [
 ];
 
 const FE_PLANO = {
-  INICIO: { x: 2400, y: 1800 },
+  INICIO: { x: 2400, y: 1790 },
   CASAS_ALTO: 180,                                  // casas de arriba (no se camina)
   VEREDA_NORTE: { x: 0, y: 180, w: 4800, h: 126 },
   VEREDA_SUR: { x: 0, y: 3972, w: 4800, h: 98 },
@@ -392,6 +393,8 @@ function fePonerLuces(mapa, postes, cfg) {
   // Entrada (bajo el arco) y zona de carga: focos de trabajo
   [[2400, 1740], [2300, 1620], [2500, 1620]].forEach((q) => luz(q[0], q[1]));
   [[3890, 560], [4490, 560], [3830, 1180], [4450, 1300], [4180, 880], [4520, 850], [3780, 860], [3700, 1500], [4360, 1560]].forEach((q) => luz(q[0], q[1], 0xffe0a0));
+  // Cruces que quedaban a oscuras
+  [[3300, 3480], [3880, 3470], [4560, 3490], [2020, 3740], [2880, 3740], [3850, 3760], [1260, 640], [820, 1080]].forEach((q) => luz(q[0], q[1]));
   // Ampolletas de las calles con toldos a un solo lado
   [[560, 400], [880, 400], [1700, 400], [2040, 400], [280, 1100], [2240, 1040], [3000, 520], [3300, 520],
     [1300, 3590], [1640, 3590], [2220, 3530], [2560, 3530], [1300, 3870], [1640, 3870], [2240, 3810], [2560, 3810],

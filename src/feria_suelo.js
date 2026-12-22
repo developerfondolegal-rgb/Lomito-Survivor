@@ -71,8 +71,8 @@ function pintarSueloFeriaNueva(h, mapa) {
         c = z === Z.CARGA ? 0x514b4a : 0x484a58;
         if (q < 0.1) f = 1.1; else if (q > 0.9) f = 0.84;
         if (g > 0.56 + (q - 0.5) * 0.06) f *= 0.86;
-        if (m > 0.79) { c = z === Z.CARGA ? 0x40403f : 0x343a55; if (q > 0.993) { c = 0x8c9cc4; f = 1; } }           // mojado, con brillitos
-        else if (m > 0.765 && (x + y) % 2) c = 0x343a55;
+        if (m > 0.85) { c = z === Z.CARGA ? 0x40403f : 0x343a55; if (q > 0.993) { c = 0x8c9cc4; f = 1; } }           // mojado, con brillitos
+        else if (m > 0.825 && (x + y) % 2) c = 0x343a55;
       } else if (z === Z.VEREDA) {
         const cx = Math.floor(x / 16), cy = Math.floor(y / 16), b = baldosa(cx, cy, 1);
         c = 0x7c7a80; f = 0.92 + b * 0.16;
