@@ -1472,7 +1472,6 @@ const CONFIG = {
     INVULNERABLE_MS: 800,       // jauría 900
     MAX_SPRITES: 34,            // pool fijo de personas (2 multitudes × 16 + 2 de holgura)
     MARGEN_ANIMAR: 200,         // solo anima a la gente en pantalla + esto (como TERMINAL_BUSES.MARGEN_ANIMAR)
-    TEXTO_Y: 300,               // Y del texto de aviso: no pisa curao 178, Tripa 214, jauría 218, mini jefes 250 ni policía 286
     COLOR_AVISO: 0xffb300,      // franja ámbar (la jauría usa COLOR_JAURIA 0xffa000)
     PROFUNDIDAD: 11,            // encima del perro (10), como los buses en movimiento
     MAPAS: ['terminal']
@@ -1543,7 +1542,7 @@ const CONFIG = {
       DANO_ENEMIGOS: 99999,     // como el curao y los buses
       DANO_GRANDES: 180,        // jefe y mini jefes
       AVISO_ATROPELLADOS: 3,
-      TEXTO_Y: 178, COLOR: 0xffb300, // la misma altura del curao: nunca salen juntos
+      COLOR: 0xffb300,
       CORREDOR_ATRAS: 118       // el dueño corre detrás
     },
 
@@ -1657,7 +1656,6 @@ const CONFIG = {
   MINIJEFES: {
     ACTIVO: true,             // false = ningún mini jefe nuevo aparece (El Tripa Seca se maneja aparte en TRIPA_SECA)
     REINTENTO_MS: 2500,       // si no puede llegar (otro evento o mini jefe), reintenta a este rato
-    BARRA_SEPARACION: 40,     // px entre una barra de vida de mini jefe y la siguiente
     careSapo: {
       DESDE_SEGUNDOS: 150,    // desde las 2:30...
       VARIACION_SEGUNDOS: 20, // ...hasta las 2:50, al azar (la Perrera sale 3:30 y el Malandra 3:00 en la Feria)
@@ -1810,7 +1808,7 @@ const CONFIG = {
     barro:   { RADIO: 160, PESO: 3, LENTITUD: 0.4 },
     // Zona segura (celeste, rara): no recibe daño, pero tampoco recoge huesos (no gana experiencia)
     segura:  { RADIO: 110, PESO: 1 },
-    // Zona de curación (verde, nueva en v0.50): cura CURA de vida cada CURA_CADA_MS. Solo sale en La Plaza (src/plaza_zonas.js)
+    // Zona de curación (verde, nueva en v0.50): cura CURA de vida cada CURA_CADA_MS. Solo sale en La Plaza (src/zonas_arte.js)
     curacion: { RADIO: 120, PESO: 1, CURA: 2, CURA_CADA_MS: 1000 }
   },
 
@@ -2374,7 +2372,6 @@ const CONFIG = {
       COLUMNAS_ESPACIO: 16,     // espacio entre las dos columnas de tarjetas
       TARJETA_ESPACIO: 10,      // espacio entre una tarjeta y la de abajo
       TARJETA_RELLENO: 10,      // espacio entre el borde de la tarjeta y su texto
-      TARJETA_ALFA: 0.35,       // qué tan oscuro es el fondo de la tarjeta (0 = transparente, 1 = negro)
       TITULO_TAMANO: 16,        // tamaño de letra del título de cada tarjeta
       NOMBRE_TAMANO: 14,        // tamaño de letra del nombre y el valor de cada fila
       DETALLE_TAMANO: 12,       // tamaño de letra del desglose (la línea gris de abajo)

@@ -69,30 +69,49 @@
     @font-face { font-family: 'Jersey 15'; src: url('assets/fuentes/Jersey15-Regular.woff2') format('woff2'); font-display: block; }
     @font-face { font-family: 'Silkscreen'; src: url('assets/fuentes/Silkscreen-Bold.woff2') format('woff2'); font-display: block; }
 
-    /* Aviso "Gira el celular" (solo en celular y en vertical; lo activa src/tactil.js) */
+    /* Aviso "Gira el celular" (solo en celular y en vertical; lo activa src/tactil.js).
+       Dibujos: herramientas/iconos/iconos_app.py. Las fuentes ya están cargadas por el juego */
     #gira {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 10;
-      background: #000;
-      color: #ffe082;
-      font-family: Arial, sans-serif;
-      font-size: 22px;
-      font-weight: bold;
+      background: linear-gradient(#0b0d20 0%, #11122f 35%, #2d2562 72%, #4a3074 100%);
+      color: #f6ead2;
       text-align: center;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 24px;
+      padding: 0 24px 22vh;
+      box-sizing: border-box;
+      overflow: hidden;
     }
     body.vertical #gira { display: flex; }
-    #gira small { color: #cfd8dc; font-size: 15px; font-weight: normal; }
-    #gira svg { animation: girar 2s ease-in-out infinite; }
-    @keyframes girar {
-      0%, 25% { transform: rotate(0deg); }
-      60%, 100% { transform: rotate(-90deg); }
+    #gira::after {                             /* el barrio, al pie */
+      content: '';
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: min(188px, 20vh);
+      background: url('assets/img/gira_barrio.png') repeat-x center top;
+      image-rendering: pixelated;
     }
+    #gira .celular {                           /* parado, se acuesta y el juego queda derecho */
+      width: 276px;
+      height: 150px;
+      margin: 74px 0 78px;
+      background: url('assets/img/gira_celular.png') center / 100% 100% no-repeat;
+      image-rendering: pixelated;
+      animation: girar 3.4s cubic-bezier(.6, 0, .3, 1.25) infinite;
+    }
+    #gira h1 { margin: 0; color: #ffc46e; text-shadow: 0 3px 0 #5a2a14; font: 26px/1.15 Silkscreen, "Jersey 15", Arial, sans-serif; }
+    #gira p { margin: 12px 0 0; font: 21px/1.2 "Jersey 15", Arial, sans-serif; }
+    @keyframes girar {
+      0%, 24% { transform: rotate(90deg); }
+      54%, 92% { transform: rotate(0deg); }
+      100% { transform: rotate(90deg); }
+    }
+    @media (max-height: 620px) { #gira { zoom: .8; } }
+    @media (prefers-reduced-motion: reduce) { #gira .celular { animation: none; } }
   </style>
 </head>
 <body>
@@ -100,15 +119,9 @@
 
   <!-- Se ve solo con el celular en vertical -->
   <div id="gira">
-    <svg width="90" height="140" viewBox="0 0 90 140" aria-hidden="true">
-      <rect x="5" y="5" width="80" height="130" rx="10" fill="#1d1b2e" stroke="#ffe082" stroke-width="6"/>
-      <rect x="15" y="20" width="60" height="95" fill="#3a5a2a"/>
-      <rect x="38" y="122" width="14" height="5" rx="2" fill="#ffe082"/>
-      <rect x="35" y="60" width="20" height="12" fill="#8b5a2b"/>
-      <rect x="51" y="55" width="8" height="8" fill="#8b5a2b"/>
-    </svg>
-    <div>Gira el celular</div>
-    <small>Lomito Survivor se juega en horizontal</small>
+    <div class="celular" aria-hidden="true"></div>
+    <h1>Gira el celular</h1>
+    <p>Lomito Survivor se juega acostado</p>
   </div>
 
   <!-- Phaser 3 desde CDN (requiere internet la primera vez) -->
@@ -158,7 +171,6 @@
   <script src="src/plaza_generar.js?v=0.75"></script>   <!-- Plaza renovada FASE 1 -->
   <script src="src/plaza_objetos.js?v=0.75"></script>   <!-- Plaza renovada FASE 2 -->
   <script src="src/plaza_vida.js?v=0.75"></script>      <!-- Plaza renovada FASE 3 -->
-  <script src="src/plaza_zonas.js?v=0.75"></script>     <!-- Plaza renovada FASE 4 -->
   <script src="src/feria_vida.js?v=0.75"></script>  <!-- Feria viva: gente, carretón, torres de cajones y la yapa -->
   <script src="src/terminal_arte.js?v=0.75"></script>     <!-- v0.62: Terminal renovada FASE 1 (arte, solo datos) -->
   <script src="src/terminal_suelo.js?v=0.75"></script>    <!-- v0.62: Terminal renovada FASE 1 (texturas y suelo) -->
@@ -174,16 +186,20 @@
   <script src="src/noche.js?v=0.75"></script>
   <script src="src/jefe.js?v=0.75"></script>
   <script src="src/sinergias.js?v=0.75"></script>
+  <script src="src/avisos_noche.js?v=0.75"></script>
+  <script src="src/zonas_arte.js?v=0.75"></script>
   <script src="src/zonas.js?v=0.75"></script>
   <script src="src/desafios.js?v=0.75"></script>
   <script src="src/fin_partida.js?v=0.75"></script>  <!-- v0.73: pantalla de fin de partida -->
   <script src="src/pausa.js?v=0.75"></script>
+  <script src="src/pausa_tarjetas.js?v=0.75"></script>
   <script src="src/coleccionables.js?v=0.75"></script>
   <script src="src/coleccionables_nuevos.js?v=0.75"></script>  <!-- v0.55: coleccionables ultra raros nuevos (se aplican en src/main.js) -->
   <script src="src/huesitos.js?v=0.75"></script>
   <script src="src/arbol.js?v=0.75"></script>
   <script src="src/chowchow.js?v=0.75"></script>
   <script src="src/grandanes.js?v=0.75"></script>
+  <script src="src/tactil_arte.js?v=0.75"></script>
   <script src="src/tactil.js?v=0.75"></script>
   <script src="src/sonidos.js?v=0.75"></script>  <!-- v0.69: efectos de sonido -->
   <script src="src/musica.js?v=0.75"></script>

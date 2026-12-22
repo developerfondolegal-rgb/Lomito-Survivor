@@ -804,7 +804,7 @@ function fvLanzarCarreton(escena, v, C) {
     id: ++v.numero, p, dir, lat: c.lat, ini: c.s - dir * c.atras, fin: c.s + dir * c.adelante, d: c.s - dir * c.atras, estado: 'aviso',
     hasta: escena.tiempoSobrevivido + C.AVISO_MS, t0: 0, ruido: 0, atropellados: 0, golpeo: false, golpeo2: false, choca: c.adelante < C.SIGUE - 20, dx: p.ux * dir, dy: p.uy * dir
   };
-  mostrarTextoEvento(escena, 'textoCarreton', '¡Se arrancó un carretón!', C.TEXTO_Y, '#ffca28');
+  mostrarTextoEvento(escena, 'textoCarreton', '¡Se arrancó un carretón!', 0, '#ffca28');
   sonido(escena, 'feriaCampana');
   if (escena.poder === 'sprint') escena.poderCarga = escena.poderEsperaTotal; // como con el curao: el Galgo alcanza a esquivar
   return true;

@@ -154,8 +154,7 @@ function iniciarDiario(escena) {
   const { reglas, objetivo, meta } = escena.diario;
   escena.time.delayedCall(3200, () => { // después del aviso de la primera fase
     if (escena.gameOver) return;
-    escena.mostrarAviso(reglas.map((r) => r.nombre).join(' y '), '#ffc46e');
-    escena.mostrarAviso('Objetivo: ' + objetivo.texto(meta), '#ffffff');
+    escena.mostrarAviso(reglas.map((r) => r.nombre).join(' y '), '#ffc46e', 'Objetivo: ' + objetivo.texto(meta));
   });
 }
 
@@ -171,8 +170,7 @@ function actualizarDiario(escena, delta) {
   escena.esperaDiario = 0;
   if (!revisarDiario(escena)) return;
   sonido(escena, 'logro');
-  escena.mostrarAviso('¡Desafío del día cumplido!', '#8dffb0');
-  if (escena.premioDiario) escena.mostrarAviso('+' + escena.premioDiario + ' huesitos', '#ffc46e');
+  escena.mostrarAviso('¡Desafío del día cumplido!', '#8dffb0', escena.premioDiario ? '+' + escena.premioDiario + ' huesitos' : '', 'hueso');
 }
 
 // true si la partida acaba de llegar al objetivo (paga aquí mismo)

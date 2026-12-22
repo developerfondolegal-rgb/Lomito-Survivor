@@ -269,31 +269,13 @@ function dibujarBarraJefe(escena, jefe) {
   const g = escena.barraJefe;
   g.clear();
   if (!jefe || !jefe.active) {
-    escena.textoJefe.setVisible(false);
+    esconderBarraVida(g, escena.textoJefe);
     return;
   }
   pintarBarraVida(g, escena.textoJefe, jefe, {
-    ancho: 460, alto: 16, y: 64 + (escena.margenHudExtra || 0), x: escena.scale.width / 2,
+    ancho: 450, alto: 14, y: alturaPila(escena, 'jefe'), x: escena.scale.width / 2,
     furiaEn: CONFIG.JEFE.FURIA_EN, texto: NOMBRE_JEFE + (jefe.furia ? '  ¡FURIOSO!' : '')
   });
 }
 
-// v0.33: dibuja una barra de vida de jefe (la usan El Rey Completo y el
-// Tripa Seca, src/tripaseca.js). op: { ancho, alto, x (centro), y, furiaEn, texto }
-function pintarBarraVida(g, texto, ser, op) {
-  const ancho = op.ancho;
-  const alto = op.alto;
-  const x = op.x - ancho / 2;
-  const y = op.y;
-  const porcentaje = Math.max(0, ser.vida / ser.vidaMax);
-
-  barraNoche(g, x, y, ancho, alto, porcentaje, ser.furia ? 0xff1744 : NOCHE_UI.rojo, 0x3a1016);
-  // rayita donde empieza la furia
-  g.fillStyle(0xffffff, 0.7);
-  g.fillRect(x + ancho * op.furiaEn - 1, y, 2, alto);
-  g.lineStyle(2, NOCHE_UI.ambar, 1);
-  g.strokeRect(x - 2, y - 2, ancho + 4, alto + 4);
-
-  texto.setVisible(true);
-  texto.setText(op.texto);
-}
+// (pintarBarraVida está en src/avisos_noche.js)

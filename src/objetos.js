@@ -19,11 +19,12 @@
 //  color: color del brillo (formato 0xRRGGBB)
 //  colorTexto: el mismo color para los textos (formato '#RRGGBB')
 //  destella: true = el objeto parpadea y suelta chispitas en el suelo
+//  luz: alto en px de la columna de luz que lo marca desde lejos (0 = sin columna)
 const RAREZAS = [
-  { id: 'comun',      nombre: 'Común',      color: 0xffffff, colorTexto: '#ffffff', destella: false },
-  { id: 'raro',       nombre: 'Raro',       color: 0x42a5f5, colorTexto: '#64b5f6', destella: true },
-  { id: 'epico',      nombre: 'Épico',      color: 0xab47bc, colorTexto: '#ce93d8', destella: true },
-  { id: 'legendario', nombre: 'Legendario', color: 0xffc107, colorTexto: '#ffd54f', destella: true }
+  { id: 'comun',      nombre: 'Común',      color: 0xffffff, colorTexto: '#ffffff', destella: false, luz: 0 },
+  { id: 'raro',       nombre: 'Raro',       color: 0x42a5f5, colorTexto: '#64b5f6', destella: true, luz: 0 },
+  { id: 'epico',      nombre: 'Épico',      color: 0xab47bc, colorTexto: '#ce93d8', destella: true, luz: 84 },
+  { id: 'legendario', nombre: 'Legendario', color: 0xffc107, colorTexto: '#ffd54f', destella: true, luz: 136 }
 ];
 
 // Objetos pasivos (funcionan solos, sin apretar nada).
@@ -250,6 +251,31 @@ function texturaBrilloObjeto(escena) {
   }
   textura.refresh();
   return clave;
+}
+
+// Columna de luz sobre lo que vale la pena ir a buscar: mientras más raro, más alta.
+// alto en px del mundo. Devuelve la imagen (va detrás del objeto, dentro de su contenedor)
+function columnaDeLuz(escena, alto, color) {
+  const clave = 'columna_luz';
+  if (!escena.textures.exists(clave)) {
+    const W = 15, H = 64;
+    const t = escena.textures.createCanvas(clave, W, H);
+    const ctx = t.getContext();
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const lado = Math.abs(x - 7) / (4 + 3.5 * y / H);        // se abre hacia abajo
+        if (lado > 1) continue;
+        const v = (lado < 0.3 ? 1 : lado < 0.65 ? 0.55 : 0.25) * Math.pow(y / H, 0.8);
+        const a = Math.floor(v * 6 + zaTrama(x, y)) / 6;         // por escalones (zaTrama: src/zonas_arte.js)
+        if (a > 0) { ctx.fillStyle = 'rgba(255,255,255,' + (a * 0.75).toFixed(2) + ')'; ctx.fillRect(x, y, 1, 1); }
+      }
+    }
+    t.refresh();
+  }
+  const im = escena.add.image(0, 10, clave).setOrigin(0.5, 1).setScale(2, alto / 64).setTint(color).setBlendMode(Phaser.BlendModes.ADD);
+  escena.tweens.add({ targets: im, alpha: 0.55, scaleX: 1.6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  im.once('destroy', () => escena.tweens.killTweensOf(im));
+  return im;
 }
 
 // Busca el texto de una rareza, objeto o fusión por su id

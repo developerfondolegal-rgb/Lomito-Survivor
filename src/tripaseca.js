@@ -83,7 +83,7 @@ function pruebaTripaSeca(escena) {
 
 function avisarTripaSeca(escena) {
   escena.tripaAvisoHasta = escena.tiempoSobrevivido + (CONFIG.TRIPA_SECA.AVISO_MS || 0);
-  mostrarTextoEvento(escena, 'textoTripaSeca', TEXTO_TRIPA_SECA, 214, '#ffcc80');
+  mostrarTextoEvento(escena, 'textoTripaSeca', TEXTO_TRIPA_SECA, 0, '#ffcc80');
 }
 
 // Aparece fuera de la pantalla, como un enemigo más (crearEnemigo le pone vida y daño
@@ -264,24 +264,19 @@ function lanzarBrazoTripaSeca(escena, en, alcance) {
 // en = null la esconde.
 function dibujarBarraTripaSeca(escena, en) {
   if (!en || !en.active) {
-    if (escena.barraTripaSeca) escena.barraTripaSeca.clear();
-    if (escena.textoBarraTripaSeca) escena.textoBarraTripaSeca.setVisible(false);
+    esconderBarraVida(escena.barraTripaSeca, escena.textoBarraTripaSeca);
     if (escena.gameOver) quitarTextoEvento(escena, 'textoTripaSeca');
     return;
   }
-  const e = escena.margenHudExtra || 0;
-  const conJefe = escena.jefeVivo();
-  const y = (conJefe ? 140 : 64) + e; // con el Jefe: debajo de su barra y del texto de los desafíos
   if (!escena.barraTripaSeca) {
     escena.barraTripaSeca = escena.add.graphics().setScrollFactor(0).setDepth(1000);
     escena.textoBarraTripaSeca = escena.add.text(escena.scale.width / 2, 0, '', {
       fontFamily: FUENTE, fontSize: '16px', color: '#ffcc80', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(1001);
   }
-  escena.textoBarraTripaSeca.setPosition(escena.scale.width / 2, y - 22);
   escena.barraTripaSeca.clear();
   pintarBarraVida(escena.barraTripaSeca, escena.textoBarraTripaSeca, en, {
-    ancho: 340, alto: 12, x: escena.scale.width / 2, y,
+    ancho: 350, alto: 11, x: escena.scale.width / 2, y: alturaPila(escena, 'mini'),
     furiaEn: en.cfg.FURIA_EN, texto: NOMBRE_TRIPA_SECA + (en.furia ? '  ¡FURIOSO!' : '')
   });
 }

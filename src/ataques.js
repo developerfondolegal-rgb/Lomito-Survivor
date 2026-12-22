@@ -641,52 +641,7 @@ function golpearPerroEvento(escena, op) {
   return dano;
 }
 
-// Flecha en el borde de la pantalla, en el punto por donde entra el evento, apuntando hacia afuera
-function flechaEvento(g, escena, inicio, dir, color) {
-  const w = escena.scale.width;
-  const h = escena.scale.height;
-  const cam = escena.cameras.main;
-  const m = 46 + margenExtra();
-  const s = pantallaDesdeMundo(escena, inicio.x, inicio.y); // con el zoom del cooperativo (src/coop.js)
-  const sx = Phaser.Math.Clamp(s.x, m, w - m);
-  const sy = Phaser.Math.Clamp(s.y, m, h - m);
-  const ax = -dir.x;
-  const ay = -dir.y;
-  const px = -ay;
-  const py = ax;
-  g.fillStyle(color, 1);
-  g.lineStyle(3, 0x000000, 1);
-  const punta = { x: sx + ax * 8, y: sy + ay * 8 };
-  const atras = { x: sx - ax * 22, y: sy - ay * 22 };
-  const pts = [
-    punta,
-    { x: atras.x + px * 22, y: atras.y + py * 22 },
-    { x: atras.x + px * 9, y: atras.y + py * 9 },
-    { x: atras.x + px * 9 - ax * 26, y: atras.y + py * 9 - ay * 26 },
-    { x: atras.x - px * 9 - ax * 26, y: atras.y - py * 9 - ay * 26 },
-    { x: atras.x - px * 9, y: atras.y - py * 9 },
-    { x: atras.x - px * 22, y: atras.y - py * 22 }
-  ];
-  g.fillPoints(pts, true);
-  g.strokePoints(pts, true);
-}
-
-// Texto grande de aviso que palpita (uno por tipo de evento)
-function mostrarTextoEvento(escena, clave, texto, y, color) {
-  quitarTextoEvento(escena, clave);
-  const t = escena.add.text(escena.scale.width / 2, y + (escena.margenHudExtra || 0), texto, {
-    fontFamily: FUENTE, fontSize: '30px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
-  }).setOrigin(0.5).setScrollFactor(0).setDepth(1551);
-  escena.tweens.add({ targets: t, scale: 1.08, duration: 160, yoyo: true, repeat: -1 });
-  escena[clave] = t;
-}
-function quitarTextoEvento(escena, clave) {
-  const t = escena[clave];
-  if (!t) return;
-  escena.tweens.killTweensOf(t);
-  t.destroy();
-  escena[clave] = null;
-}
+// (flechaEvento, mostrarTextoEvento y quitarTextoEvento están en src/avisos_noche.js)
 
 // ---------------------------------------------------------------
 //  EL CURAO AL VOLANTE
@@ -764,7 +719,7 @@ function iniciarCuraos(escena) {
 
   // Aviso: texto, bocina y (Galgo) el sprint queda listo para esquivarlo
   const texto = n > 1 ? '¡Vienen ' + n + ' curaos al volante!' : TEXTO_CURAO;
-  mostrarTextoEvento(escena, 'textoCurao', texto, 178, '#ff5252');
+  mostrarTextoEvento(escena, 'textoCurao', texto, 0, '#ff5252');
   tocarBocina(escena, n > 1 ? 3 : 2);
   if (C.GALGO_SPRINT_LISTO && escena.poder === 'sprint') escena.poderCarga = escena.poderEsperaTotal;
 }
@@ -801,14 +756,10 @@ function avanzarCuraos(escena, delta) {
   if (avisando.length > 0 && prende) {
     const w = escena.scale.width;
     const h = escena.scale.height;
-    pantalla.lineStyle(10, 0xff1744, 0.85);
-    pantalla.strokeRect(5, 5, w - 10, h - 10);
-    pantalla.fillStyle(0xff1744, 0.6);
-    avisando.forEach((cu) => { // el lado por donde entra, más grueso
-      if (cu.lado === 0) pantalla.fillRect(0, 0, 26, h);
-      else if (cu.lado === 1) pantalla.fillRect(w - 26, 0, 26, h);
-      else if (cu.lado === 2) pantalla.fillRect(0, 0, w, 26);
-      else pantalla.fillRect(0, h - 26, w, 26);
+    [[26, 0.16], [16, 0.26], [8, 0.6]].forEach(([grueso, alfa]) => { // borde rojo que se desvanece hacia adentro
+      pantalla.fillStyle(0xff2d3f, alfa);
+      pantalla.fillRect(0, 0, w, grueso).fillRect(0, h - grueso, w, grueso);
+      pantalla.fillRect(0, grueso, grueso, h - grueso * 2).fillRect(w - grueso, grueso, grueso, h - grueso * 2);
     });
   }
 
@@ -938,9 +889,7 @@ function dibujarAvisoCurao(escena, cu, prende) {
   const C = CONFIG.CURAO;
   flechaEvento(escena.capaCuraoPantalla, escena, cu.inicio, cu.dir, prende ? 0xffeb3b : 0xff5252);
   const ancho = AUTO_CURAO_ANCHO + 16 + (cu.zigzag ? C.ZIGZAG_AMPLITUD * 2 : 0);
-  const mundo = escena.capaCuraoMundo;
-  mundo.lineStyle(ancho, 0xff1744, prende ? 0.22 : 0.12);
-  mundo.lineBetween(cu.inicio.x, cu.inicio.y, cu.inicio.x + cu.dir.x * cu.largo, cu.inicio.y + cu.dir.y * cu.largo);
+  carrilNoche(escena.capaCuraoMundo, escena, cu.inicio, cu.dir, cu.largo, ancho, 0xff3b4e, prende);
 }
 
 // Luz de los faros hacia adelante (encima de la oscuridad)
@@ -1048,7 +997,7 @@ function iniciarJauria(escena) {
   escena.jauriaGolpeo = false; // pega una sola vez por jauría
   escena.jauriaGolpeo2 = false; // (cooperativo: una vez a J2 también)
 
-  mostrarTextoEvento(escena, 'textoJauria', carriles > 1 ? '¡Vienen ' + carriles + ' jaurías!' : TEXTO_JAURIA, 218, '#ffb74d');
+  mostrarTextoEvento(escena, 'textoJauria', carriles > 1 ? '¡Vienen ' + carriles + ' jaurías!' : TEXTO_JAURIA, 0, '#ffb74d');
   tocarLadridos(escena);
   if (CONFIG.CURAO.GALGO_SPRINT_LISTO && escena.poder === 'sprint') escena.poderCarga = escena.poderEsperaTotal;
 }
@@ -1065,14 +1014,7 @@ function avanzarJaurias(escena, delta) {
   for (const ja of escena.jaurias.slice()) {
     if (ja.estado === 'aviso') {
       // Carril naranjo por donde pasarán, con bordes, y flecha en el borde de la pantalla
-      const fin = { x: ja.inicio.x + ja.dir.x * ja.largo, y: ja.inicio.y + ja.dir.y * ja.largo };
-      mundo.lineStyle(J.ANCHO_CARRIL, COLOR_JAURIA, prende ? 0.25 : 0.13);
-      mundo.lineBetween(ja.inicio.x, ja.inicio.y, fin.x, fin.y);
-      const bx = ja.perp.x * J.ANCHO_CARRIL / 2;
-      const by = ja.perp.y * J.ANCHO_CARRIL / 2;
-      mundo.lineStyle(3, COLOR_JAURIA, prende ? 0.9 : 0.5);
-      mundo.lineBetween(ja.inicio.x + bx, ja.inicio.y + by, fin.x + bx, fin.y + by);
-      mundo.lineBetween(ja.inicio.x - bx, ja.inicio.y - by, fin.x - bx, fin.y - by);
+      carrilNoche(mundo, escena, ja.inicio, ja.dir, ja.largo, J.ANCHO_CARRIL, COLOR_JAURIA, prende);
       flechaEvento(pantalla, escena, ja.inicio, ja.dir, prende ? 0xffe082 : COLOR_JAURIA);
       if (ahora < ja.hasta) continue;
       ja.estado = 'correr';

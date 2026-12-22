@@ -251,6 +251,12 @@ function medirAvance(g, T) {
   if (g.xp !== T.xpAntes) { T.huesos++; T.xpAntes = g.xp; }
 }
 
+// ¿Hay un consejo sobre el inventario? Los avisos cortos le dejan el lugar (acomodarTostadas, src/avisos_noche.js)
+function hayConsejo(g) {
+  const T = g.tutorial;
+  return !!(T && T.panel && T.actual && !T.actual.enCartas);
+}
+
 function mostrarConsejo(g, T, c) {
   T.actual = c;
   T.ms = 0;
@@ -259,6 +265,7 @@ function mostrarConsejo(g, T, c) {
   T.veces[c.id] = (T.veces[c.id] || 0) + 1;
   if (c.alEmpezar) c.alEmpezar(g, T);
   T.panel = panelConsejo(g, c);
+  acomodarTostadas(g);
   sonidoCartaV2(g, 'hover');
 }
 
@@ -282,6 +289,7 @@ function quitarConsejo(g, T, aprendido, alTiro) {
     T.saliendo = false;
     T.espera = CONFIG.TUTORIAL.ENTRE_MS;
     panel.destruir();
+    acomodarTostadas(g);
     if (!T.pendientes.length) terminarTutorial(g);
   };
   if (alTiro) { cerrar(); return; }
@@ -305,6 +313,7 @@ function terminarTutorial(g) {
   if (T.panel) { g.tweens.killTweensOf(T.panel.raiz); T.panel.destruir(); }
   T.mundo.destroy();
   T.pantalla.destroy();
+  if (!g.gameOver) acomodarTostadas(g);
 }
 
 function quitarTeclas(T) {

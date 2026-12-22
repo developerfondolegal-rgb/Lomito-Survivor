@@ -197,6 +197,7 @@ function crearControlesTactiles(escena) {
   escena.tactil = null;
   if (!modoTactil()) return;
 
+  crearTexturasTactiles(escena); // src/tactil_arte.js
   const t = {
     grafico: escena.add.graphics().setScrollFactor(0).setDepth(1500),
     botones: [],
@@ -204,19 +205,19 @@ function crearControlesTactiles(escena) {
   };
   escena.tactil = t;
 
-  // v0.35: el Chow chow usa el mismo botón para rugir ("RUGIR")
+  // v0.35: el Chow chow usa el mismo botón para rugir
   if (escena.poder === 'sprint' || escena.poder === 'melena') {
-    t.sprint = botonTactil(escena, escena.poder === 'melena' ? 'RUGIR' : 'SPRINT', 0xffe082, () => { escena.pidioSprint = true; });
+    t.sprint = botonTactil(escena, escena.poder === 'melena' ? 'rugir' : 'sprint', NOCHE_UI.ambar, () => { escena.pidioSprint = true; });
     t.sprint.carga = () => escena.poderCarga / escena.poderEsperaTotal;
     t.botones.push(t.sprint);
   }
   // v0.75: esquive (src/esquive.js). Con el Chow chow va al lado de RUGIR; con los demás, en el lugar grande
   if (tieneEsquive(escena)) {
-    t.esquive = botonTactil(escena, 'ESQUIVAR', 0x8fe3ff, () => { escena.pidioEsquive = true; });
+    t.esquive = botonTactil(escena, 'esquivar', 0x8fe3ff, () => { escena.pidioEsquive = true; });
     t.esquive.carga = () => escena.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS;
     t.botones.push(t.esquive);
   }
-  t.pausa = botonTactil(escena, 'II', 0xffffff, () => {
+  t.pausa = botonTactil(escena, 'pausa', NOCHE_UI.borde, () => {
     if (escena.gameOver || escena.eligiendo) return;
     if (escena.pausado) cerrarPausa(escena);
     else abrirPausa(escena);
@@ -292,12 +293,12 @@ function pidioEsquiveTactil(escena) {
   return pidio;
 }
 
-// Botón redondo semitransparente
-function botonTactil(escena, etiqueta, color, alTocar) {
+// Botón redondo semitransparente. nombre: 'pausa', 'sprint', 'rugir' o 'esquivar' (ícono de src/tactil_arte.js)
+function botonTactil(escena, nombre, color, alTocar) {
   const b = {
-    g: escena.add.graphics().setScrollFactor(0).setDepth(1500),
-    texto: escena.add.text(0, 0, etiqueta, {
-      fontFamily: FUENTE, fontSize: '16px', color: '#ffffff', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+    icono: escena.add.image(0, 0, 'tactil_' + nombre, 0).setScrollFactor(0).setDepth(1501),
+    texto: escena.add.text(0, 0, nombre === 'pausa' ? '' : nombre.toUpperCase(), {
+      fontFamily: FUENTE, fontSize: '14px', color: NOCHE_UI.texto, stroke: '#0b0d20', strokeThickness: 4
     }).setOrigin(0.5).setScrollFactor(0).setDepth(1501),
     zona: escena.add.zone(0, 0, 10, 10).setScrollFactor(0).setDepth(1502),
     color, x: 0, y: 0, r: 10, apretado: false
@@ -322,14 +323,14 @@ function colocarControlesTactiles(escena) {
     b.x = x(b.r);
     b.y = y(b.r);
     b.zona.setPosition(b.x, b.y).setSize(b.r * 2, b.r * 2);
-    b.texto.setPosition(b.x, b.y).setFontSize(Math.max(14, Math.round(b.r * 0.42))).setScale(1);
-    if (b.texto.width > b.r * 1.7) b.texto.setScale((b.r * 1.7) / b.texto.width);
+    b.icono.setPosition(b.x, b.y - (b.texto.text ? b.r * 0.12 : 0)).setScale(Math.max(1, Math.round(b.r * 1.05 / 8) / 2));
+    b.texto.setPosition(b.x, b.y + b.r * 0.72).setFontSize(Math.max(13, Math.round(b.r * 0.34)));
   };
   // Sprint: abajo a la derecha. Pausa: a la derecha, debajo del reloj.
   if (t.sprint) ubicar(t.sprint, M.BOTON_SPRINT_REAL, (r) => w - margen - r, (r) => h - margen - r);
   if (t.esquive && !t.sprint) ubicar(t.esquive, M.BOTON_SPRINT_REAL, (r) => w - margen - r, (r) => h - margen - r);
   else if (t.esquive) ubicar(t.esquive, M.BOTON_SPRINT_REAL, (r) => w - margen - r * 3 - pxReales(escena, 14), (r) => h - margen - r);
-  ubicar(t.pausa, M.BOTON_PAUSA_REAL, (r) => w - margen - r, (r) => 82 + margenExtra() + r);
+  ubicar(t.pausa, M.BOTON_PAUSA_REAL, (r) => w - margen - r, (r) => (escena.coop ? 186 : 82) + margenExtra() + r); // en cooperativo, debajo del panel de J2
 }
 
 // Se llama en cada cuadro (también en pausa, cartas y Game Over, para esconderlos)
@@ -343,46 +344,28 @@ function actualizarControlesTactiles(escena) {
   g.clear();
   t.botones.forEach((b) => {
     b.texto.setVisible(visible);
+    b.icono.setVisible(visible);
     b.zona.input.enabled = visible;
   });
   if (!visible) return;
 
   // Joystick
   const j = escena.joy;
+  const radio = pxReales(escena, CONFIG.MOVIL.JOYSTICK_RADIO_REAL);
   if (j.activo) {
-    const radio = pxReales(escena, CONFIG.MOVIL.JOYSTICK_RADIO_REAL);
-    g.fillStyle(0x000000, alfa * 0.6);
-    g.fillCircle(j.bx, j.by, radio);
-    g.lineStyle(3, 0xffffff, alfa);
-    g.strokeCircle(j.bx, j.by, radio);
-    g.fillStyle(0xffffff, Math.min(1, alfa + 0.25));
-    g.fillCircle(j.x, j.y, radio * 0.42);
+    dibujarPalanca(g, j.bx, j.by, j.x, j.y, radio, alfa, true); // src/tactil_arte.js
   } else {
     // Pista suave de dónde va el joystick
-    const r = pxReales(escena, CONFIG.MOVIL.JOYSTICK_RADIO_REAL);
-    const borde = Math.max(r * 1.6, margenHUD() + r + 8);
-    g.lineStyle(2, 0xffffff, alfa * 0.35);
-    g.strokeCircle(borde, escena.scale.height - borde, r);
+    const borde = Math.max(radio * 1.6, margenHUD() + radio + 8);
+    dibujarPalanca(g, borde, escena.scale.height - borde, borde, escena.scale.height - borde, radio, alfa * 0.6, false);
   }
 
   // Botones (Sprint, Rugir y Esquivar muestran su carga)
   t.botones.forEach((b) => {
-    let listo = true;
-    if (b.carga) {
-      const carga = b.carga();
-      listo = carga >= 1;
-      if (!listo) {
-        g.lineStyle(5, b.color, alfa + 0.2);
-        g.beginPath();
-        g.arc(b.x, b.y, b.r - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * carga);
-        g.strokePath();
-      }
-    }
-    g.fillStyle(b.apretado ? 0xffffff : 0x000000, b.apretado ? alfa : alfa * 0.7);
-    g.fillCircle(b.x, b.y, b.r);
-    g.lineStyle(3, listo ? b.color : 0x9e9e9e, Math.min(1, alfa + 0.3));
-    g.strokeCircle(b.x, b.y, b.r);
-    b.texto.setAlpha(listo ? 1 : 0.5);
+    const carga = b.carga ? b.carga() : 1;
+    dibujarBotonTactil(g, b, carga, alfa);
+    b.icono.setAlpha(carga >= 1 ? 1 : 0.55);
+    b.texto.setAlpha(carga >= 1 ? 1 : 0.6);
   });
 }
 
@@ -401,13 +384,17 @@ function efectosLimitados(escena) {
 // Aviso chico que se desvanece (por ejemplo "En iPhone: Compartir → Agregar a inicio")
 function avisoBreve(escena, x, y, texto) {
   if (escena.avisoBreveTexto && escena.avisoBreveTexto.active) escena.avisoBreveTexto.destroy();
-  const t = escena.add.text(x, y, texto, {
-    fontFamily: FUENTE, fontSize: '16px', color: '#ffffff', fontStyle: 'bold',
-    backgroundColor: '#000000cc', padding: { x: 10, y: 6 }
-  }).setOrigin(0.5).setDepth(5000);
-  escena.avisoBreveTexto = t;
-  escena.tweens.add({ targets: t, alpha: 0, delay: 2600, duration: 500, onComplete: () => t.destroy() });
-  return t;
+  const t = escena.add.text(0, 0, texto, {
+    fontFamily: FUENTE, fontSize: '16px', color: NOCHE_UI.texto, align: 'center', wordWrap: { width: 520 }
+  }).setOrigin(0.5);
+  const an = Math.round(t.width) + 34, al = Math.round(t.height) + 16;
+  const g = escena.add.graphics();
+  panelNoche(g, -an / 2, -al / 2, an, al, true, 0.96);
+  const m = an / 2 + 6; // que no se salga por los lados
+  const caja = escena.add.container(Phaser.Math.Clamp(x, m, Math.max(m, escena.scale.width - m)), y, [g, t]).setDepth(5000);
+  escena.avisoBreveTexto = caja;
+  escena.tweens.add({ targets: caja, alpha: 0, delay: 2600, duration: 500, onComplete: () => caja.destroy() });
+  return caja;
 }
 
 // ---------------- Botón simple para las pantallas (menú, final) ----------------

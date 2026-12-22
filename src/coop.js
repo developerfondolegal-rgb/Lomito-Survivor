@@ -250,28 +250,18 @@ function iniciarCoop(escena) {
   COOP_ESTADO.padCartas = {};
 
   // Indicadores "P1" y "P2" sobre la cabeza
-  const etiqueta = (texto, color) => escena.add.text(0, 0, texto, {
-    fontFamily: FUENTE, fontSize: '13px', color: '#' + color.toString(16).padStart(6, '0'), fontStyle: 'bold',
-    stroke: '#000000', strokeThickness: 3
-  }).setOrigin(0.5, 1).setDepth(806);
-  escena.etiquetaJ1 = etiqueta('P1', C.COLOR_J1);
-  escena.etiquetaJ2 = etiqueta('P2 ▼', C.COLOR_J2);
+  escena.etiquetaJ1 = etiquetaJugador(escena, 'P1', C.COLOR_J1); // src/avisos_noche.js
+  escena.etiquetaJ2 = etiquetaJugador(escena, 'P2', C.COLOR_J2);
 
-  // Vida de J2 en el HUD: arriba a la derecha, debajo del reloj
+  // Panel de J2: arriba a la derecha, debajo del reloj. Mismas filas que el de J1 (GameScene.crearHUD)
+  const texto = (tam, color, x) => escena.add.text(0, 0, '', {
+    fontFamily: FUENTE, fontSize: tam + 'px', color, stroke: '#08061a', strokeThickness: x ? 3 : 0
+  }).setScrollFactor(0).setDepth(1001);
   escena.barraVidaJ2 = escena.add.graphics().setScrollFactor(0).setDepth(1000);
-  escena.textoVidaJ2 = escena.add.text(0, 0, '', {
-    fontFamily: FUENTE, fontSize: '14px', color: '#ffffff', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-  }).setOrigin(0.5).setScrollFactor(0).setDepth(1001);
-  // v0.28: quién es y qué raza ("P2 · Galgo"), y la carga de su poder debajo de la barra
-  escena.textoNombreJ2 = escena.add.text(0, 0, 'P2 · ' + escena.jugador2.textosRaza.nombre, {
-    fontFamily: FUENTE, fontSize: '15px', color: '#4fc3f7', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-  }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
-  escena.textoPoderJ2 = escena.add.text(0, 0, '', {
-    fontFamily: FUENTE, fontSize: '13px', color: '#bbbbbb', stroke: '#000000', strokeThickness: 3
-  }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
-  escena.textoEsquiveJ2 = escena.add.text(0, 0, '', {
-    fontFamily: FUENTE, fontSize: '13px', color: '#bbbbbb', stroke: '#000000', strokeThickness: 3
-  }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
+  escena.textoVidaJ2 = texto(15, '#ffffff', true).setOrigin(0.5);
+  escena.textoNombreJ2 = texto(16, colorTextoJugador(2)).setOrigin(0, 0.5);
+  escena.textoPoderJ2 = texto(14, '#ffc46e').setOrigin(0, 0.5);
+  escena.textoEsquiveJ2 = texto(14, '#a8e6ff').setOrigin(0, 0.5);
   // v0.70: el nombre de J1 va en su panel (GameScene.crearHUD)
   escena.textoRaza.setText('P1 · ' + escena.textoRaza.text).setScale(1);
   if (escena.textoRaza.width > 204) escena.textoRaza.setScale(204 / escena.textoRaza.width, 1);
@@ -551,39 +541,42 @@ function actualizarHUDCoop(escena) {
   if (!escena.jugador2) return;
   const C = CONFIG.COOP;
   const j2 = escena.jugador2;
-  const ancho = 160;
-  const alto = 16;
-  const x = escena.scale.width - escena.margenHud - ancho;
-  const y = 86 + escena.margenHudExtra;
+  const conPoder = j2.poderEsperaTotal > 0;
+  const conEsquive = tieneEsquive(j2);
+  const x = escena.scale.width - escena.margenHud - 218;
+  const y = 84 + escena.margenHudExtra;
   const g = escena.barraVidaJ2;
+  const caido = j2.perro.caido;
   const p = Math.max(0, j2.vida / j2.vidaMax);
   g.clear();
-  barraNoche(g, x, y, ancho, alto, p, j2.perro.caido ? 0x616161 : p > 0.3 ? C.COLOR_J2 : NOCHE_UI.rojo);
-  escena.textoVidaJ2.setPosition(x + ancho / 2, y + alto / 2)
-    .setText(j2.perro.caido ? 'caído' : Math.round(j2.vida) + ' / ' + j2.vidaMax);
-  escena.textoNombreJ2.setPosition(x - 6, y + alto / 2);
+  panelNoche(g, x, y, 224, 56 + (conPoder ? 18 : 0) + (conEsquive ? 18 : 0), false, 0.86);
+  g.fillStyle(C.COLOR_J2, 1).fillRect(x, y, 224, 3); // franja con el color de J2
 
-  // v0.28: poder de J2 debajo de su barra (carga si tiene espera; si no, "pasivo")
-  const yp = y + alto + 6;
   const nombrePoder = String(j2.textosRaza.poder || '').replace(/\s*\[[^\]]*\]/g, '');
-  if (j2.poderEsperaTotal > 0) {
-    const carga = Math.min(1, j2.poderCarga / j2.poderEsperaTotal);
-    const listo = j2.poderCarga >= j2.poderEsperaTotal;
-    barraNoche(g, x, yp, ancho, 8, carga, listo && !j2.perro.caido ? NOCHE_UI.ambar : 0x9a96c4);
-    const tecla = j2.poder === 'sprint' || j2.poder === 'melena' ? ' [Enter]' : '';
-    const estado = listo ? '¡Listo!' + tecla : ((j2.poderEsperaTotal - j2.poderCarga) / 1000).toFixed(1) + ' s';
-    escena.textoPoderJ2.setPosition(x - 6, yp + 4).setText(nombrePoder + ': ' + estado)
-      .setColor(listo ? '#ffe082' : '#bbbbbb');
-  } else {
-    escena.textoPoderJ2.setPosition(x + ancho, yp + 6).setText(nombrePoder ? nombrePoder + ' (pasivo)' : '')
-      .setColor('#ffe082');
-  }
+  const titulo = 'P2 · ' + j2.textosRaza.nombre + (nombrePoder ? ' · ' + nombrePoder + (conPoder ? '' : ' (pasivo)') : '');
+  const t = escena.textoNombreJ2;
+  if (t.text !== titulo) { t.setScale(1).setText(titulo); if (t.width > 204) t.setScale(204 / t.width, 1); }
+  t.setPosition(x + 10, y + 15);
+  barraNoche(g, x + 10, y + 28, 204, 18, p, caido ? 0x616161 : p > 0.5 ? C.COLOR_J2 : p > 0.3 ? 0xffa726 : NOCHE_UI.rojo);
+  escena.textoVidaJ2.setPosition(x + 112, y + 37).setText(caido ? 'Caído: acércate a ayudarlo' : Math.ceil(j2.vida) + ' / ' + j2.vidaMax);
 
-  // v0.75: esquive de J2 (src/esquive.js)
-  if (tieneEsquive(j2)) {
+  let fila = y + 53;
+  const barra = (texto, parte, color, dice, colorTexto) => {
+    barraNoche(g, x + 10, fila, 106, 8, parte, color);
+    texto.setScale(1).setPosition(x + 124, fila + 4).setText(dice).setColor(colorTexto);
+    if (texto.width > 92) texto.setScale(92 / texto.width);
+    fila += 18;
+  };
+  if (conPoder) { // v0.28
+    const carga = Math.min(1, j2.poderCarga / j2.poderEsperaTotal);
+    const listo = carga >= 1;
+    const tecla = j2.poder === 'sprint' || j2.poder === 'melena' ? ' [Enter]' : '';
+    barra(escena.textoPoderJ2, carga, listo && !caido ? NOCHE_UI.ambar : 0x9a96c4,
+      listo ? '¡Listo!' + tecla : ((j2.poderEsperaTotal - j2.poderCarga) / 1000).toFixed(1) + ' s', listo ? '#ffc46e' : '#cfcaf5');
+  }
+  if (conEsquive) { // v0.75: esquive de J2 (src/esquive.js)
     const parte = Math.min(1, j2.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS);
-    barraNoche(g, x, yp + 18, ancho, 6, parte, parte >= 1 ? 0x8fe3ff : 0x5d7fb0);
-    escena.textoEsquiveJ2.setPosition(x - 6, yp + 21).setText('Esquivar [' + teclaEsquive(j2, 2) + ']').setColor(parte >= 1 ? '#a8e6ff' : '#bbbbbb');
+    barra(escena.textoEsquiveJ2, parte, parte >= 1 ? 0x8fe3ff : 0x5d7fb0, 'Esquivar [' + teclaEsquive(j2, 2) + ']', parte >= 1 ? '#a8e6ff' : '#cfcaf5');
   }
 }
 
@@ -606,8 +599,8 @@ function radioPerroCoop(escena, i) {
 function moverEtiquetasCoop(escena) {
   if (!escena.jugador2) return;
   const [a, b] = escena.perrosCoop;
-  escena.etiquetaJ1.setPosition(a.x, a.y - radioPerroCoop(escena, 0) - 14).setAlpha(a.caido ? 0.5 : 1);
-  escena.etiquetaJ2.setPosition(b.x, b.y - radioPerroCoop(escena, 1) - 14).setAlpha(b.caido ? 0.5 : 1);
+  escena.etiquetaJ1.setPosition(a.x, a.y - radioPerroCoop(escena, 0) - 14).setVisible(!a.caido);
+  escena.etiquetaJ2.setPosition(b.x, b.y - radioPerroCoop(escena, 1) - 14).setVisible(!b.caido);
 }
 
 // ---------------- Revivir (v0.27) ----------------
@@ -639,25 +632,7 @@ function actualizarRevivir(escena, delta) {
     }
     // Zona para revivir (anillo suave) y círculo de progreso sobre el perro caído
     const color = i === 0 ? C.COLOR_J1 : C.COLOR_J2;
-    g.lineStyle(2, color, cerca ? 0.7 : 0.35);
-    g.strokeCircle(perro.x, perro.y, C.REVIVIR_RADIO);
-    const f = perro.progresoRevivir / total;
-    const x = perro.x;
-    const y = perro.y - arriba;
-    g.fillStyle(0x000000, 0.6);
-    g.fillCircle(x, y, 15);
-    g.lineStyle(2, COLOR_BLANCO, 0.5);
-    g.strokeCircle(x, y, 12);
-    if (f > 0) {
-      g.lineStyle(5, color, 1);
-      g.beginPath();
-      g.arc(x, y, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, false);
-      g.strokePath();
-    }
-    // una cruz chica al centro (símbolo de "revivir")
-    g.fillStyle(color, 1);
-    g.fillRect(x - 1.5, y - 5, 3, 10);
-    g.fillRect(x - 5, y - 1.5, 10, 3);
+    anilloAyuda(g, escena, perro.x, perro.y, C.REVIVIR_RADIO, perro.y - arriba, perro.progresoRevivir / total, color, cerca);
   });
 }
 
@@ -694,21 +669,7 @@ function actualizarLiberarRed(escena, delta) {
     }
     // anillo de ayuda y círculo de progreso sobre el atrapado (como el revivir)
     const color = i === 0 ? C.COLOR_J1 : C.COLOR_J2;
-    g.lineStyle(2, color, cerca ? 0.7 : 0.35);
-    g.strokeCircle(perro.x, perro.y, C.LIBERAR_RED_RADIO);
-    const f = perro.progresoLiberar / total;
-    const x = perro.x;
-    const y = perro.y - radioPerroCoop(escena, i) - 32;
-    g.fillStyle(0x000000, 0.6);
-    g.fillCircle(x, y, 15);
-    g.lineStyle(2, COLOR_BLANCO, 0.5);
-    g.strokeCircle(x, y, 12);
-    if (f > 0) {
-      g.lineStyle(5, color, 1);
-      g.beginPath();
-      g.arc(x, y, 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f, false);
-      g.strokePath();
-    }
+    anilloAyuda(g, escena, perro.x, perro.y, C.LIBERAR_RED_RADIO, perro.y - radioPerroCoop(escena, i) - 40, perro.progresoLiberar / total, color, cerca);
   });
 }
 

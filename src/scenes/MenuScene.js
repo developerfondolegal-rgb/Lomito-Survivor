@@ -94,7 +94,7 @@ class MenuScene extends Phaser.Scene {
 
     // Celular: pantalla completa (src/tactil.js). En iPhone no se puede: muestra cómo agregarlo a inicio
     if (modoTactil() && !esModoApp()) {
-      botonNoche(this, x0 + 71, h - 40 - e, 142, 40, 'Pantalla llena', false, () => {
+      botonNoche(this, x0 + 86, h - 40 - e, 172, 40, 'Pantalla llena', false, () => {
         alternarPantallaCompleta(() => avisoBreve(this, w / 2, h - 84 - e, AVISO_IPHONE));
       }, 13);
     }
