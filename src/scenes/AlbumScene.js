@@ -1,5 +1,5 @@
 // Álbum de coleccionables ultra raros (se abre desde la pantalla de inicio
-// con el botón "Álbum" o la tecla A). Una página por mapa: ← → o los botones ◀ ▶.
+// con el botón "Álbum" o la tecla A). Una vitrina por lugar (Q / E); flechas o toque para mirar cada tesoro.
 // Los coleccionables, sus textos, dibujos y el guardado están en src/coleccionables.js
 // (marcoPixel viene de src/pausa.js; FUENTE, de MenuScene.js)
 
@@ -9,6 +9,9 @@ class AlbumScene extends Phaser.Scene {
   }
 
   create() {
+    fondoNoche(this, 'feria', 0.26);
+    crearSprites(this);
+    crearTexturasObjetos(this);
     crearTexturasColeccionables(this);
     this.mapas = listaMapas();
     this.mapaId = mapaGuardado(); // empieza en el último mapa elegido
@@ -18,6 +21,10 @@ class AlbumScene extends Phaser.Scene {
     this.teclaEsc = this.input.keyboard.addKey('ESC');
     this.teclaA = this.input.keyboard.addKey('A');
     this.cursors = this.input.keyboard.createCursorKeys();
+    this.elegido = 0;
+    ['Q', 'E'].forEach((k) => this.input.keyboard.on('keydown-' + k, () => {
+      if (this.capaConfirmar.length === 0) this.cambiarMapa(k === 'Q' ? -1 : 1);
+    }));
     this.dibujar();
   }
 
@@ -33,115 +40,138 @@ class AlbumScene extends Phaser.Scene {
     } else if (esc || a) {
       this.scene.start('MenuScene');
     } else if (teclado.JustDown(this.cursors.left)) {
-      this.cambiarMapa(-1);
+      this.mover(-1);
     } else if (teclado.JustDown(this.cursors.right)) {
-      this.cambiarMapa(1);
+      this.mover(1);
+    } else if (teclado.JustDown(this.cursors.up)) {
+      this.mover(-4);
+    } else if (teclado.JustDown(this.cursors.down)) {
+      this.mover(4);
     }
   }
 
-  // Pasa a la página del mapa anterior (-1) o siguiente (1)
+  // Pasa a la vitrina del lugar anterior (-1) o siguiente (1)
   cambiarMapa(paso) {
     const n = this.mapas.length;
     const i = this.mapas.findIndex((m) => m.id === this.mapaId);
     this.mapaId = this.mapas[(i + paso + n) % n].id;
+    this.elegido = 0;
     this.dibujar();
   }
 
+  mover(paso) {
+    const n = listaColeccionables(this.mapaId).length;
+    const i = this.elegido + paso;
+    if (i < 0 || i >= n) return;
+    this.elegido = i;
+    sonidoCartaV2(this, 'hover');
+    this.dibujar();
+  }
+
+  // v0.73: vitrina con repisas a la izquierda y la ficha del tesoro elegido a la derecha
   dibujar() {
     this.capa.forEach((o) => o.destroy());
     this.capa = [];
     this.brillos = [];
     const w = this.scale.width;
     const h = this.scale.height;
-    const lista = listaColeccionables(this.mapaId);
+    const e = margenExtra();
     const capa = this.capa;
+    const lista = listaColeccionables(this.mapaId);
+    const x0 = 34 + e;
 
-    capa.push(this.add.text(w / 2, 24, 'Álbum: ' + buscarMapa(this.mapaId).nombre, {
-      fontFamily: FUENTE, fontSize: '30px', color: '#ffe082', fontStyle: 'bold'
-    }).setOrigin(0.5));
-    // Botones para cambiar de mapa
+    capa.push(tituloNoche(this, x0, 18 + e / 2, 'Vitrina de tesoros', 27));
+    capa.push(this.add.text(x0, 54 + e / 2, buscarMapa(this.mapaId).nombre + ': ' + cuantosEncontrados(this.mapaId) + ' de ' + lista.length, {
+      fontFamily: FUENTE, fontSize: '16px', color: NOCHE_UI.suave
+    }));
     if (this.mapas.length > 1) {
-      this.boton(w / 2 - 290, 24, 64, '◀', 0xce93d8, () => this.cambiarMapa(-1));
-      this.boton(w / 2 + 290, 24, 64, '▶', 0xce93d8, () => this.cambiarMapa(1));
+      capa.push(...botonNoche(this, 520 + e / 2, 42 + e / 2, 44, 40, '<', false, () => this.cambiarMapa(-1), 18).objetos);
+      capa.push(...botonNoche(this, 574 + e / 2, 42 + e / 2, 44, 40, '>', false, () => this.cambiarMapa(1), 18).objetos);
     }
 
-    const desafios = (CONFIG.ULTRA_DESAFIOS || []).map((id) => buscarDesafio(id).nombre).join(' o ');
-    capa.push(this.add.text(w / 2, 56,
-      'Encontrados: ' + cuantosEncontrados(this.mapaId) + ' / ' + lista.length +
-      '   ·   Los ultra raros caen muy poco de los enemigos, más de los élites y del Jefe' +
-      (desafios ? ', y siempre al cumplir ' + desafios : '') + '.', {
-        fontFamily: FUENTE, fontSize: '13px', color: '#cfd8dc', align: 'center', wordWrap: { width: w - 40 }
-      }).setOrigin(0.5));
-
-    // Cuadrícula de 4 columnas
+    // Repisas
     const columnas = 4;
-    const anchoC = 226;
-    const altoC = 130;
-    const espacioX = 8;
-    const espacioY = 4;
-    const inicioX = (w - (columnas * anchoC + (columnas - 1) * espacioX)) / 2;
-    const arriba = 76;
-    lista.forEach((c, i) => {
-      const x = inicioX + (i % columnas) * (anchoC + espacioX);
-      const y = arriba + Math.floor(i / columnas) * (altoC + espacioY);
-      this.dibujarCarta(c, x, y, anchoC, altoC);
-    });
+    const filas = Math.max(3, Math.ceil(lista.length / columnas));
+    const paso = 142;
+    const alto = Math.min(126, 384 / filas);
+    const g = this.add.graphics();
+    capa.push(g);
+    const luz = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD);
+    capa.push(luz);
+    for (let i = 0; i < filas * columnas; i++) {
+      const x = x0 + (i % columnas) * paso;
+      const y = 82 + e / 2 + Math.floor(i / columnas) * alto;
+      g.fillStyle(NOCHE_UI.tinta, 0.72).fillRect(x, y, paso - 10, alto - 14);
+      g.fillStyle(0x8a4f22, 1).fillRect(x - 3, y + alto - 14, paso - 4, 6);
+      g.fillStyle(0x5a3216, 1).fillRect(x - 3, y + alto - 8, paso - 4, 3);
+      const c = lista[i];
+      if (!c) continue;
+      const tiene = copiasColeccionable(c.id) > 0;
+      const cx = x + (paso - 10) / 2;
+      if (tiene) { // foquito de la vitrina
+        luz.fillStyle(0xff9d45, 0.1).fillTriangle(cx, y - 30, cx - 52, y + alto - 14, cx + 52, y + alto - 14);
+        luz.fillStyle(0xff9d45, 0.12).fillTriangle(cx, y - 10, cx - 34, y + alto - 14, cx + 34, y + alto - 14);
+      }
+      const icono = this.add.image(cx, y + alto - 16, claveColeccionable(c.id), 0).setOrigin(0.5, 1);
+      icono.setScale(Math.min(4.4, (alto - 26) / icono.height));
+      if (!tiene) icono.setTintFill(0x1d2350);
+      capa.push(icono);
+      if (i === this.elegido) {
+        const marco = this.add.graphics();
+        marco.lineStyle(3, NOCHE_UI.ambar, 1).strokeRect(x, y, paso - 10, alto - 15);
+        capa.push(marco);
+      }
+      const zona = this.add.zone(cx, y + alto / 2 - 7, paso - 10, alto - 10).setInteractive({ useHandCursor: true });
+      zona.on('pointerdown', () => { this.elegido = i; this.dibujar(); });
+      capa.push(zona);
+    }
 
-    // Botones de abajo
-    const yb = h - 28;
-    this.boton(w / 2 - 130, yb, 220, modoTactil() ? 'Volver' : 'Volver (Esc / A)', 0xffd54f, () => this.scene.start('MenuScene'));
-    this.boton(w / 2 + 130, yb, 220, 'Borrar progreso', 0xef5350, () => this.abrirConfirmar());
+    this.dibujarFicha(lista[Math.min(this.elegido, lista.length - 1)], w - 312 - e, 82 + e / 2, 278, h - 172 - e);
+
+    capa.push(...botonNoche(this, w - 34 - e - 90, h - 42 - e / 2, 180, 38, 'Borrar progreso', false, () => this.abrirConfirmar(), 12).objetos);
+    if (modoTactil()) capa.push(...botonNoche(this, x0 + 70, h - 40 - e / 2, 140, 40, 'Volver', false, () => this.scene.start('MenuScene'), 14).objetos);
+    capa.push(...leyendaTeclas(this, [['← → ↑ ↓', 'Mirar'], ['Q E', 'Cambiar lugar'], ['Esc', 'Volver']]));
   }
 
-  // Una carta del álbum: dibujo, nombre, nivel, copias, bonus y frase
-  // (si no lo has encontrado: silueta negra y "???")
-  dibujarCarta(c, x, y, ancho, alto) {
+  // Ficha: dibujo grande, qué hace, nivel y copias (sin encontrar: silueta y cómo conseguirlo)
+  dibujarFicha(c, x, y, ancho, alto) {
+    if (!c) return;
+    const capa = this.capa;
     const info = infoColeccionable(c.id);
     const tiene = info.copias > 0;
-    const max = nivelMaximoColeccion();
-    const capa = this.capa;
-
+    const cx = x + ancho / 2;
     const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, !tiene ? 0x55556a : info.max ? 0xffd54f : 0xce93d8, tiene ? 0x2a1f3a : 0x1d1b2e);
+    panelNoche(g, x, y, ancho, alto, true, 0.95);
     capa.push(g);
-
-    const ix = x + 36;
-    const iy = y + 40;
+    const texto = (yy, t, tam, color) => {
+      const o = this.add.text(cx, yy, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, align: 'center', lineSpacing: -3, wordWrap: { width: ancho - 30 } }).setOrigin(0.5, 0);
+      capa.push(o);
+      return o;
+    };
     if (tiene) {
-      const brillo = this.add.image(ix, iy, 'brillo_objeto').setScale(ESCALA_PIXEL * 1.1).setAlpha(0.8);
+      const brillo = this.add.image(cx, y + 74, 'brillo_objeto').setScale(ESCALA_PIXEL * 2).setAlpha(0.7);
       this.brillos.push(brillo);
       capa.push(brillo);
     }
-    const icono = this.add.image(ix, iy, claveColeccionable(c.id), 0).setScale(3);
-    if (!tiene) icono.setTintFill(0x000000).setAlpha(0.75); // silueta
+    const icono = this.add.image(cx, y + 74, claveColeccionable(c.id), 0);
+    icono.setScale(112 / icono.height);
+    if (!tiene) icono.setTintFill(0x1d2350);
     capa.push(icono);
-
-    const texto = (tx, ty, t, tam, color, extra) => {
-      const obj = this.add.text(tx, ty, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, ...extra });
-      capa.push(obj);
-      return obj;
-    };
-    const derecha = x + 70;
-    const anchoDerecha = ancho - 78;
-
+    const nombre = tituloNoche(this, cx, y + 140, tiene ? c.nombre : 'Sin encontrar', 17).setOrigin(0.5, 0).setAlign('center').setWordWrapWidth(ancho - 24);
+    capa.push(nombre);
+    let yy = nombre.y + nombre.height + 8;
     if (!tiene) {
-      texto(derecha, y + 12, '???', 18, '#8a8a99', { fontStyle: 'bold' });
-      texto(derecha, y + 38, 'No encontrado', 12, '#77778a');
-      texto(x + 10, y + 74, 'Mapa: ' + buscarMapa(mapaDeColeccionable(c.id)).nombre, 11, '#6d6d80');
-      texto(x + 10, y + 92, '¿Qué será? Sigue buscando...', 11, '#6d6d80', { fontStyle: 'italic' });
+      const desafios = (CONFIG.ULTRA_DESAFIOS || []).map((id) => buscarDesafio(id).nombre).join(' o ');
+      texto(yy, 'Lo sueltan muy pocas veces los enemigos de ' + buscarMapa(mapaDeColeccionable(c.id)).nombre + ', más los élites y el jefe.' +
+        (desafios ? ' Cumplir ' + desafios + ' siempre da un tesoro.' : ''), 15, NOCHE_UI.texto);
       return;
     }
-
-    texto(derecha, y + 8, c.nombre, 14, '#ffffff', { fontStyle: 'bold', wordWrap: { width: anchoDerecha } });
-    const estrellas = '★'.repeat(info.nivel) + '☆'.repeat(max - info.nivel);
-    texto(derecha, y + 42, estrellas + '  Nv ' + info.nivel + (info.max ? ' MAX' : ''), 12,
-      info.max ? '#ffd54f' : '#ce93d8', { fontStyle: 'bold' });
-    texto(derecha, y + 58, info.max ? 'Nivel máximo · ' + info.copias + ' copias'
-      : 'Copias: ' + info.progreso + ' / ' + info.necesita + ' para Nv ' + (info.nivel + 1), 11, '#cfd8dc');
-    const bonus = texto(x + 10, y + 70, textoBonusColeccionable(c.id, info.nivel), 11, '#c5e1a5', { wordWrap: { width: ancho - 20 } });
-    const frase = texto(x + 10, bonus.y + bonus.height + 2, c.frase, 10, '#b0bec5', { fontStyle: 'italic', wordWrap: { width: ancho - 20 } });
-    // En celular la letra es más grande (src/tactil.js): si la frase no cabe en la carta, vuelve a su tamaño normal
-    if (frase.y + frase.height > y + alto - 6) frase.setFontSize(10);
+    yy += texto(yy, textoBonusColeccionable(c.id, info.nivel), 15, '#8dffb0').height + 6;
+    yy += texto(yy, c.frase, 13, NOCHE_UI.suave).height + 6;
+    const yb = y + alto - 62;
+    texto(yb, 'Nivel ' + info.nivel + ' de ' + nivelMaximoColeccion(), 15, NOCHE_UI.titulo);
+    barraNoche(g, x + 18, yb + 24, ancho - 36, 9, info.max ? 1 : info.progreso / Math.max(1, info.necesita), NOCHE_UI.ambar);
+    texto(yb + 37, info.max ? 'Al máximo, con ' + info.copias + ' copias' : info.progreso + ' de ' + info.necesita + ' copias para subir', 13, NOCHE_UI.suave);
   }
 
   boton(cx, cy, ancho, texto, color, alHacerClic, capa) {
@@ -150,7 +180,7 @@ class AlbumScene extends Phaser.Scene {
     const g = this.add.graphics();
     const pintar = (encima) => {
       g.clear();
-      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x4a3a2a : 0x2b2333);
+      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x2a3162 : 0x1b2148);
     };
     pintar(false);
     const etiqueta = this.add.text(cx, cy, texto, {
@@ -192,7 +222,7 @@ class AlbumScene extends Phaser.Scene {
       this.dibujar();
       this.avisoBorrado();
     }, capa);
-    this.boton(w / 2 + 120, h / 2 + 55, 200, modoTactil() ? 'Cancelar' : 'Cancelar (Esc)', 0xffd54f, () => this.cerrarConfirmar(), capa);
+    this.boton(w / 2 + 120, h / 2 + 55, 200, modoTactil() ? 'Cancelar' : 'Cancelar (Esc)', 0xffb356, () => this.cerrarConfirmar(), capa);
   }
 
   cerrarConfirmar() {

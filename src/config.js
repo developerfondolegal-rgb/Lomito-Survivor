@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.72';
+const VERSION_JUEGO = '0.73';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
 //  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
@@ -2144,6 +2144,7 @@ const CONFIG = {
     FPS: 10,                    // cuadros por segundo de la animación (el ciclo tiene 24 cuadros: 2,4 s a 10 fps)
     ESTRELLA_FUGAZ_CADA_CICLOS: 1, // la estrella fugaz pasa una vez cada este número de ciclos (1 = en todos; 0 = nunca)
     GATO_CADA_CICLOS: 1,        // los ojos del gato se asoman una vez cada este número de ciclos (1 = en todos; 0 = nunca)
+    GOTAS: 70,                  // v0.73: gotas de llovizna (0 = sin lluvia)
     ANIMACION_ACTIVA: true      // false = la portada queda quieta (primer cuadro)
   },
 

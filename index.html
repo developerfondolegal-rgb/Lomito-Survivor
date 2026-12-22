@@ -20,14 +20,13 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Lomito Survivor">
   <meta name="application-name" content="Lomito Survivor">
-  <link rel="manifest" href="manifest.json?v=0.72">
-  <link rel="apple-touch-icon" href="icons/icono-180.png?v=0.72">
-  <link rel="icon" type="image/png" href="icons/icono-192.png?v=0.72">
+  <link rel="manifest" href="manifest.json?v=0.73">
+  <link rel="apple-touch-icon" href="icons/icono-180.png?v=0.73">
+  <link rel="icon" type="image/png" href="icons/icono-192.png?v=0.73">
   <title>Lomito Survivor</title>
-  <!-- v0.38: letra Cinzel para los nombres de las cartas de raza (no frena la carga; sin internet se usa una serif) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&display=swap" media="print" onload="this.media='all'">
+  <!-- v0.73: las letras del juego se piden primero (el juego las espera, src/estilo.js) -->
+  <link rel="preload" href="assets/fuentes/Jersey15-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fuentes/Silkscreen-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <style>
     html, body {
       margin: 0;
@@ -68,6 +67,8 @@
 
     /* v0.66: letras de las cartas de nivel (src/cartas_v2.js, CONFIG.CARTAS_V2.FUENTES).
        Archivos locales en assets/fuentes (licencia SIL OFL). Si no cargan, el juego usa FUENTE. */
+    @font-face { font-family: 'Jersey 15'; src: url('assets/fuentes/Jersey15-Regular.woff2') format('woff2'); font-display: block; }
+    @font-face { font-family: 'Silkscreen'; src: url('assets/fuentes/Silkscreen-Bold.woff2') format('woff2'); font-display: block; }
     @font-face {
       font-family: 'Press Start 2P';
       src: url('assets/fuentes/PressStart2P-Regular.ttf') format('truetype');
@@ -134,95 +135,99 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 
   <!-- Scripts normales (no "module") para que funcione con doble clic -->
-  <script src="src/config.js?v=0.72"></script>
-  <script src="src/instintos.js?v=0.72"></script>
-  <script src="src/razas.js?v=0.72"></script>
-  <script src="src/enemigos.js?v=0.72"></script>
-  <script src="src/sprites.js?v=0.72"></script>
-  <script src="src/personajes_hd.js?v=0.72"></script>  <!-- v0.70: personajes rehechos -->
-  <script src="src/razas_sprites.js?v=0.72"></script>
-  <script src="src/sprites_perrita.js?v=0.72"></script>
-  <script src="src/sprites_limpiavidrios.js?v=0.72"></script>
-  <script src="src/sprites_perrera.js?v=0.72"></script>
-  <script src="src/sprites_cuchilla.js?v=0.72"></script>
-  <script src="src/sprites_tripa_seca.js?v=0.72"></script>
-  <script src="src/sprites_perros_nuevos.js?v=0.72"></script>
-  <script src="src/sprites_perros_artista.js?v=0.72"></script>
-  <script src="src/sprites_tipoR.js?v=0.72"></script>
-  <script src="src/sprites_drogadicto.js?v=0.72"></script>
-  <script src="src/sprites_auxiliar.js?v=0.72"></script>  <!-- v0.56: Cuidador de autos (id interno auxiliar) -->
-  <script src="src/sprites_senora.js?v=0.72"></script>  <!-- v0.57: La Señora y su perrito (solo Plaza) -->
-  <script src="src/sprites_pitbullPandilla.js?v=0.72"></script>
-  <script src="src/sprites_gatoJefe.js?v=0.72"></script>
-  <script src="src/sprites_rival.js?v=0.72"></script>
-  <script src="src/sprites_manada.js?v=0.72"></script>
-  <script src="src/sprites_quiltro_bravo.js?v=0.72"></script>  <!-- v0.53: Quiltro bravo -->
-  <script src="src/sprites_jefe_plaza.js?v=0.72"></script>  <!-- v0.52: El Rey Completo -->
-  <script src="src/sprites_careSapo.js?v=0.72"></script>  <!-- v0.59: Care Sapo (mini jefe de la Feria) -->
-  <script src="src/sprites_jefeBorracho.js?v=0.72"></script>  <!-- v0.60: Jefe borracho (mini jefe de la Terminal, 64x64) -->
-  <script src="src/sprites_gatoCapo.js?v=0.72"></script>  <!-- v0.61: Gato capo (mini jefe de los 3 mapas, 64x64) -->
-  <script src="src/sprites_pasajeros.js?v=0.72"></script>  <!-- v0.63: gente de la Terminal (no son enemigos) -->
-  <script src="src/sprites_nuevos.js?v=0.72"></script>
-  <script src="src/objetos.js?v=0.72"></script>
-  <script src="src/mapa.js?v=0.72"></script>
-  <script src="src/mapas.js?v=0.72"></script>
-  <script src="src/items_nuevos.js?v=0.72"></script>  <!-- v0.51: ítems nuevos (se aplican en src/main.js) -->
-  <script src="src/plaza_suelo.js?v=0.72"></script>     <!-- Plaza renovada FASE 1 -->
-  <script src="src/plaza_generar.js?v=0.72"></script>   <!-- Plaza renovada FASE 1 -->
-  <script src="src/plaza_objetos.js?v=0.72"></script>   <!-- Plaza renovada FASE 2 -->
-  <script src="src/plaza_vida.js?v=0.72"></script>      <!-- Plaza renovada FASE 3 -->
-  <script src="src/plaza_zonas.js?v=0.72"></script>     <!-- Plaza renovada FASE 4 -->
-  <script src="src/terminal_arte.js?v=0.72"></script>     <!-- v0.62: Terminal renovada FASE 1 (arte, solo datos) -->
-  <script src="src/terminal_suelo.js?v=0.72"></script>    <!-- v0.62: Terminal renovada FASE 1 (texturas y suelo) -->
-  <script src="src/terminal_generar.js?v=0.72"></script>  <!-- v0.62: Terminal renovada FASE 1 (plano) -->
-  <script src="src/terminal_vida.js?v=0.72"></script>     <!-- v0.63: Terminal viva FASE 2 (gente, ambiente y fumones) -->
-  <script src="src/terminal_buses.js?v=0.72"></script>    <!-- v0.64: buses en movimiento (llegan, se estacionan, salen en reversa) -->
-  <script src="src/terminal_gente.js?v=0.72"></script>    <!-- v0.65: multitudes (la gente apurada te pasa por encima) -->
-  <script src="src/noche.js?v=0.72"></script>
-  <script src="src/jefe.js?v=0.72"></script>
-  <script src="src/sinergias.js?v=0.72"></script>
-  <script src="src/zonas.js?v=0.72"></script>
-  <script src="src/desafios.js?v=0.72"></script>
-  <script src="src/pausa.js?v=0.72"></script>
-  <script src="src/coleccionables.js?v=0.72"></script>
-  <script src="src/coleccionables_nuevos.js?v=0.72"></script>  <!-- v0.55: coleccionables ultra raros nuevos (se aplican en src/main.js) -->
-  <script src="src/huesitos.js?v=0.72"></script>
-  <script src="src/arbol.js?v=0.72"></script>
-  <script src="src/chowchow.js?v=0.72"></script>
-  <script src="src/grandanes.js?v=0.72"></script>
-  <script src="src/tactil.js?v=0.72"></script>
-  <script src="src/sonidos.js?v=0.72"></script>  <!-- v0.69: efectos de sonido -->
-  <script src="src/musica.js?v=0.72"></script>
-  <script src="src/luces.js?v=0.72"></script>  <!-- v0.72: Noche mojada -->
-  <script src="src/mordida.js?v=0.72"></script>  <!-- v0.72: la mordida básica -->
-  <script src="src/impacto.js?v=0.72"></script>  <!-- v0.69: números de daño, chispas, retroceso, contorno del perro -->
-  <script src="src/coop.js?v=0.72"></script>
-  <script src="src/online.js?v=0.72"></script>
-  <script src="src/ataques.js?v=0.72"></script>
-  <script src="src/ataques_nuevos.js?v=0.72"></script>
-  <script src="src/cartas_v2_datos.js?v=0.72"></script>  <!-- v0.66: datos de las cartas de nivel nuevas (generado, no editar a mano) -->
-  <script src="src/cartas_v2.js?v=0.72"></script>        <!-- v0.66: cartas de nivel nuevas (diseño, abanico, "Tu equipo", fondo neón); v0.67: intro, explosión y sonidos; v0.68: mascota y fondo por mapa -->
-  <script src="src/tripaseca.js?v=0.72"></script>
-  <script src="src/minijefes.js?v=0.72"></script>  <!-- v0.59: motor de mini jefes -->
-  <script src="src/caresapo.js?v=0.72"></script>  <!-- v0.59: Care Sapo -->
-  <script src="src/jefeborracho.js?v=0.72"></script>  <!-- v0.60: Jefe borracho -->
-  <script src="src/gatocapo.js?v=0.72"></script>  <!-- v0.61: Gato capo -->
-  <script src="src/borracho.js?v=0.72"></script>
-  <script src="src/pandilla.js?v=0.72"></script>
-  <script src="src/gato.js?v=0.72"></script>
-  <script src="src/portada_perros.js?v=0.72"></script>
-  <script src="src/portada.js?v=0.72"></script>
-  <script src="src/cartas_raza.js?v=0.72"></script>
-  <script src="src/scenes/BienvenidaScene.js?v=0.72"></script>
-  <script src="src/scenes/MenuScene.js?v=0.72"></script>
-  <script src="src/scenes/MapaScene.js?v=0.72"></script>
-  <script src="src/scenes/GameScene.js?v=0.72"></script>
-  <script src="src/scenes/AlbumScene.js?v=0.72"></script>
-  <script src="src/scenes/ApuestasScene.js?v=0.72"></script>
-  <script src="src/scenes/ArbolScene.js?v=0.72"></script>
-  <script src="src/scenes/RankingScene.js?v=0.72"></script>
-  <script src="src/scenes/GaleriaScene.js?v=0.72"></script>
-  <script src="src/scenes/ComoJugarScene.js?v=0.72"></script>
-  <script src="src/main.js?v=0.72"></script>
+  <script src="src/config.js?v=0.73"></script>
+  <script src="src/estilo.js?v=0.73"></script>  <!-- v0.73: estilo Noche mojada de los menús -->
+  <script src="src/instintos.js?v=0.73"></script>
+  <script src="src/razas.js?v=0.73"></script>
+  <script src="src/enemigos.js?v=0.73"></script>
+  <script src="src/sprites.js?v=0.73"></script>
+  <script src="src/personajes_hd.js?v=0.73"></script>  <!-- v0.70: personajes rehechos -->
+  <script src="src/razas_sprites.js?v=0.73"></script>
+  <script src="src/sprites_perrita.js?v=0.73"></script>
+  <script src="src/sprites_limpiavidrios.js?v=0.73"></script>
+  <script src="src/sprites_perrera.js?v=0.73"></script>
+  <script src="src/sprites_cuchilla.js?v=0.73"></script>
+  <script src="src/sprites_tripa_seca.js?v=0.73"></script>
+  <script src="src/sprites_perros_nuevos.js?v=0.73"></script>
+  <script src="src/sprites_perros_artista.js?v=0.73"></script>
+  <script src="src/sprites_tipoR.js?v=0.73"></script>
+  <script src="src/sprites_drogadicto.js?v=0.73"></script>
+  <script src="src/sprites_auxiliar.js?v=0.73"></script>  <!-- v0.56: Cuidador de autos (id interno auxiliar) -->
+  <script src="src/sprites_senora.js?v=0.73"></script>  <!-- v0.57: La Señora y su perrito (solo Plaza) -->
+  <script src="src/sprites_pitbullPandilla.js?v=0.73"></script>
+  <script src="src/sprites_gatoJefe.js?v=0.73"></script>
+  <script src="src/sprites_rival.js?v=0.73"></script>
+  <script src="src/sprites_manada.js?v=0.73"></script>
+  <script src="src/sprites_quiltro_bravo.js?v=0.73"></script>  <!-- v0.53: Quiltro bravo -->
+  <script src="src/sprites_jefe_plaza.js?v=0.73"></script>  <!-- v0.52: El Rey Completo -->
+  <script src="src/sprites_careSapo.js?v=0.73"></script>  <!-- v0.59: Care Sapo (mini jefe de la Feria) -->
+  <script src="src/sprites_jefeBorracho.js?v=0.73"></script>  <!-- v0.60: Jefe borracho (mini jefe de la Terminal, 64x64) -->
+  <script src="src/sprites_gatoCapo.js?v=0.73"></script>  <!-- v0.61: Gato capo (mini jefe de los 3 mapas, 64x64) -->
+  <script src="src/sprites_pasajeros.js?v=0.73"></script>  <!-- v0.63: gente de la Terminal (no son enemigos) -->
+  <script src="src/sprites_nuevos.js?v=0.73"></script>
+  <script src="src/objetos.js?v=0.73"></script>
+  <script src="src/mapa.js?v=0.73"></script>
+  <script src="src/mapas.js?v=0.73"></script>
+  <script src="src/items_nuevos.js?v=0.73"></script>  <!-- v0.51: ítems nuevos (se aplican en src/main.js) -->
+  <script src="src/plaza_suelo.js?v=0.73"></script>     <!-- Plaza renovada FASE 1 -->
+  <script src="src/plaza_generar.js?v=0.73"></script>   <!-- Plaza renovada FASE 1 -->
+  <script src="src/plaza_objetos.js?v=0.73"></script>   <!-- Plaza renovada FASE 2 -->
+  <script src="src/plaza_vida.js?v=0.73"></script>      <!-- Plaza renovada FASE 3 -->
+  <script src="src/plaza_zonas.js?v=0.73"></script>     <!-- Plaza renovada FASE 4 -->
+  <script src="src/terminal_arte.js?v=0.73"></script>     <!-- v0.62: Terminal renovada FASE 1 (arte, solo datos) -->
+  <script src="src/terminal_suelo.js?v=0.73"></script>    <!-- v0.62: Terminal renovada FASE 1 (texturas y suelo) -->
+  <script src="src/terminal_generar.js?v=0.73"></script>  <!-- v0.62: Terminal renovada FASE 1 (plano) -->
+  <script src="src/terminal_vida.js?v=0.73"></script>     <!-- v0.63: Terminal viva FASE 2 (gente, ambiente y fumones) -->
+  <script src="src/terminal_buses.js?v=0.73"></script>    <!-- v0.64: buses en movimiento (llegan, se estacionan, salen en reversa) -->
+  <script src="src/terminal_gente.js?v=0.73"></script>    <!-- v0.65: multitudes (la gente apurada te pasa por encima) -->
+  <script src="src/noche.js?v=0.73"></script>
+  <script src="src/jefe.js?v=0.73"></script>
+  <script src="src/sinergias.js?v=0.73"></script>
+  <script src="src/zonas.js?v=0.73"></script>
+  <script src="src/desafios.js?v=0.73"></script>
+  <script src="src/fin_partida.js?v=0.73"></script>  <!-- v0.73: pantalla de fin de partida -->
+  <script src="src/pausa.js?v=0.73"></script>
+  <script src="src/coleccionables.js?v=0.73"></script>
+  <script src="src/coleccionables_nuevos.js?v=0.73"></script>  <!-- v0.55: coleccionables ultra raros nuevos (se aplican en src/main.js) -->
+  <script src="src/huesitos.js?v=0.73"></script>
+  <script src="src/arbol.js?v=0.73"></script>
+  <script src="src/chowchow.js?v=0.73"></script>
+  <script src="src/grandanes.js?v=0.73"></script>
+  <script src="src/tactil.js?v=0.73"></script>
+  <script src="src/sonidos.js?v=0.73"></script>  <!-- v0.69: efectos de sonido -->
+  <script src="src/musica.js?v=0.73"></script>
+  <script src="src/luces.js?v=0.73"></script>  <!-- v0.72: Noche mojada -->
+  <script src="src/mordida.js?v=0.73"></script>  <!-- v0.72: la mordida básica -->
+  <script src="src/impacto.js?v=0.73"></script>  <!-- v0.69: números de daño, chispas, retroceso, contorno del perro -->
+  <script src="src/coop.js?v=0.73"></script>
+  <script src="src/online.js?v=0.73"></script>
+  <script src="src/ataques.js?v=0.73"></script>
+  <script src="src/ataques_nuevos.js?v=0.73"></script>
+  <script src="src/cartas_v2_datos.js?v=0.73"></script>  <!-- v0.66: datos de las cartas de nivel nuevas (generado, no editar a mano) -->
+  <script src="src/cartas_v2.js?v=0.73"></script>        <!-- v0.66: cartas de nivel nuevas (diseño, abanico, "Tu equipo", fondo neón); v0.67: intro, explosión y sonidos; v0.68: mascota y fondo por mapa -->
+  <script src="src/tripaseca.js?v=0.73"></script>
+  <script src="src/minijefes.js?v=0.73"></script>  <!-- v0.59: motor de mini jefes -->
+  <script src="src/caresapo.js?v=0.73"></script>  <!-- v0.59: Care Sapo -->
+  <script src="src/jefeborracho.js?v=0.73"></script>  <!-- v0.60: Jefe borracho -->
+  <script src="src/gatocapo.js?v=0.73"></script>  <!-- v0.61: Gato capo -->
+  <script src="src/borracho.js?v=0.73"></script>
+  <script src="src/pandilla.js?v=0.73"></script>
+  <script src="src/gato.js?v=0.73"></script>
+  <script src="src/portada_perros.js?v=0.73"></script>
+  <script src="src/portada.js?v=0.73"></script>
+  <script src="src/portada_noche.js?v=0.73"></script>  <!-- v0.73: luz, lluvia y calle mojada de la portada -->
+  <script src="src/cartas_raza.js?v=0.73"></script>
+  <script src="src/scenes/BienvenidaScene.js?v=0.73"></script>
+  <script src="src/scenes/MenuScene.js?v=0.73"></script>
+  <script src="src/scenes/PerroScene.js?v=0.73"></script>
+  <script src="src/scenes/MapaScene.js?v=0.73"></script>
+  <script src="src/scenes/GameScene.js?v=0.73"></script>
+  <script src="src/scenes/AlbumScene.js?v=0.73"></script>
+  <script src="src/scenes/ApuestasScene.js?v=0.73"></script>
+  <script src="src/scenes/ArbolScene.js?v=0.73"></script>
+  <script src="src/scenes/RankingScene.js?v=0.73"></script>
+  <script src="src/scenes/GaleriaScene.js?v=0.73"></script>
+  <script src="src/scenes/ComoJugarScene.js?v=0.73"></script>
+  <script src="src/main.js?v=0.73"></script>
 </body>
 </html>

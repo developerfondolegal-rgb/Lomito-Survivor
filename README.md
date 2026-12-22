@@ -2,7 +2,7 @@
 
 Juego 2D con vista desde arriba (estilo Vampire Survivors). Controlas a un perro callejero que debe sobrevivir una noche en una plaza.
 
-Versión actual: **v0.72** — estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): el perro embiste y una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
+Versión actual: **v0.73** — **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): el perro embiste y una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
 
 Versiones anteriores: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
 
@@ -44,11 +44,11 @@ El juego se ajusta solo a la parte visible de la pantalla (sin la barra del nave
 | Pausa | Botón redondo **II** a la derecha, debajo del reloj |
 | Atacar | Automático, igual que en PC |
 | Cartas al subir de nivel | Toca la carta (los primeros instantes no responden, para que no elijas sin querer) |
-| Menú de pausa | Toca las pestañas y los botones **Continuar**, **Reiniciar** y **Salir al menú** |
-| Pantalla final | Botones **Reiniciar**, **Rincón de apuestas** y **Menú** |
-| Álbum | Botones **Volver** y **Borrar progreso** (pide confirmar) |
+| Menú de pausa | Toca las pestañas y los botones **Seguir jugando**, **Reiniciar** y **Salir al menú** |
+| Pantalla final | Botones **Otra noche**, **Mejorar perro**, **Apuestas** y **Menú** |
+| Álbum | Toca un tesoro para ver su ficha, **<** y **>** para cambiar de lugar, **Volver** y **Borrar progreso** (pide confirmar) |
 | Ranking | Botón **Ranking** del inicio; toca **General** o una raza, **Actualizar** y **Volver**. **Entrar con Google** / **Salir** arriba a la derecha |
-| Árbol de habilidades | Toca una pestaña de raza, toca una mejora para ver qué hace, **Comprar**, **Reiniciar árbol de …** (pide confirmar) y **Volver** |
+| Árbol de habilidades | **<** y **>** cambian de perro, toca una mejora para ver qué hace, **Comprar**, **Reiniciar mejoras** (pide confirmar) y **Volver** |
 | Rincón de apuestas | Toca el juego, tu número o bajo/alto, **−** y **+** para el monto, "Huesitos guardados" o "1 copia de un coleccionable", **Tirar** y **Seguir jugando** / **Salir** |
 
 Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión táctil.
@@ -60,7 +60,9 @@ Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión tácti
 | Acción | Teclas |
 |---|---|
 | Pasar la pantalla de bienvenida | **cualquier tecla** o tocar/clic en la pantalla |
-| Elegir raza (pantalla de inicio) | **clic**, o teclas **1**, **2**, **3**, **4** |
+| Inicio: jugar | botón **Jugar**, **Enter** o **Espacio** |
+| Elegir perro | **flechas**, rueda, clic o deslizar · **Enter** elige · **Esc** vuelve |
+| Álbum: mirar tesoros / cambiar de lugar | **flechas** · **Q** / **E** |
 | Abrir el Álbum de coleccionables (pantalla de inicio) | botón **Álbum** o tecla **A** |
 | Abrir el Rincón de apuestas con los huesitos guardados (pantalla de inicio) | botón **Rincón de apuestas** o tecla **B** |
 | Abrir el Árbol de habilidades (pantalla de inicio) | botón **Árbol** o tecla **G** |
@@ -160,7 +162,7 @@ Con las otras razas (no Quiltro), los enemigos sueltan hueso 3 de cada 4 veces.
 
 ### Los mapas
 
-Después de elegir la raza aparece la pantalla **Elige el mapa** (flechas ← → y Enter, clic, teclas 1 a 3, o tocar en el celular; Esc vuelve). El último mapa elegido queda marcado para la próxima vez.
+Después de elegir la raza aparece **El barrio** (¿Dónde pasas la noche?): tu perro camina hasta el lugar que elijas y a la derecha sale su ficha (flechas ← →, clic, teclas 1 a 3 o tocar; Enter o **¡A jugar!** empieza; Esc vuelve). El último mapa elegido queda marcado para la próxima vez.
 
 **Desbloqueo:** al principio solo está **La plaza**. La **Terminal de buses** se desbloquea al **sobrevivir 1 noche en la plaza**, y la **Feria libre** al **sobrevivir 1 noche en la terminal** (las partidas con teclas de prueba no cuentan). Los mapas bloqueados se ven oscuros, con **candado**, y dicen qué hay que hacer. Se guarda en el navegador.
 
@@ -459,8 +461,8 @@ En la pantalla de inicio, el botón **Árbol** (o la tecla **G**) abre el árbol
 
 - Cada raza tiene **3 ramas con 4 mejoras** (12 por raza). Para comprar una mejora necesitas la anterior de su rama.
 - Cuestan **50, 120, 250 y 500** huesitos (1ª, 2ª, 3ª y 4ª de la rama). La **4ª es una habilidad especial** (★).
-- Cada mejora sale como un cuadrito en pixel art: **dorado** = comprada, **de color** = disponible, **gris con candado** = bloqueada. Al elegirla, el panel de la derecha muestra su nombre, qué hace y cuánto cuesta.
-- **Reiniciar árbol de …**: quita las mejoras de esa raza y te **devuelve el 100%** de los huesitos gastados en ella (pide confirmar).
+- Cada mejora sale como un rombo: **lleno** = comprada, **borde de color** = disponible, **candado** = bloqueada. Al elegirla, el panel de la derecha muestra su nombre, qué hace y cuánto cuesta.
+- **Reiniciar mejoras**: quita las mejoras de esa raza y te **devuelve el 100%** de los huesitos gastados en ella (pide confirmar).
 - Las mejoras se aplican **al empezar** una partida con esa raza y se ven en la pestaña **Stats** del menú de pausa (como "Árbol +…" en cada stat y en la fila **Árbol de habilidades**).
 - **Borrar progreso** del Álbum también borra el árbol de todas las razas.
 
@@ -501,9 +503,9 @@ Eliges el monto con las flechas izquierda/derecha (de 5 en 5, mínimo 5 y máxim
 
 ### Álbum
 
-En la pantalla de inicio, el botón **Álbum** (o la tecla **A**) muestra los 12 coleccionables en una cuadrícula:
-- Los **no encontrados** salen como **silueta negra** con "???".
-- Los **encontrados** muestran su dibujo con brillo arcoíris, su nombre, su frase, su **nivel** (estrellas), cuántas **copias** faltan para el siguiente nivel y su **bonus actual**. Los que están en nivel máximo tienen borde dorado.
+En la pantalla de inicio, el botón **Álbum** (o la tecla **A**) abre la **Vitrina de tesoros**: una repisa por fila y la ficha del tesoro elegido a la derecha:
+- Los **no encontrados** salen como **silueta**, y la ficha dice cómo conseguirlos.
+- Los **encontrados** muestran su dibujo con brillo arcoíris, su nombre, su frase, su **nivel**, cuántas **copias** faltan para el siguiente nivel y su **bonus actual**.
 - **Borrar progreso**: borra toda tu colección, **tus huesitos guardados y el árbol de habilidades de todas las razas**. Antes pregunta **"¿Borrar todo tu progreso?"** con los botones **Sí, borrar** y **Cancelar** (o Esc). No se puede deshacer.
 
 **Dónde se guarda:** en el almacenamiento del navegador (localStorage). Se mantiene al cerrar el juego, pero es **de ese navegador**: si abres el juego en otro navegador o en una ventana privada/incógnito, la colección empieza vacía. Si borras los datos de navegación, también se borra.
@@ -512,10 +514,11 @@ En la pantalla de inicio, el botón **Álbum** (o la tecla **A**) muestra los 12
 
 Presiona **P** o **Esc** para pausar. Todo se detiene (enemigos, reloj de la noche, poderes) hasta que vuelvas a presionar P o Esc, o el botón **Continuar**. No se puede pausar mientras eliges una carta de nivel.
 
-El panel tiene 6 pestañas (clic o flechas izquierda/derecha):
+El panel tiene 7 pestañas (clic o flechas izquierda/derecha):
 
+- **Resumen** (v0.73): vida, experiencia, ataques, objetos y cómo va la noche.
 - **Stats**: vida, velocidad, daño y frecuencia de mordida, alcance, imán de huesos, reducción de daño, regeneración, experiencia extra y **árbol de habilidades**. Debajo de cada uno sale el **valor base de tu raza** y cuánto suma cada instinto, objeto, fusión, sinergia o mejora del árbol (las especiales salen con ★). También tu nivel, el tiempo jugado, la hora de la noche y los enemigos derrotados.
-- **Instintos y objetos**: todos, con su ícono, su nivel y lo que hacen (los que no tienes salen en gris).
+- **Mejoras** (instintos y objetos): todos, con su ícono, su nivel y lo que hacen (los que no tienes salen en gris).
 - **Fusiones**: las 4 fusiones. Dice si ya la **lograste**, si está **lista** (sale en la próxima subida de nivel) o **qué falta** (por ejemplo "Falta: Mordida rápida 3/5 + Collar viejo 1/3").
 - **Sinergias**: cuáles están **activas** y qué falta para las otras.
 - **Desafíos**: el **desafío actual** con su progreso y el tiempo que queda (o cuándo llega el próximo), los **completados** en esta partida con su minuto y recompensa, y cuántos fallaste. A la derecha, qué hace cada **zona especial** y en cuál estás ahora.
@@ -910,7 +913,11 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/objetos.js` — objetos, rarezas y fusiones: nombres, frases y dibujos.
 - `src/mapa.js` — el motor común de los mapas (suelo, choques, bancas, faroles, comida, la oscuridad de la noche) y la plaza: pileta, árboles, autos.
 - `src/mapas.js` — la lista de mapas (Plaza, Terminal de buses, Feria libre): nombres, paletas de colores, dibujos de buses, puestos, toldos y cajones, dónde va cada cosa, sus ultra raros y la miniatura. Ahí está también el TODO de los eventos de misión (escoltar guardias).
-- `src/scenes/MapaScene.js` — la pantalla Elige el mapa.
+- `src/scenes/MapaScene.js` — El barrio: elegir dónde pasar la noche (el punto de cada mapa está en `LUGARES_BARRIO`).
+- `src/scenes/PerroScene.js` — v0.73: elegir perro (y el de J2 en cooperativo).
+- `src/estilo.js` — v0.73: colores, letras, paneles, botones y fondos de los menús.
+- `src/fin_partida.js` — v0.73: la pantalla de fin de partida y el envío al ranking.
+- `src/portada_noche.js` — v0.73: luz sobre los perros de la portada, calle mojada, letreros y llovizna.
 - `src/noche.js` — el reloj de la noche, las fases y cuánto se aclara la oscuridad.
 - `src/jefe.js` — El Jefe de la Plaza: su dibujo, sus ataques y su barra de vida.
 - `src/luces.js` — v0.72: luz, sombras, charcos y clima (`LUCES.ACTIVO: false` vuelve a la noche de antes).
@@ -920,7 +927,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/impacto.js` — v0.69: números de daño, chispas, retroceso, pausa de golpe y contorno del perro.
 - `src/online.js` — login con Google, apodo, puntaje, envío de partidas y lectura del ranking (Supabase).
 - `src/main.js` — configuración del motor del juego.
-- `src/scenes/MenuScene.js` — la pantalla de inicio para elegir raza (y los botones Álbum, Árbol, Rincón de apuestas, Ranking y Entrar con Google / Salir).
+- `src/scenes/MenuScene.js` — la pantalla de inicio: Jugar, Mejorar perro, Álbum, Apuestas, Ranking y Entrar con Google / Salir.
 - `src/scenes/RankingScene.js` — el Ranking online: top 20 general y por raza, y tu posición.
 - `supabase/migraciones/001_ranking.sql` — tablas, reglas de seguridad y vistas del ranking (se pega en el SQL Editor de Supabase).
 - `src/scenes/ArbolScene.js` — la pantalla del Árbol de habilidades: pestañas de raza, las 3 ramas, el panel de la mejora y el botón Reiniciar.

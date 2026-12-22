@@ -29,13 +29,12 @@ class RankingScene extends Phaser.Scene {
 
     const w = this.scale.width;
     const h = this.scale.height;
-    this.add.text(w / 2, 26 + this.e / 2, 'Ranking', {
-      fontFamily: FUENTE, fontSize: '30px', color: '#ffe082', fontStyle: 'bold'
-    }).setOrigin(0.5);
+    fondoNoche(this, 'terminal', 0.24);
+    tituloNoche(this, w / 2, 26 + this.e / 2, 'Ranking', 28).setOrigin(0.5);
 
     const tecla = (t) => (modoTactil() ? '' : ' (' + t + ')');
     const yb = h - 26 - this.e / 2;
-    botonPantalla(this, w / 2 - 120, yb, 210, 34, 'Volver' + tecla('Esc'), 0xffd54f, () => this.scene.start('MenuScene'));
+    botonPantalla(this, w / 2 - 120, yb, 210, 34, 'Volver' + tecla('Esc'), 0xffb356, () => this.scene.start('MenuScene'));
     if (onlineDisponible()) {
       botonPantalla(this, w / 2 + 120, yb, 210, 34, 'Actualizar' + tecla('R'), 0x4fc3f7, () => this.cargar());
     }
@@ -45,7 +44,7 @@ class RankingScene extends Phaser.Scene {
         fontFamily: FUENTE, fontSize: '24px', color: '#cfd8dc', fontStyle: 'bold'
       }).setOrigin(0.5);
       this.add.text(w / 2, h / 2 + 18, 'Ábrelo desde la página del juego en internet (GitHub Pages).', {
-        fontFamily: FUENTE, fontSize: '16px', color: '#9e9e9e'
+        fontFamily: FUENTE, fontSize: '16px', color: '#a9b2dc'
       }).setOrigin(0.5);
       return;
     }
@@ -162,7 +161,7 @@ class RankingScene extends Phaser.Scene {
     const columnas = Math.min(2, Math.ceil(r.filas.length / porColumna));
     for (let col = 0; col < columnas; col++) {
       const x0 = this.m + col * (anchoCol + espacio);
-      const estilo = { fontSize: '13px', color: '#9e9e9e', fontStyle: 'bold' };
+      const estilo = { fontSize: '13px', color: '#a9b2dc', fontStyle: 'bold' };
       texto(x0 + pos.num, arriba, '#', estilo);
       texto(x0 + pos.apodo, arriba, 'Apodo', estilo);
       if (general) texto(x0 + pos.raza, arriba, 'Raza', estilo);
@@ -176,10 +175,10 @@ class RankingScene extends Phaser.Scene {
       const y = arriba + 24 + (i % porColumna) * altoFila;
       const mia = f.jugador_id === yo;
       const g = this.add.graphics();
-      if (mia) marcoPixel(g, x0, y - altoFila / 2 + 1, anchoCol, altoFila - 2, 0xffe082, 0x4a3a2a);
-      else g.fillStyle(i % 2 ? 0x2b2b3a : 0x24243a, 1).fillRect(x0, y - altoFila / 2 + 1, anchoCol, altoFila - 2);
+      if (mia) marcoPixel(g, x0, y - altoFila / 2 + 1, anchoCol, altoFila - 2, 0xffe082, 0x2a3162);
+      else g.fillStyle(i % 2 ? 0x0f1330 : 0x24243a, 1).fillRect(x0, y - altoFila / 2 + 1, anchoCol, altoFila - 2);
       capa.push(g);
-      const color = mia ? '#ffe082' : (i < 3 ? ['#ffd54f', '#e0e0e0', '#ffab91'][i] : '#ffffff');
+      const color = mia ? '#ffc46e' : (i < 3 ? ['#ffc46e', '#e0e0e0', '#ffab91'][i] : '#ffffff');
       const finApodo = general ? pos.raza : pos.tiempo;
       texto(x0 + pos.num, y, String(i + 1), { color, fontStyle: 'bold' });
       texto(x0 + pos.apodo, y, f.apodo, { color, fontStyle: mia ? 'bold' : 'normal' }, finApodo - pos.apodo - 8);
@@ -204,13 +203,13 @@ class RankingScene extends Phaser.Scene {
     } else {
       pie = 'Tu posición: #' + r.posicion + '   ·   ' + ONLINE.apodo + '   ·   ' +
         Number(r.mia.puntaje).toLocaleString('es-CL') + ' puntos' + (general ? ' (' + this.nombreRaza(r.mia.raza) + ')' : '');
-      colorPie = '#ffe082';
+      colorPie = '#ffc46e';
     }
     capa.push(this.add.text(w / 2, yPie, pie, {
       fontFamily: FUENTE, fontSize: '16px', color: colorPie, fontStyle: 'bold'
     }).setOrigin(0.5, 0.5));
     capa.push(this.add.text(w / 2, yPie + 20, '⚔ derrotó al jefe   ·   ☀ sobrevivió la noche', {
-      fontFamily: FUENTE, fontSize: '12px', color: '#9e9e9e'
+      fontFamily: FUENTE, fontSize: '12px', color: '#a9b2dc'
     }).setOrigin(0.5, 0.5));
   }
 

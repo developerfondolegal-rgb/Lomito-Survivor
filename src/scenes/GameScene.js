@@ -13,7 +13,7 @@
 const COLOR_ATURDIDO = 0x9575cd; // morado: enemigo aturdido por la Mandíbula de hierro
 const COLOR_AVISO = 0xb9f6ca;    // verde claro: aviso de embestida del Drogadicto
 const COLOR_JAULA = 0x64b5f6;    // azul: jaula cuando la Perrera te atrapa
-const COLOR_HUESO = 0xf2d64b;    // amarillo
+const COLOR_HUESO = 0xffb356;    // amarillo
 const COLOR_XP = 0x4fc3f7;       // celeste
 const COLOR_FLECHA = 0xff8a50;   // naranjo: flechas del Rastreo
 const COLOR_BLANCO = 0xffffff;
@@ -539,7 +539,7 @@ class GameScene extends Phaser.Scene {
         this.iniciarAmanecer();
       } else if (!this.avisoHoraFin && ahora >= this.jefeAparecidoEn + 3000) { // sin tapar el aviso del jefe
         this.avisoHoraFin = true;
-        this.mostrarAvisoGrande('¡Son las ' + horaDeLaNoche(ahora) + '!', 'Derrota al Jefe para que amanezca', '#ffd54f');
+        this.mostrarAvisoGrande('¡Son las ' + horaDeLaNoche(ahora) + '!', 'Derrota al Jefe para que amanezca', '#ffc46e');
       }
     }
 
@@ -586,7 +586,7 @@ class GameScene extends Phaser.Scene {
     this.amanecerMs = 0;
     this.oscuridadAlAmanecer = oscuridadDeLaNoche(this.tiempoSobrevivido);
     this.avisosJefe.clear();
-    this.mostrarAvisoGrande('¡Amanece!', 'Los enemigos huyen de la luz', '#ffe082');
+    this.mostrarAvisoGrande('¡Amanece!', 'Los enemigos huyen de la luz', '#ffc46e');
     this.enemigos.getChildren().forEach((e) => this.espantarEnemigo(e));
   }
 
@@ -620,7 +620,7 @@ class GameScene extends Phaser.Scene {
     const cx = this.scale.width / 2;
     const cy = this.scale.height / 2 - 90;
     const grande = this.add.text(cx, cy, titulo, {
-      fontFamily: FUENTE, fontSize: '54px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
+      fontFamily: FUENTE_TITULO, fontSize: '34px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
     }).setOrigin(0.5);
     const chico = this.add.text(cx, cy + 46, subtitulo || '', {
       fontFamily: FUENTE, fontSize: '22px', color: '#ffffff', stroke: '#000000', strokeThickness: 4
@@ -1757,7 +1757,7 @@ class GameScene extends Phaser.Scene {
     enemigo.borde = null;
     if (elite) {
       enemigo.borde = this.add.sprite(x, y, texturaBorde(this, clave), 0)
-        .setScale(escala * tamano).setTint(0xffd54f).setDepth(5.9);
+        .setScale(escala * tamano).setTint(0xffb356).setDepth(5.9);
       enemigo.once('destroy', () => { if (enemigo.borde) enemigo.borde.destroy(); });
     }
 
@@ -1827,7 +1827,7 @@ class GameScene extends Phaser.Scene {
 
     const nombre = (ENEMIGOS.find((e) => e.id === tipo) || { nombre: tipo }).nombre;
     sonido(this, 'aviso');
-    this.mostrarAviso('¡Apareció un élite: ' + nombre + '!', '#ffd54f');
+    this.mostrarAviso('¡Apareció un élite: ' + nombre + '!', '#ffc46e');
   }
 
   // Texto grande arriba al centro que se desvanece
@@ -2007,7 +2007,7 @@ class GameScene extends Phaser.Scene {
     this.avisosJefe.clear();
     this.cameras.main.shake(500, 0.012);
     const falta = this.tiempoSobrevivido < duracionNocheMs();
-    this.mostrarAvisoGrande('¡Derrotaste al Jefe!', falta ? 'Aguanta hasta las ' + horaDeLaNoche(duracionNocheMs()) : '', '#ffd54f');
+    this.mostrarAvisoGrande('¡Derrotaste al Jefe!', falta ? 'Aguanta hasta las ' + horaDeLaNoche(duracionNocheMs()) : '', '#ffc46e');
   }
 
   // ---------------- Mordida ----------------
@@ -2131,7 +2131,7 @@ class GameScene extends Phaser.Scene {
     onda.setScale(ESCALA_PIXEL * 0.2);
     const aullido = !!this.fusiones.aullido;
     if (op.color) onda.setTint(op.color);
-    else if (aullido) onda.setTint(0xffd54f); // el Aullido se ve dorado
+    else if (aullido) onda.setTint(0xffb356); // el Aullido se ve dorado
     this.tweens.add({
       targets: onda,
       scale: ESCALA_PIXEL,
@@ -2372,7 +2372,7 @@ class GameScene extends Phaser.Scene {
   darHuesitosRecompensa() {
     const n = (CONFIG.RECOMPENSAS && CONFIG.RECOMPENSAS.HUESOS_SI_MAXEADO) || 0;
     this.huesitosRecompensas = (this.huesitosRecompensas || 0) + n;
-    this.textoFlotante('+' + n + ' huesitos', '#ffd54f');
+    this.textoFlotante('+' + n + ' huesitos', '#ffc46e');
     this.actualizarHUD();
     return n;
   }
@@ -2460,7 +2460,7 @@ class GameScene extends Phaser.Scene {
       (this.objetos[objetoId] === undefined ? this.inventario.length >= CONFIG.INVENTARIO_MAX : this.objetos[objetoId] >= max);
     if (yaNoSirve) {
       this.darHuesitosRecompensa();
-      if (cfgRareza.CURA_TODO) this.curar(this.vidaMax - this.vida, '#ffd54f'); // el legendario igual cura
+      if (cfgRareza.CURA_TODO) this.curar(this.vidaMax - this.vida, '#ffc46e'); // el legendario igual cura
       return true;
     }
 
@@ -2487,7 +2487,7 @@ class GameScene extends Phaser.Scene {
     this.textoFlotante(nombre + ' ' + nivelTexto, rareza.colorTexto);
 
     // Legendario: además cura toda la vida
-    if (cfgRareza.CURA_TODO) this.curar(this.vidaMax - this.vida, '#ffd54f');
+    if (cfgRareza.CURA_TODO) this.curar(this.vidaMax - this.vida, '#ffc46e');
 
     this.actualizarInventario();
     this.revisarSinergias();
@@ -2558,7 +2558,7 @@ class GameScene extends Phaser.Scene {
   dibujarEscudo() {
     this.escudo.clear();
     if (!this.fusiones.cuero || this.tiempoSobrevivido >= this.cueroHasta) return;
-    this.escudo.lineStyle(3, 0xc8935a, 0.9);
+    this.escudo.lineStyle(3, 0xffb356, 0.9);
     this.escudo.strokeCircle(this.perro.x, this.perro.y, this.base.RADIO + 10);
   }
 
@@ -2575,7 +2575,7 @@ class GameScene extends Phaser.Scene {
   aplicarFusion(id) {
     this.fusiones[id] = true;
     const fusion = FUSIONES.find((f) => f.id === id);
-    this.mostrarAviso('¡Fusión: ' + (fusion ? fusion.nombre : id) + '!', '#ffd54f');
+    this.mostrarAviso('¡Fusión: ' + (fusion ? fusion.nombre : id) + '!', '#ffc46e');
     this.actualizarInventario();
   }
 
@@ -2713,16 +2713,16 @@ class GameScene extends Phaser.Scene {
       }
       const nivelActual = this.instintos[inst.id];
 
-      const fondo = this.add.rectangle(cx, cy, anchoCarta, altoCarta, 0x2b2b3a)
-        .setStrokeStyle(3, 0x888899)
+      const fondo = this.add.rectangle(cx, cy, anchoCarta, altoCarta, 0x0f1330)
+        .setStrokeStyle(3, 0x4a568f)
         .setInteractive({ useHandCursor: true });
       fondo.on('pointerover', () => fondo.setStrokeStyle(3, COLOR_HUESO));
-      fondo.on('pointerout', () => fondo.setStrokeStyle(3, 0x888899));
+      fondo.on('pointerout', () => fondo.setStrokeStyle(3, 0x4a568f));
       fondo.on('pointerdown', () => this.tocarCarta(i));
 
       // v0.24: ícono, nombre, tipo (ataque o mejora), nivel y qué da el próximo nivel
       const tecla = this.add.text(cx - anchoCarta / 2 + 12, cy - altoCarta / 2 + 10, '[' + (i + 1) + ']', {
-        fontFamily: FUENTE, fontSize: '16px', color: '#aaaaaa'
+        fontFamily: FUENTE, fontSize: '16px', color: '#c0c7ea'
       });
       const tipo = this.add.text(cx + anchoCarta / 2 - 12, cy - altoCarta / 2 + 11, inst.ataque ? 'ATAQUE' : 'MEJORA', {
         fontFamily: FUENTE, fontSize: '12px', color: inst.ataque ? '#ff8a65' : '#81d4fa', fontStyle: 'bold'
@@ -2732,7 +2732,7 @@ class GameScene extends Phaser.Scene {
       const icono = this.textures.exists(clave) ? this.add.image(cx, cy - 72, clave, 0).setScale(3) : null;
 
       const nombre = this.add.text(cx, cy - 32, inst.nombre, {
-        fontFamily: FUENTE, fontSize: '23px', color: '#ffe082', fontStyle: 'bold'
+        fontFamily: FUENTE, fontSize: '23px', color: '#ffc46e', fontStyle: 'bold'
       }).setOrigin(0.5);
 
       const frase = this.add.text(cx, cy + 8, inst.frase, {
@@ -2770,18 +2770,18 @@ class GameScene extends Phaser.Scene {
     const inst = INSTINTOS.find((x) => x.id === fusion.instinto) || { nombre: fusion.instinto };
     const obj = buscarObjeto(fusion.objeto);
 
-    const fondo = this.add.rectangle(cx, cy, anchoCarta, altoCarta, 0x4a3a12)
-      .setStrokeStyle(4, 0xffd54f)
+    const fondo = this.add.rectangle(cx, cy, anchoCarta, altoCarta, 0x4a2f14)
+      .setStrokeStyle(4, 0xffb356)
       .setInteractive({ useHandCursor: true });
     fondo.on('pointerover', () => fondo.setStrokeStyle(5, 0xffffff));
-    fondo.on('pointerout', () => fondo.setStrokeStyle(4, 0xffd54f));
+    fondo.on('pointerout', () => fondo.setStrokeStyle(4, 0xffb356));
     fondo.on('pointerdown', () => this.tocarCarta(i));
 
     const tecla = this.add.text(cx, cy - 108, '[' + (i + 1) + ']  FUSIÓN', {
-      fontFamily: FUENTE, fontSize: '16px', color: '#ffd54f', fontStyle: 'bold'
+      fontFamily: FUENTE, fontSize: '16px', color: '#ffc46e', fontStyle: 'bold'
     }).setOrigin(0.5);
     const nombre = this.add.text(cx, cy - 75, fusion.nombre, {
-      fontFamily: FUENTE, fontSize: '26px', color: '#ffe082', fontStyle: 'bold'
+      fontFamily: FUENTE, fontSize: '26px', color: '#ffc46e', fontStyle: 'bold'
     }).setOrigin(0.5);
     const frase = this.add.text(cx, cy - 15, fusion.frase, {
       fontFamily: FUENTE, fontSize: '16px', color: '#ffffff', align: 'center',
@@ -3028,172 +3028,7 @@ class GameScene extends Phaser.Scene {
     Phaser.Input.Keyboard.JustDown(this.teclaR);
     Phaser.Input.Keyboard.JustDown(this.teclaM);
 
-    const cx = this.scale.width / 2;
-    const cy = this.scale.height / 2;
-
-    this.add.rectangle(cx, cy, this.scale.width, this.scale.height, 0x000000, 0.6)
-      .setScrollFactor(0).setDepth(2000);
-
-    const lineas = [
-      victoria
-        ? { texto: '¡Sobreviviste la noche!', y: 62, tam: '50px', color: '#ffd54f', negrita: true }
-        : { texto: 'Game Over', y: 62, tam: '60px', color: '#ff5555', negrita: true },
-      { texto: this.textoRazasFin(), y: 122, tam: '24px', color: '#ffe082' },
-      { texto: 'Sobreviviste: ' + this.formatearTiempo(this.tiempoSobrevivido) + '     Nivel alcanzado: ' + this.nivel,
-        y: 156, tam: '22px', color: '#ffffff' },
-      { texto: 'Enemigos derrotados: ' + this.derrotados, y: 196, tam: '22px', color: '#ffffff', negrita: true }
-    ];
-
-    // Una línea por cada tipo de enemigo
-    // (v0.43: con más de 8 tipos van en dos columnas; en una sola, la lista tapaba los botones)
-    let y = 226;
-    const tiposFin = this.listaEnemigos();
-    const dosColumnas = tiposFin.length > 8;
-    const filasFin = dosColumnas ? Math.ceil(tiposFin.length / 2) : tiposFin.length;
-    const altoFila = dosColumnas ? 20 : 21;
-    tiposFin.forEach((e, i) => {
-      const columna = dosColumnas ? Math.floor(i / filasFin) : 0;
-      const fila = dosColumnas ? i % filasFin : i;
-      lineas.push({ texto: e.nombre + ': ' + (this.derrotadosPorTipo[e.id] || 0), y: y + fila * altoFila,
-        x: dosColumnas ? cx + (columna === 0 ? -130 : 130) : cx, tam: dosColumnas ? '16px' : '17px', color: '#cccccc' });
-    });
-    y += filasFin * altoFila;
-    if (this.jefeAparecido) {
-      lineas.push({ texto: NOMBRE_JEFE + ': ' + (this.jefeDerrotado ? 'derrotado' : 'sigue vivo'),
-        y, tam: '17px', color: this.jefeDerrotado ? '#ffd54f' : '#ff8a80', negrita: this.jefeDerrotado });
-      y += 21;
-    }
-
-    // Objetos que tenías y fusiones logradas
-    const objetos = this.inventario.map((id) => {
-      const nivel = this.objetos[id];
-      return buscarObjeto(id).nombre + ' ' + (nivel >= CONFIG.OBJETO_NIVEL_MAX ? 'MAX' : 'Nv ' + nivel);
-    });
-    const fusiones = FUSIONES.filter((f) => this.fusiones[f.id]).map((f) => f.nombre)
-      .concat(nombresEvoluciones(this).map((n) => '★ ' + n)); // evoluciones de ataque (src/ataques.js)
-    let textoFusiones = 'Fusiones: ' + (fusiones.length ? fusiones.join(' · ') : 'ninguna');
-    let hayFusiones = fusiones.length > 0;
-    if (this.coop) {
-      // v0.28: las fusiones y evoluciones de cada perro (los objetos son de los dos)
-      const deJ2 = nombresFusionesJ2(this);
-      const lista = (l) => (l.length ? l.join(' · ') : 'ninguna');
-      textoFusiones = 'Fusiones  P1: ' + lista(fusiones) + '   |   P2: ' + lista(deJ2);
-      hayFusiones = hayFusiones || deJ2.length > 0;
-    }
-    y += 8;
-    lineas.push({ texto: (this.coop ? 'Objetos (de los dos): ' : 'Objetos: ') + (objetos.length ? objetos.join(' · ') : 'ninguno'),
-      y, tam: '17px', color: '#90caf9', ancho: 900 });
-    y += objetos.length > 3 ? 44 : 28;
-    lineas.push({ texto: textoFusiones, y, tam: '18px', color: '#ffd54f', negrita: hayFusiones, ancho: 900 });
-    y += 26;
-    const completados = this.desafiosCompletados.length;
-    const ultras = this.ultrasPartida.length;
-    lineas.push({ texto: 'Desafíos completados: ' + completados + (this.desafiosFallidos ? '   (fallidos: ' + this.desafiosFallidos + ')' : '') +
-      (ultras ? '     ·     Ultra raros: ' + ultras : ''),
-      y, tam: '18px', color: '#9ccc65', negrita: completados > 0 || ultras > 0 });
-
-    // Huesitos: se suman al total guardado ahora mismo (src/huesitos.js)
-    const huesitos = cobrarHuesitos(this, victoria);
-    y += 28;
-    lineas.push({ texto: 'Huesitos de la partida: +' + huesitos.total + '     ·     Total guardado: ' + huesitosGuardados(),
-      y, tam: '19px', color: '#f2d64b', negrita: true });
-    y += 21;
-    lineas.push({ texto: textoDesgloseHuesitos(huesitos), y, tam: '14px', color: '#e6d28a', ancho: 900 });
-
-    // Ranking online (src/online.js): se envía solo, arriba a la derecha dice cómo le fue
-    this.enviarAlRanking(victoria);
-
-    // Desbloqueo de mapas (src/mapas.js): solo cuentan las noches sin teclas de prueba
-    if (victoria && !this.partidaDePrueba) {
-      const nuevos = registrarNocheSobrevivida(this.mapaId);
-      if (nuevos.length > 0) {
-        this.add.text(cx, 488, '🔓 ¡Desbloqueaste ' + nuevos.map((id) => buscarMapa(id).nombre).join(' y ') + '!', {
-          fontFamily: FUENTE, fontSize: '20px', color: '#9ccc65', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-        }).setOrigin(0.5).setScrollFactor(0).setDepth(2001);
-      }
-    }
-
-
-    lineas.forEach((l) => {
-      const estilo = { fontFamily: FUENTE, fontSize: l.tam, color: l.color, fontStyle: l.negrita ? 'bold' : 'normal', align: 'center' };
-      if (l.ancho) estilo.wordWrap = { width: l.ancho };
-      this.add.text(l.x !== undefined ? l.x : cx, l.y, l.texto, estilo).setOrigin(0.5).setScrollFactor(0).setDepth(2001);
-    });
-
-    // Botones (se pueden tocar o clickear; también funcionan R y M)
-    const tecla = (t) => (modoTactil() ? '' : ' (' + t + ')'); // en celular no se muestran las teclas
-    const botones = [
-      { texto: 'Reiniciar' + tecla('R'), color: 0x9ccc65, accion: () => this.scene.restart(this.datosReinicio()) }
-    ];
-    if (CONFIG.APUESTAS.EN_FIN_DE_PARTIDA) {
-      botones.push({ texto: 'Rincón de apuestas' + tecla('M'), color: 0xf2d64b, accion: () => this.scene.start('ApuestasScene', { modo: 'fin' }) });
-      botones.push({ texto: 'Menú', color: 0xffd54f, accion: () => this.scene.start('MenuScene') });
-    } else {
-      botones.push({ texto: 'Menú' + tecla('M'), color: 0xffd54f, accion: () => this.scene.start('MenuScene') });
-    }
-    const anchoB = 250;
-    const sepB = 270;
-    botones.forEach((b, i) => {
-      const bx = cx + (i - (botones.length - 1) / 2) * sepB;
-      botonPantalla(this, bx, 518, anchoB, 34, b.texto, b.color, b.accion, 17)
-        .forEach((o) => o.setScrollFactor(0).setDepth(2002));
-    });
-  }
-
-  // Puntaje de la partida y envío al ranking (si hay sesión y no es de prueba)
-  enviarAlRanking(victoria) {
-    const datos = datosPartida(this, victoria);
-    // Columna a la derecha, debajo del título (ahí no tapa ningún texto)
-    const ancho = 180;
-    const cx = this.scale.width - margenHUD() - ancho / 2;
-    const fijo = (o) => o.setScrollFactor(0).setDepth(2001);
-    fijo(this.add.text(cx, 112, 'PUNTAJE', {
-      fontFamily: FUENTE, fontSize: '14px', color: '#cfd8dc', fontStyle: 'bold'
-    }).setOrigin(0.5, 0));
-    const numero = fijo(this.add.text(cx, 130, '', {
-      fontFamily: FUENTE, fontSize: '28px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(0.5, 0));
-    const texto = fijo(this.add.text(cx, 166, '', {
-      fontFamily: FUENTE, fontSize: '14px', color: '#ffffff', fontStyle: 'bold', align: 'center',
-      stroke: '#000000', strokeThickness: 3, wordWrap: { width: ancho }
-    }).setOrigin(0.5, 0));
-    const poner = (estado, color) => {
-      if (!texto.active) return; // ya se fue de esta pantalla
-      numero.setText(Number(datos.puntaje).toLocaleString('es-CL'));
-      texto.setText(estado).setColor(color);
-    };
-
-    if (this.partidaDePrueba) {
-      poner('Partida de prueba (usaste teclas de prueba): no se envía al ranking', '#ffb74d');
-    } else if (this.coop) {
-      // Cooperativo: no va al ranking (así no se mezcla con el de 1 jugador)
-      poner('Partida cooperativa: todavía no va al ranking', '#b0bec5');
-    } else if (!onlineDisponible()) {
-      poner(TEXTO_SOLO_ONLINE, '#b0bec5');
-    } else if (!ONLINE.usuario) {
-      // v0.26: aviso llamativo y botón para entrar con Google
-      poner('⚠ Tu puntaje no se guardó. Inicia sesión para entrar al ranking', '#ffd54f');
-      const yb = texto.y + texto.height + 22;
-      botonPantalla(this, cx, yb, ancho, 34, 'Entrar con Google', 0x81d4fa, () => {
-        entrarConGoogle().catch((err) => avisoBreve(this, this.scale.width / 2, 470, 'No se pudo entrar: ' + mensajeError(err)).setScrollFactor(0));
-      }, 15).forEach((o) => fijo(o).setDepth(2002));
-    } else if (!ONLINE.apodo) {
-      poner('Elige tu apodo en el menú para aparecer en el ranking', '#b0bec5');
-    } else {
-      poner('Enviando al ranking...', '#cfd8dc');
-      enviarPartida(datos)
-        .then((guardado) => {
-          datos.puntaje = guardado;
-          poner('Puntaje enviado ✓', '#9ccc65');
-        })
-        .catch((e) => poner('No se pudo enviar: ' + e.message, '#ef9a9a'));
-    }
-  }
-
-  // Raza (o razas) para la pantalla final. Cooperativo (v0.28): "J1: Pitbull · J2: Galgo"
-  textoRazasFin() {
-    if (!this.coop || !this.jugador2) return 'Raza: ' + this.textosRaza.nombre;
-    return 'J1: ' + this.textosRaza.nombre + '  ·  J2: ' + this.jugador2.textosRaza.nombre;
+    pantallaFin(this, victoria); // v0.73: puntaje, premios y botones (src/fin_partida.js)
   }
 
   // Tipos de enemigo con nombre (src/enemigos.js) y números (config.js)
@@ -3215,53 +3050,55 @@ class GameScene extends Phaser.Scene {
     this.margenHud = m;
     this.margenHudExtra = e;
 
-    // Barra de experiencia arriba de todo
-    this.barraXP = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoNivel = this.add.text(this.scale.width / 2, 20 + e, '', { ...estilo, fontStyle: 'bold' })
-      .setOrigin(0.5, 0).setScrollFactor(0).setDepth(1000);
+    // v0.73: marcador con el estilo Noche mojada (panelNoche y barraNoche, src/estilo.js)
+    const fijo = (o, prof) => o.setScrollFactor(0).setDepth(prof || 1000);
+    const w = this.scale.width;
+    const conPoder = this.poderEsperaTotal > 0;
+    const altoPanel = conPoder ? 100 : 82;
+    this.panelesHUD = fijo(this.add.graphics(), 999);
+    panelNoche(this.panelesHUD, m - 6, 20 + e, 224, altoPanel, true, 0.86);       // perro: vida, poder y huesitos
+    panelNoche(this.panelesHUD, w - m - 172, 20 + e, 178, 56, true, 0.86);    // reloj
+    panelNoche(this.panelesHUD, w / 2 - 62, 17 + e, 124, 27, true, 0.86);         // nivel
 
-    const textoVersion = this.add.text(m, 20 + e, 'Lomito Survivor - v' + VERSION_JUEGO, estilo)
-      .setScrollFactor(0).setDepth(1000);
-    // v0.42: botón de la música (src/musica.js), a la derecha de la versión
-    botonMusica(this, m + textoVersion.width + 24, 31 + e, 26)
-      .forEach((o) => o.setScrollFactor(0).setDepth(1000));
+    // Barra de experiencia arriba de todo
+    this.barraXP = fijo(this.add.graphics());
+    this.textoNivel = fijo(this.add.text(w / 2, 30 + e, '', { fontFamily: FUENTE_TITULO, fontSize: '12px', color: '#ffc46e' }).setOrigin(0.5));
+
     if (!modoTactil()) { // en celular está el botón de pausa
-      this.add.text(12, this.scale.height - 10, 'P / Esc: pausa', { ...estilo, fontSize: '13px', color: '#9e9e9e' })
-        .setOrigin(0, 1).setScrollFactor(0).setDepth(1000);
+      fijo(this.add.text(12, this.scale.height - 10, 'P / Esc: pausa', {
+        ...estilo, fontSize: '14px', color: '#d5d2f5', stroke: '#08061a', strokeThickness: 3
+      }).setOrigin(0, 1));
     }
 
-    this.barraVida = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoVida = this.add.text(m + 100, 57 + e, '', { ...estilo, fontSize: '14px' })
-      .setOrigin(0.5).setScrollFactor(0).setDepth(1001);
-
     // Raza y poder
-    const espera = this.poderEsperaTotal > 0 ? '' : ' (pasivo)';
+    const espera = conPoder ? '' : ' (pasivo)';
     const poder = this.textosRaza.poder ? ' · ' + sinTeclas(this.textosRaza.poder) + espera : '';
-    this.add.text(m, 74 + e, this.textosRaza.nombre + poder, { ...estilo, fontSize: '15px', color: '#ffe082' })
-      .setScrollFactor(0).setDepth(1000);
+    this.textoRaza = fijo(this.add.text(m + 4, 26 + e, this.textosRaza.nombre + poder, { ...estilo, fontSize: '16px', color: '#ffc46e' }));
+    if (this.textoRaza.width > 204) this.textoRaza.setScale(204 / this.textoRaza.width, 1);
 
-    // Huesitos de la partida (src/huesitos.js), debajo del poder
-    this.textoHuesitos = this.add.text(m, 108 + e, '', {
-      ...estilo, fontSize: '15px', color: '#f2d64b', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-    }).setScrollFactor(0).setDepth(1000);
+    this.barraVida = fijo(this.add.graphics());
+    this.textoVida = fijo(this.add.text(m + 106, 57 + e, '', {
+      ...estilo, fontSize: '15px', fontStyle: 'bold', stroke: '#08061a', strokeThickness: 3
+    }).setOrigin(0.5), 1001);
 
     // Indicador de carga del poder (solo si tiene espera)
-    this.barraPoder = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoPoder = this.add.text(m + 148, 96 + e, '', { ...estilo, fontSize: '14px' })
-      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(1000);
+    this.barraPoder = fijo(this.add.graphics());
+    this.textoPoder = fijo(this.add.text(m + 118, 77 + e, '', { ...estilo, fontSize: '14px' }).setOrigin(0, 0.5));
+
+    // Huesitos de la partida (src/huesitos.js) y el parlante (src/musica.js), última fila del panel
+    const yFila = 20 + e + altoPanel - 17;
+    fijo(this.add.image(m + 14, yFila, 'hueso', 0).setScale(2));
+    this.textoHuesitos = fijo(this.add.text(m + 28, yFila, '', { fontFamily: FUENTE, fontSize: '17px', color: '#ffc46e' }).setOrigin(0, 0.5));
+    botonMusica(this, m + 194, yFila - 1, 22).forEach((o) => fijo(o));
 
     // Reloj de la noche (hora grande) y debajo la fase y el tiempo jugado
-    this.textoTiempo = this.add.text(this.scale.width - m, 18 + e, '', {
-      ...estilo, fontSize: '30px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1000);
-    this.textoFase = this.add.text(this.scale.width - m, 56 + e, '', {
-      ...estilo, fontSize: '14px', color: '#cfd8dc', stroke: '#000000', strokeThickness: 3
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1000);
+    this.textoTiempo = fijo(this.add.text(w - m - 83, 38 + e, '', { fontFamily: FUENTE_TITULO, fontSize: '20px', color: '#ffc46e' }).setOrigin(0.5));
+    this.textoFase = fijo(this.add.text(w - m - 83, 62 + e, '', { ...estilo, fontSize: '15px', color: '#d6d3ee' }).setOrigin(0.5));
 
     // Barra de vida del jefe (src/jefe.js), arriba al centro
     this.barraJefe = this.add.graphics().setScrollFactor(0).setDepth(1000);
     this.textoJefe = this.add.text(this.scale.width / 2, 42 + e, '', {
-      ...estilo, fontSize: '17px', color: '#ffd54f', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
+      ...estilo, fontSize: '17px', color: '#ffc46e', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
     }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(1001).setVisible(false);
 
     // Inventario: fila de casillas abajo al centro
@@ -3294,12 +3131,13 @@ class GameScene extends Phaser.Scene {
       const id = this.inventario[i];
       const nivel = id ? this.objetos[id] : 0;
       const alMaximo = id && nivel >= max;
-      capa.push(this.add.rectangle(x, y, lado, lado, 0x000000, 0.6)
-        .setStrokeStyle(2, alMaximo ? 0xffd54f : 0x888899, id ? 1 : 0.5));
+      const casilla = this.add.graphics().setAlpha(id ? 1 : 0.65);
+      panelNoche(casilla, x - lado / 2, y - lado / 2, lado, lado, !!id, 1);
+      capa.push(casilla);
       if (!id) continue;
       capa.push(this.add.image(x, y - 4, id, 0).setScale(2));
       capa.push(this.add.text(x + lado / 2 - 3, y + lado / 2 - 1, alMaximo ? 'MAX' : 'Nv' + nivel, {
-        fontFamily: FUENTE, fontSize: '11px', color: alMaximo ? '#ffd54f' : '#ffffff', fontStyle: 'bold',
+        fontFamily: FUENTE, fontSize: '11px', color: alMaximo ? '#ffc46e' : '#ffffff', fontStyle: 'bold',
         stroke: '#000000', strokeThickness: 3
       }).setOrigin(1, 1));
     }
@@ -3317,7 +3155,7 @@ class GameScene extends Phaser.Scene {
     }
     if (textoFusiones) {
       capa.push(this.add.text(this.scale.width / 2, y - lado / 2 - 6, textoFusiones, {
-        fontFamily: FUENTE, fontSize: '14px', color: '#ffd54f', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
+        fontFamily: FUENTE, fontSize: '14px', color: '#ffc46e', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
       }).setOrigin(0.5, 1));
     }
 
@@ -3339,54 +3177,39 @@ class GameScene extends Phaser.Scene {
     }
     const w = this.scale.width;
 
-    // Experiencia
-    const porcentajeXP = Math.min(1, this.xp / this.xpParaSubir());
+    // Experiencia (con una marca cada 10%)
     this.barraXP.clear();
-    this.barraXP.fillStyle(0x000000, 0.7);
-    this.barraXP.fillRect(0, 0, w, 12);
-    this.barraXP.fillStyle(COLOR_XP, 1);
-    this.barraXP.fillRect(0, 0, w * porcentajeXP, 12);
-    this.textoNivel.setText('Nivel ' + this.nivel);
+    barraNoche(this.barraXP, 0, 0, w, 11, this.xp / this.xpParaSubir(), NOCHE_UI.xp);
+    this.barraXP.fillStyle(NOCHE_UI.tinta, 0.6);
+    for (let i = 1; i < 10; i++) this.barraXP.fillRect(Math.round((w * i) / 10) - 1, 0, 2, 11);
+    this.textoNivel.setText('NIVEL ' + this.nivel);
 
     // Vida
-    const ancho = 200;
-    const alto = 18;
     const m = this.margenHud;
-    const y = 48 + this.margenHudExtra;
     const porcentaje = this.vida / this.vidaMax;
     this.barraVida.clear();
-    this.barraVida.fillStyle(0x000000, 0.6);
-    this.barraVida.fillRect(m, y, ancho, alto);
-    this.barraVida.fillStyle(porcentaje > 0.3 ? 0x4caf50 : 0xe53935, 1);
-    this.barraVida.fillRect(m, y, ancho * porcentaje, alto);
-    this.barraVida.lineStyle(2, COLOR_BLANCO, 0.8);
-    this.barraVida.strokeRect(m, y, ancho, alto);
-    this.textoVida.setText(this.vida + ' / ' + this.vidaMax);
+    barraNoche(this.barraVida, m + 4, 48 + this.margenHudExtra, 204, 18, porcentaje,
+      porcentaje > 0.5 ? NOCHE_UI.verde : porcentaje > 0.3 ? 0xffa726 : NOCHE_UI.rojo);
+    this.textoVida.setText(Math.ceil(this.vida) + ' / ' + this.vidaMax);
 
     // Poder con espera
     if (this.poderEsperaTotal > 0) {
       const carga = this.poderCarga / this.poderEsperaTotal;
       const listo = this.poderListo();
       this.barraPoder.clear();
-      this.barraPoder.fillStyle(0x000000, 0.6);
-      const yp = 91 + this.margenHudExtra;
-      this.barraPoder.fillRect(m, yp, 140, 10);
-      this.barraPoder.fillStyle(listo ? COLOR_HUESO : 0x9e9e9e, 1);
-      this.barraPoder.fillRect(m, yp, 140 * carga, 10);
-      this.barraPoder.lineStyle(1, COLOR_BLANCO, 0.6);
-      this.barraPoder.strokeRect(m, yp, 140, 10);
+      barraNoche(this.barraPoder, m + 4, 73 + this.margenHudExtra, 106, 8, carga, listo ? NOCHE_UI.ambar : 0x9a96c4);
 
       if (listo) {
         this.textoPoder.setText(this.poder === 'sprint' || this.poder === 'melena' ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
-        this.textoPoder.setColor('#ffe082');
+        this.textoPoder.setColor('#ffc46e');
       } else {
         const faltan = (this.poderEsperaTotal - this.poderCarga) / 1000;
         this.textoPoder.setText(faltan.toFixed(1) + ' s');
-        this.textoPoder.setColor('#bbbbbb');
+        this.textoPoder.setColor('#cfcaf5');
       }
     }
 
-    this.textoHuesitos.setText('Huesitos: ' + huesitosDePartida(this));
+    this.textoHuesitos.setText(huesitosDePartida(this) + ' huesitos');
 
     this.textoTiempo.setText(horaDeLaNoche(this.tiempoSobrevivido));
     const fase = datosFase(Math.max(0, this.faseActual)).NOMBRE;

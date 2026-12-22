@@ -1,5 +1,5 @@
 // ===============================================================
-//  PORTADA HD (v0.20): la escena animada de la pantalla de bienvenida
+//  PORTADA HD (v0.20; v0.73: luz, lluvia y calle mojada en src/portada_noche.js): la escena animada de la pantalla de bienvenida
 //  (src/scenes/BienvenidaScene.js). Calle de noche con estrellas, luna,
 //  edificios, faroles, basureros, un gato que se asoma, el título y dos
 //  perros sentados: un chow chow negro y un shar pei canela.
@@ -186,7 +186,9 @@ const PORTADA_VENTANAS = (() => {
       }
     }
   });
-  return lista;
+  // v0.73: sin ventanas donde van los locales y los letreros (src/portada_noche.js)
+  return lista.filter(([x, y]) => !(y > 86 && ((x > 19 && x < 53) || (x > 265 && x < 298))) &&
+    !(y > 54 && y < 90 && ((x > 33 && x < 47) || (x > 271 && x < 285))));
 })();
 
 // ---------------------------------------------------------------
@@ -195,7 +197,7 @@ const PORTADA_VENTANAS = (() => {
 
 // Cielo con degradado tramado (fija)
 function portadaCielo(L) {
-  const cielo = ['#0a0f26', '#0c1230', '#0f1636', '#121a3d', '#151e44', '#19224b'].map(portadaHx);
+  const cielo = ['#0a0b20', '#10112f', '#19183f', '#271f50', '#3d295a', '#5c355b', '#7d4450'].map(portadaHx);
   const BAY = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
   const n = cielo.length;
   for (let y = 0; y < PORTADA_SUELO; y++) {
@@ -259,6 +261,7 @@ function portadaCiudad(L) {
       }
     }
   }
+  portadaLejos(L);                                        // v0.73 (src/portada_noche.js)
   // edificios
   PORTADA_EDIFICIOS.forEach(([x0, w, h, col]) => {
     const c = portadaHx(col), arriba = PORTADA_SUELO - h;
@@ -293,6 +296,10 @@ function portadaCiudad(L) {
       portadaPon(L, x, y, c);
     }
   }
+  // v0.73: noche mojada (src/portada_noche.js)
+  portadaDetalles(L);
+  portadaGuirnalda(L);
+  portadaMojado(L);
 }
 
 // Ventanas que se prenden y apagan de a poco (animada)
@@ -570,7 +577,7 @@ function portadaPrepararSharpei() {
       p.px(xr, y, S.SH2); p.px(xr - 1, y, S.SH);
       if (y > TOP + 18) p.px(xr - 2, y, S.SH);
     }
-    p.ell(tl + 5, TOP + 10, 2.5, 6, S.HI);                         // brillo del antebrazo
+    p.ell(tl + 7, TOP + 12, 1.6, 8, portadaMix(S.BASE, S.HI, 0.5)); // brillo del antebrazo (v0.73: más suave)
     const mx = (bl + brr) / 2 + 0.5;
     p.arc(mx, 150, 6, 1.6, 200, 340, S.SH);                        // pliegue de la muñeca
     p.ell(mx, 162.4, 11, 5.8, S.OUT); p.ell(mx, 162, 10, 4.9, S.BASE);
@@ -692,11 +699,11 @@ function portadaCuadroChow(base, i) {
 // Los 24 cuadros de cada perro (se calculan una vez) y el rectángulo que ocupan
 function portadaCuadrosPerros() {
   const sp0 = portadaPrepararSharpei(), ch0 = portadaPrepararChow();
-  const armar = (base, fn) => {
+  const armar = (base, fn, quien, br) => {
     const cuadros = [];
     let x0 = PORTADA_BW, y0 = PORTADA_BH, x1 = -1, y1 = -1;
     for (let i = 0; i < PORTADA_N; i++) {
-      const g = fn(base, i);
+      const g = portadaIluminarPerro(fn(base, i), quien, br(i)); // v0.73: luz de la noche (src/portada_noche.js)
       cuadros.push(g);
       for (let k = 0; k < g.length; k++) {
         if (g[k] < 0) continue;
@@ -706,7 +713,7 @@ function portadaCuadrosPerros() {
     }
     return { cuadros, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   };
-  return { chow: armar(ch0, portadaCuadroChow), sharpei: armar(sp0, portadaCuadroSharpei) };
+  return { chow: armar(ch0, portadaCuadroChow, 'chow', (i) => portadaOsc(i, PORTADA_N, 0.35) > 0.2), sharpei: armar(sp0, portadaCuadroSharpei, 'sharpei', (i) => portadaOsc(i, PORTADA_N) > 0.2) };
 }
 // ---------------------------------------------------------------
 //  Capas de la escena: qué rectángulo ocupa cada una y cómo se dibuja.
@@ -766,10 +773,12 @@ function crearPortada(escena) {
   relleno.fillStyle(0x0a0f26, 1).fillRect(0, 0, w, h);
   relleno.fillStyle(0x262a3f, 1).fillRect(0, oy + PORTADA_SUELO * E, w, h);
 
+  const aPantalla = (x, y) => ({ x: ox + x * E, y: oy + y * E });
+  const ambiente = portadaAmbiente(escena, aPantalla, E); // v0.73 (src/portada_noche.js)
   const capas = [];
   let perros = null;
   PORTADA_CAPAS.forEach((def) => {
-    if (def.nombre === 'perros') { perros = crearPerrosPortada(escena, ox, oy, E); return; }
+    if (def.nombre === 'perros') { ambiente.atras(); perros = crearPerrosPortada(escena, ox, oy, E); return; }
     const [x0, y0, cw, ch] = def.r;
     const key = 'portada_hd_' + def.nombre;
     const tex = escena.textures.exists(key) ? escena.textures.get(key) : escena.textures.createCanvas(key, cw, ch);
@@ -797,8 +806,8 @@ function crearPortada(escena) {
   const op0 = portadaOpciones(0);
   capas.forEach((c) => c.dibujar(0, op0));
   perros.mostrar(0);
+  ambiente.adelante([[122, 112, -1], [186, 104, -1]]);
 
-  const aPantalla = (x, y) => ({ x: ox + x * E, y: oy + y * E });
   const rect = (r) => ({
     x: ox + (r.x0 + r.w / 2) * E, y: oy + (r.y0 + r.h) * E, displayWidth: r.w * E, displayHeight: r.h * E
   });
@@ -809,8 +818,9 @@ function crearPortada(escena) {
     chow: rect(perros.datos.chow),
     sharpei: rect(perros.datos.sharpei),
     ultimo: 0,
-    actualizar(tiempo) {
+    actualizar(tiempo, delta) {
       if (!P.ANIMACION_ACTIVA) return;
+      ambiente.actualizar(tiempo, Math.min(60, delta || 16));
       const n = Math.floor(tiempo / (1000 / Math.max(1, P.FPS)));
       if (n === this.ultimo) return;               // mismo cuadro: nada que hacer
       this.ultimo = n;
@@ -847,7 +857,9 @@ function crearPerrosPortada(escena, ox, oy, E) {
       tex.context.putImageData(img, 0, 0);
       tex.refresh();
     }
-    return escena.add.image(ox + r.x0 * E, oy + r.y0 * E, key, 0).setOrigin(0, 0).setScale(E);
+    // v0.73: su reflejo en la calle mojada, debajo de las patas
+    const reflejo = escena.add.image(ox + r.x0 * E, oy + (r.y0 + r.h) * E, key, 0).setOrigin(0, 0).setFlipY(true).setScale(E).setAlpha(0.3).setTint(0x9a8ad0);
+    return { perro: escena.add.image(ox + r.x0 * E, oy + r.y0 * E, key, 0).setOrigin(0, 0).setScale(E), reflejo };
   });
   return {
     datos,
@@ -855,7 +867,7 @@ function crearPerrosPortada(escena, ox, oy, E) {
     mostrar(i) {
       if (i === this.actual) return;
       this.actual = i;
-      sprites.forEach((s) => s.setFrame(i));
+      sprites.forEach((s) => { s.perro.setFrame(i); s.reflejo.setFrame(i); });
     }
   };
 }

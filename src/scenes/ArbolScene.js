@@ -6,14 +6,12 @@
 //  margenExtra, avisoBreve y modoTactil, de src/tactil.js)
 //
 // Abajo de las ramas está "Colmillos afilados" (v0.22): mejora general para todas
-// las razas, por niveles (▼ desde la última mejora de una rama para elegirla).
+// las razas, por niveles (↓ desde la última rama para elegirla).
 //
-// Teclado: ◄ ► rama · ▲ ▼ mejora · Q / E (o 1 a 6) raza · Enter o Espacio comprar
+// Teclado: ← → mejora · ↑ ↓ rama · Q / E (o 1 a 6) raza · Enter o Espacio comprar
 //          R reiniciar el árbol de la raza · Esc o G volver
 
-const ARBOL_COMPRADO = 0xffd54f;   // borde de las mejoras compradas
-const ARBOL_BLOQUEADO = 0x55556a;  // borde de las mejoras bloqueadas
-const ARBOL_COLMILLOS = 0xe0e0e0;  // color de Colmillos afilados (mejora general)
+const ARBOL_BLOQUEADO = 0x39437a;  // borde de las mejoras bloqueadas
 
 class ArbolScene extends Phaser.Scene {
   constructor() {
@@ -26,6 +24,11 @@ class ArbolScene extends Phaser.Scene {
   }
 
   create() {
+    fondoNoche(this, 'barrio', 0.3);
+    crearSprites(this);
+    crearTexturasObjetos(this);
+    this.perro = null;
+    this.perroRaza = null;
     this.e = margenExtra(); // en celular, todo se aleja un poco más de los bordes (0 en PC)
     this.capa = [];
     this.capaConfirmar = [];
@@ -98,15 +101,16 @@ class ArbolScene extends Phaser.Scene {
     this.dibujar();
   }
 
+  // ← → mejora, ↑ ↓ rama (v0.73). Debajo de la última rama está Colmillos afilados
   moverSeleccion(dx, dy) {
+    const n = this.ramas().length;
     if (this.selGeneral) {
-      // Desde Colmillos afilados: ▲ vuelve a la última mejora de la rama
-      if (dy < 0) { this.selGeneral = false; this.selNodo = ARBOL_NODOS - 1; this.dibujar(); }
+      if (dy < 0) { this.selGeneral = false; this.selRama = n - 1; this.dibujar(); }
       return;
     }
-    if (dy > 0 && this.selNodo === ARBOL_NODOS - 1) { this.selGeneral = true; this.dibujar(); return; }
-    this.selRama = (this.selRama + dx + this.ramas().length) % this.ramas().length;
-    this.selNodo = Phaser.Math.Clamp(this.selNodo + dy, 0, ARBOL_NODOS - 1);
+    if (dy > 0 && this.selRama === n - 1) { this.selGeneral = true; this.dibujar(); return; }
+    this.selRama = Phaser.Math.Clamp(this.selRama + dy, 0, n - 1);
+    this.selNodo = Phaser.Math.Clamp(this.selNodo + dx, 0, ARBOL_NODOS - 1);
     this.dibujar();
   }
 
@@ -131,7 +135,7 @@ class ArbolScene extends Phaser.Scene {
     const i = this.selNodo;
     const estado = estadoNodo(razaId, rama.id, i);
     const w = this.scale.width;
-    const aviso = (texto) => avisoBreve(this, w / 2, this.scale.height / 2, texto);
+    const aviso = (texto) => avisoBreve(this, w / 2 + 70, 50, texto);
     if (estado === 'comprado') { aviso('Ya tienes esta mejora'); return; }
     if (estado === 'bloqueado') { aviso('Primero compra "' + rama.nodos[nivelRama(razaId, rama.id)].nombre + '"'); return; }
     const costo = costoNodo(i);
@@ -146,7 +150,7 @@ class ArbolScene extends Phaser.Scene {
 
   // Colmillos afilados (mejora general)
   comprarGeneral() {
-    const aviso = (texto) => avisoBreve(this, this.scale.width / 2, this.scale.height / 2, texto);
+    const aviso = (texto) => avisoBreve(this, this.scale.width / 2 + 70, 50, texto);
     const costo = costoColmillos();
     if (costo === null) { aviso('Colmillos afilados ya está al máximo'); return; }
     const tienes = huesitosGuardados();
@@ -173,301 +177,152 @@ class ArbolScene extends Phaser.Scene {
       return obj;
     };
 
-    // Arriba: huesitos, título y ayuda de teclas
-    texto(14 + e, 12 + e / 2, 'Huesitos: ' + huesitosGuardados(), 18, '#f2d64b', { fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 });
-    texto(w / 2, 26 + e / 2, 'Árbol de habilidades', 28, '#ffe082', { fontStyle: 'bold' }).setOrigin(0.5);
-    if (!tactil) {
-      texto(w - 14 - e, 12 + e / 2, '◄ ► ▲ ▼ elegir · Q / E raza\nEnter comprar · R reiniciar', 12, '#9e9e9e', { align: 'right' }).setOrigin(1, 0);
+    const x0 = 34 + e;
+    capa.push(tituloNoche(this, x0, 18 + e / 2, 'Mejora a tu perro', 27));
+    const total = texto(w - 34 - e, 24 + e / 2, String(huesitosGuardados()), 21, '#ffffff').setOrigin(1, 0);
+    capa.push(this.add.image(total.x - total.width - 24, 37 + e / 2, 'hueso', 0).setScale(2.4));
+
+    // Izquierda: el perro y cuántas mejoras lleva
+    if (this.perroRaza !== raza.id) {
+      if (this.perro) this.perro.destruir();
+      this.perro = perroGrande(this, 126 + e, 292, raza.id, 4);
+      this.perroRaza = raza.id;
     }
+    capa.push(tituloNoche(this, 126 + e, 304, raza.nombre, 19).setOrigin(0.5, 0));
+    texto(126 + e, 332, mejorasCompradas(raza.id) + ' de ' + ramasDeRaza(raza.id).length * ARBOL_NODOS + ' mejoras', 15, NOCHE_UI.suave).setOrigin(0.5, 0);
+    capa.push(...botonNoche(this, 92 + e, 384, 56, 42, '<', false, () => this.cambiarRaza(-1), 18).objetos);
+    capa.push(...botonNoche(this, 160 + e, 384, 56, 42, '>', false, () => this.cambiarRaza(1), 18).objetos);
 
-    // Pestañas de raza
-    // v0.35: con 5 razas las pestañas se achican si no caben (v0.36: con 6, la letra también)
-    const sepP = Math.min(176, (w - 2 * (14 + e)) / Math.max(1, this.razas.length));
-    const anchoP = sepP - 8;
-    const yP = 70 + e / 2;
-    const inicioP = w / 2 - ((this.razas.length - 1) * sepP) / 2;
-    this.razas.forEach((r, i) => {
-      const cx = inicioP + i * sepP;
-      const elegida = i === this.razaIndice;
-      const g = this.add.graphics();
-      marcoPixel(g, cx - anchoP / 2, yP - 17, anchoP, 34, elegida ? PAUSA_DORADO : 0x6d6a8a, elegida ? 0x4a3a12 : 0x2b2940);
-      capa.push(g);
-      const etiqueta = (tactil ? '' : (i + 1) + '. ') + r.nombre + '  ' + mejorasCompradas(r.id) + '/' + ramasDeRaza(r.id).length * ARBOL_NODOS;
-      texto(cx, yP, etiqueta, sepP < 160 ? 14 : 15, elegida ? '#ffe082' : '#cfd8dc', { fontStyle: elegida ? 'bold' : 'normal' }).setOrigin(0.5);
-      const zona = this.add.zone(cx, yP, anchoP, 34).setInteractive({ useHandCursor: true });
-      zona.on('pointerdown', () => { if (i !== this.razaIndice) this.cambiarRaza(i - this.razaIndice); });
-      capa.push(zona);
-    });
+    // Centro: una rama por fila
+    this.ramas().forEach((rama, r) => this.dibujarRama(rama, r, 262 + e, 126 + e / 2 + r * 114, 104));
+    this.dibujarGeneral(232 + e, 456, 440, 42);
 
-    // Las 3 ramas en columnas
-    const izquierda = 20 + e;
-    const anchoCol = 200;
-    const arriba = 152 + e / 2;
-    const paso = 78;
-    this.ramas().forEach((rama, r) => this.dibujarRama(rama, r, izquierda + r * anchoCol, anchoCol, arriba, paso));
+    // Derecha: la mejora elegida
+    const px = 700 + e / 2;
+    if (this.selGeneral) this.dibujarPanelGeneral(px, 74 + e / 2, w - 34 - e - px, 403 - e / 2);
+    else this.dibujarPanel(px, 74 + e / 2, w - 34 - e - px, 403 - e / 2);
 
-    // Colmillos afilados (mejora general), debajo de las ramas
-    const yGeneral = arriba + ARBOL_NODOS * paso - 4;
-    this.dibujarGeneral(izquierda, yGeneral, this.ramas().length * anchoCol - 8, 56);
-
-    // Panel con la mejora elegida
-    const px = izquierda + this.ramas().length * anchoCol + 8;
-    const yPanel = 96 + e / 2;
-    const altoPanel = h - 60 - e - yPanel;
-    if (this.selGeneral) this.dibujarPanelGeneral(px, yPanel, w - 16 - e - px, altoPanel);
-    else this.dibujarPanel(px, yPanel, w - 16 - e - px, altoPanel);
-
-    // Botones de abajo
-    const yb = h - 26 - e / 2;
-    capa.push(...botonPantalla(this, w / 2 - 175, yb, 300, 34, tactil ? 'Volver' : 'Volver (Esc / G)', 0xffd54f,
-      () => this.scene.start('MenuScene')));
-    capa.push(...botonPantalla(this, w / 2 + 175, yb, 330, 34, 'Reiniciar árbol de ' + raza.nombre + (tactil ? '' : ' (R)'), 0xef5350,
-      () => this.abrirConfirmar(), 15));
+    capa.push(...botonNoche(this, w - 34 - e - 95, h - 30 - e / 2, 190, 34, 'Reiniciar mejoras', false, () => this.abrirConfirmar(), 12).objetos);
+    if (tactil) capa.push(...botonNoche(this, x0 + 70, h - 38 - e / 2, 140, 40, 'Volver', false, () => this.scene.start('MenuScene'), 14).objetos);
+    capa.push(...leyendaTeclas(this, [['← → ↑ ↓', 'Elegir'], ['Enter', 'Comprar'], ['Q E', 'Cambiar perro'], ['Esc', 'Volver']]));
   }
 
-  // Una rama: nombre arriba y sus 4 mejoras de arriba hacia abajo
-  dibujarRama(rama, r, x0, ancho, arriba, paso) {
+  // Rombo de una mejora
+  rombo(g, cx, cy, r, color) {
+    g.fillStyle(color, 1).fillPoints([{ x: cx, y: cy - r }, { x: cx + r, y: cy }, { x: cx, y: cy + r }, { x: cx - r, y: cy }], true);
+  }
+
+  // Una rama: su nombre y sus 4 mejoras de izquierda a derecha
+  dibujarRama(rama, r, x0, cy, paso) {
     const capa = this.capa;
     const razaId = this.raza().id;
     const nivel = nivelRama(razaId, rama.id);
-    const cx = x0 + 34;   // centro de los cuadros
-    const lado = 52;
-    const colorTexto = colorTextoCol(rama.color);
-
-    const titulo = this.add.text(x0 + ancho / 2 - 6, arriba - 46, rama.nombre + '  ' + nivel + '/' + ARBOL_NODOS, {
-      fontFamily: FUENTE, fontSize: '17px', color: colorTexto, fontStyle: 'bold'
-    }).setOrigin(0.5);
-    capa.push(titulo);
-
+    const radio = 29;
+    capa.push(tituloNoche(this, x0 - 30, cy - 52, rama.nombre, 14).setColor(colorTextoCol(rama.color)).setShadow(0, 2, '#0b0d20', 0));
     const g = this.add.graphics();
     capa.push(g);
-
-    // Líneas que unen las mejoras (doradas si la de abajo ya está comprada)
     for (let i = 0; i < ARBOL_NODOS - 1; i++) {
-      const y1 = arriba + i * paso + lado / 2;
-      const y2 = arriba + (i + 1) * paso - lado / 2;
-      g.fillStyle(i + 1 < nivel ? ARBOL_COMPRADO : i + 1 === nivel ? rama.color : ARBOL_BLOQUEADO, 1);
-      g.fillRect(cx - 3, y1, 6, y2 - y1);
+      g.fillStyle(i + 1 < nivel ? rama.color : ARBOL_BLOQUEADO, 1).fillRect(x0 + i * paso + radio, cy - 3, paso - radio * 2, 6);
     }
-
     for (let i = 0; i < ARBOL_NODOS; i++) {
-      const cy = arriba + i * paso;
+      const cx = x0 + i * paso;
       const estado = estadoNodo(razaId, rama.id, i);
-      const especial = i === ARBOL_NODOS - 1;
       const elegido = !this.selGeneral && r === this.selRama && i === this.selNodo;
-
-      // Cuadro del nodo
-      const borde = estado === 'comprado' ? ARBOL_COMPRADO : estado === 'disponible' ? rama.color : ARBOL_BLOQUEADO;
-      const fondo = estado === 'comprado' ? 0x4a3a12 : estado === 'disponible' ? 0x2b2940 : 0x1d1b2e;
-      marcoPixel(g, cx - lado / 2, cy - lado / 2, lado, lado, borde, fondo);
-      const colorIcono = estado === 'bloqueado' ? 0x77778a : estado === 'comprado' ? 0xffffff : rama.color;
-      dibujarIconoArbol(g, cx - 16, cy - 16, rama.icono, 4, colorIcono, estado === 'bloqueado' ? 0.5 : 1);
-      if (estado === 'bloqueado') dibujarIconoArbol(g, cx + 10, cy + 8, 'candado', 2, 0xb0bec5);
-      if (especial) dibujarIconoArbol(g, cx + 12, cy - 26, 'estrella', 2, estado === 'comprado' ? ARBOL_COMPRADO : 0xb0bec5);
-
-      // Marco blanco parpadeante en la mejora elegida
       if (elegido) {
         const cursor = this.add.graphics();
-        cursor.lineStyle(3, 0xffffff, 1);
-        cursor.strokeRect(x0 + 2, cy - lado / 2 - 6, ancho - 10, lado + 12);
-        this.tweens.add({ targets: cursor, alpha: 0.35, duration: 450, yoyo: true, repeat: -1 });
+        this.rombo(cursor, cx, cy, radio + 6, 0xffffff);
+        this.tweens.add({ targets: cursor, alpha: 0.4, duration: 450, yoyo: true, repeat: -1 });
         capa.push(cursor);
       }
-
-      // Nombre y costo al lado
-      const tx = cx + lado / 2 + 10;
-      const anchoTexto = x0 + ancho - 10 - tx;
-      const nombre = this.add.text(tx, cy - 22, rama.nodos[i].nombre, {
-        fontFamily: FUENTE, fontSize: '13px', fontStyle: 'bold', wordWrap: { width: anchoTexto },
-        color: estado === 'bloqueado' ? '#8a8a99' : '#ffffff'
-      });
-      capa.push(nombre);
-      let detalle;
-      let colorDetalle;
-      if (estado === 'comprado') { detalle = '✔ Comprada'; colorDetalle = '#ffd54f'; }
-      else {
-        const costo = costoNodo(i);
-        detalle = costo + ' huesitos';
-        colorDetalle = estado === 'bloqueado' ? '#6d6d80' : huesitosGuardados() >= costo ? '#9ccc65' : '#ef9a9a';
-      }
-      capa.push(this.add.text(tx, Math.max(cy + 6, nombre.y + nombre.height + 2), detalle, {
-        fontFamily: FUENTE, fontSize: '12px', color: colorDetalle
-      }));
-
-      // Tocar la fila entera elige la mejora
-      const zona = this.add.zone(x0 + ancho / 2 - 4, cy, ancho - 8, paso - 4).setInteractive({ useHandCursor: true });
+      // comprada: llena; disponible: borde de color; bloqueada: apagada
+      const d = this.add.graphics();
+      capa.push(d);
+      this.rombo(d, cx, cy, radio + 2, NOCHE_UI.tinta);
+      this.rombo(d, cx, cy, radio - 1, estado === 'bloqueado' ? 0x2a3162 : rama.color);
+      if (estado !== 'comprado') this.rombo(d, cx, cy, radio - 5, 0x141935);
+      const icono = i === ARBOL_NODOS - 1 ? 'estrella' : rama.icono; // la última es la especial
+      dibujarIconoArbol(d, cx - 12, cy - 12, estado === 'bloqueado' ? 'candado' : icono, 3,
+        estado === 'comprado' ? 0x1a1230 : estado === 'disponible' ? rama.color : 0x4a568f);
+      capa.push(this.add.text(cx, cy + 33, rama.nodos[i].nombre, {
+        fontFamily: FUENTE, fontSize: '13px', color: estado === 'bloqueado' ? '#8f99cc' : NOCHE_UI.texto, align: 'center', lineSpacing: -5, wordWrap: { width: paso - 4 },
+        stroke: '#0b0d20', strokeThickness: 3
+      }).setOrigin(0.5, 0));
+      const zona = this.add.zone(cx, cy + 10, paso - 4, 92).setInteractive({ useHandCursor: true });
       zona.on('pointerdown', () => this.seleccionar(r, i));
       capa.push(zona);
     }
   }
 
-  // Fila de Colmillos afilados: ícono, nombre, un cuadrito por nivel y el costo del siguiente
+  // Colmillos afilados (mejora para todos los perros): un cuadrito por nivel
   dibujarGeneral(x, cy, ancho, alto) {
     const capa = this.capa;
     const nivel = nivelColmillos();
     const total = nivelesColmillos();
-    const costo = costoColmillos();
     const g = this.add.graphics();
     capa.push(g);
-    marcoPixel(g, x, cy - alto / 2, ancho, alto, nivel >= total ? ARBOL_COMPRADO : ARBOL_COLMILLOS, 0x23213a);
-    dibujarIconoArbol(g, x + 12, cy - 16, 'mordida', 4, nivel > 0 ? 0xffffff : ARBOL_COLMILLOS);
-    capa.push(this.add.text(x + 54, cy - 20, 'Colmillos afilados', {
-      fontFamily: FUENTE, fontSize: '15px', color: '#ffffff', fontStyle: 'bold'
-    }));
-    capa.push(this.add.text(x + 54, cy + 2, 'Todas las razas · +' + Math.round((CONFIG.ARBOL.COLMILLOS_DANIO_POR_NIVEL || 0) * 100) + '% de daño por nivel', {
-      fontFamily: FUENTE, fontSize: '12px', color: '#cfd8dc'
-    }));
-    // Un cuadrito por nivel (dorado = comprado)
-    const lado = 18;
-    const x0 = x + ancho - 150 - total * (lado + 6);
-    for (let i = 0; i < total; i++) {
-      marcoPixel(g, x0 + i * (lado + 6), cy - lado / 2 - 8, lado, lado, i < nivel ? ARBOL_COMPRADO : ARBOL_BLOQUEADO, i < nivel ? 0x4a3a12 : 0x1d1b2e);
-    }
-    capa.push(this.add.text(x0, cy + 6, 'Nivel ' + nivel + ' / ' + total, { fontFamily: FUENTE, fontSize: '12px', color: '#ffd54f' }));
-    const detalle = costo === null ? '✔ Al máximo' : 'Siguiente: ' + costo + ' huesitos';
-    const colorDetalle = costo === null ? '#ffd54f' : huesitosGuardados() >= costo ? '#9ccc65' : '#ef9a9a';
-    capa.push(this.add.text(x + ancho - 12, cy, detalle, {
-      fontFamily: FUENTE, fontSize: '13px', color: colorDetalle, fontStyle: 'bold', align: 'right', wordWrap: { width: 130 }
-    }).setOrigin(1, 0.5));
-    if (this.selGeneral) {
-      const cursor = this.add.graphics();
-      cursor.lineStyle(3, 0xffffff, 1);
-      cursor.strokeRect(x - 4, cy - alto / 2 - 4, ancho + 8, alto + 8);
-      this.tweens.add({ targets: cursor, alpha: 0.35, duration: 450, yoyo: true, repeat: -1 });
-      capa.push(cursor);
-    }
-    const zona = this.add.zone(x + ancho / 2, cy, ancho, alto).setInteractive({ useHandCursor: true });
+    panelNoche(g, x, cy - alto / 2, ancho, alto, this.selGeneral);
+    dibujarIconoArbol(g, x + 12, cy - 12, 'mordida', 3, 0xffffff);
+    capa.push(this.add.text(x + 48, cy, 'Colmillos afilados, para todos', { fontFamily: FUENTE, fontSize: '15px', color: NOCHE_UI.texto }).setOrigin(0, 0.5));
+    for (let i = 0; i < total; i++) g.fillStyle(i < nivel ? NOCHE_UI.ambar : 0x333b68, 1).fillRect(x + ancho - 14 - (total - i) * 22, cy - 8, 17, 17);
+    const zona = this.add.zone(x + ancho / 2, cy, ancho, alto + 6).setInteractive({ useHandCursor: true });
     zona.on('pointerdown', () => this.seleccionarGeneral());
     capa.push(zona);
   }
 
-  // Panel de la derecha cuando está elegido Colmillos afilados
-  dibujarPanelGeneral(x, y, ancho, alto) {
+  // Panel de la derecha (v0.73): nombre, qué hace, costo y botón Comprar
+  dibujarDetalle(x, y, ancho, alto, d) {
     const capa = this.capa;
+    const anchoTexto = ancho - 28;
+    const texto = (yy, t, tam, color) => {
+      const o = this.add.text(x + 14, yy, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, lineSpacing: -2, wordWrap: { width: anchoTexto } });
+      capa.push(o);
+      return o;
+    };
+    const g = this.add.graphics();
+    panelNoche(g, x, y, ancho, alto, true, 0.95);
+    capa.push(g);
+    const nombre = tituloNoche(this, x + 14, y + 14, d.nombre, 17).setColor(d.color).setWordWrapWidth(anchoTexto).setShadow(0, 2, '#0b0d20', 0);
+    capa.push(nombre);
+    const sub = texto(nombre.y + nombre.height + 6, d.sub, 13, NOCHE_UI.suave);
+    texto(sub.y + sub.height + 10, d.efecto, 15, NOCHE_UI.texto);
+    const ye = y + alto - 146;
+    if (d.costo === null) texto(ye + 22, d.tengo, 17, NOCHE_UI.titulo);
+    else {
+      const queda = huesitosGuardados() - d.costo;
+      texto(ye, 'Cuesta', 14, NOCHE_UI.suave);
+      texto(ye + 14, String(d.costo), 24, '#ffffff');
+      texto(ye + 46, d.falta || (queda >= 0 ? 'Te quedarían ' + queda : 'Te faltan ' + -queda), 14, !d.falta && queda >= 0 ? NOCHE_UI.suave : '#ff9a8a');
+    }
+    // Aunque no se pueda, al tocarlo comprar() explica por qué
+    const b = botonNoche(this, x + ancho / 2, y + alto - 36, ancho - 28, 46, d.costo === null ? 'Ya la tienes' : 'Comprar', d.puede, () => this.comprar(), 17);
+    capa.push(...b.objetos);
+  }
+
+  dibujarPanelGeneral(x, y, ancho, alto) {
     const nivel = nivelColmillos();
     const total = nivelesColmillos();
     const costo = costoColmillos();
-    const alcanza = costo !== null && huesitosGuardados() >= costo;
-    const texto = (tx, ty, t, tam, color, extra) => {
-      const obj = this.add.text(tx, ty, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, ...extra });
-      capa.push(obj);
-      return obj;
-    };
-    const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, ARBOL_COLMILLOS, 0x1d1b2e);
-    g.fillStyle(0x000000, 0.4);
-    g.fillRect(x + 14, y + 14, 52, 52);
-    dibujarIconoArbol(g, x + 20, y + 20, 'mordida', 5, ARBOL_COLMILLOS);
-    capa.push(g);
-    texto(x + 76, y + 16, 'Mejora general', 14, '#e0e0e0', { fontStyle: 'bold' });
-    texto(x + 76, y + 36, 'Nivel ' + nivel + ' de ' + total + ' · todas las razas', 13, '#cfd8dc');
-    const anchoTexto = ancho - 28;
-    const nombre = texto(x + 14, y + 78, 'Colmillos afilados', 20, '#ffffff', { fontStyle: 'bold' });
     const por = Math.round((CONFIG.ARBOL.COLMILLOS_DANIO_POR_NIVEL || 0) * 100);
-    const efecto = texto(x + 14, nombre.y + nombre.height + 8,
-      '+' + por + '% de daño en todos tus ataques por nivel (máximo ' + total + ' niveles: +' + por * total + '%).\n' +
-      'Ahora: +' + Math.round(bonusColmillos() * 100) + '%. Sirve para todas las razas y no se quita al reiniciar el árbol de una raza.',
-      14, '#e0e0e0', { wordWrap: { width: anchoTexto }, lineSpacing: 3 });
-    const yEstado = Math.max(efecto.y + efecto.height + 14, y + alto - 120);
-    if (costo === null) {
-      texto(x + 14, yEstado, '✔ Al máximo', 16, '#ffd54f', { fontStyle: 'bold' });
-    } else {
-      texto(x + 14, yEstado, 'Nivel ' + (nivel + 1) + ': ' + costo + ' huesitos', 16, alcanza ? '#9ccc65' : '#ef9a9a', { fontStyle: 'bold' });
-      if (!alcanza) texto(x + 14, yEstado + 22, 'Te faltan ' + (costo - huesitosGuardados()) + ' huesitos', 13, '#b0bec5');
-    }
-    const bx = x + ancho / 2;
-    const by = y + alto - 34;
-    const anchoB = ancho - 28;
-    const altoB = 40;
-    const bg = this.add.graphics();
-    const pintar = (encima) => {
-      bg.clear();
-      if (alcanza) marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, encima ? 0xffffff : 0x9ccc65, encima ? 0x3d5a2a : 0x26381c);
-      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x232232);
-    };
-    pintar(false);
-    capa.push(bg);
-    const etiqueta = costo === null ? 'Al máximo' : 'Comprar nivel ' + (nivel + 1) + (modoTactil() ? '' : ' (Enter)');
-    texto(bx, by, etiqueta, 17, alcanza ? '#c5e1a5' : '#77778a', { fontStyle: 'bold' }).setOrigin(0.5);
-    const zona = this.add.zone(bx, by, anchoB, altoB).setInteractive({ useHandCursor: alcanza });
-    zona.on('pointerover', () => pintar(true));
-    zona.on('pointerout', () => pintar(false));
-    zona.on('pointerdown', () => this.comprar());
-    capa.push(zona);
+    this.dibujarDetalle(x, y, ancho, alto, {
+      nombre: 'Colmillos afilados', color: NOCHE_UI.titulo, sub: 'Nivel ' + nivel + ' de ' + total + ', para todos los perros',
+      efecto: '+' + por + '% de daño en todos tus ataques por nivel.\nAhora: +' + Math.round(bonusColmillos() * 100) + '%.\nNo se pierde al reiniciar las mejoras de un perro.',
+      costo, tengo: 'Al máximo', puede: costo !== null && huesitosGuardados() >= costo
+    });
   }
 
-  // Panel de la derecha: nombre, efecto, costo y botón Comprar
   dibujarPanel(x, y, ancho, alto) {
-    const capa = this.capa;
     const razaId = this.raza().id;
     const rama = this.ramas()[this.selRama];
     const i = this.selNodo;
-    const nodo = rama.nodos[i];
     const estado = estadoNodo(razaId, rama.id, i);
-    const especial = i === ARBOL_NODOS - 1;
     const costo = costoNodo(i);
-    const alcanza = huesitosGuardados() >= costo;
-    const texto = (tx, ty, t, tam, color, extra) => {
-      const obj = this.add.text(tx, ty, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, ...extra });
-      capa.push(obj);
-      return obj;
-    };
-
-    const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, especial ? ARBOL_COMPRADO : rama.color, 0x1d1b2e);
-    capa.push(g);
-
-    // Ícono grande y rama
-    const ig = this.add.graphics();
-    ig.fillStyle(0x000000, 0.4);
-    ig.fillRect(x + 14, y + 14, 52, 52);
-    dibujarIconoArbol(ig, x + 20, y + 20, rama.icono, 5, estado === 'bloqueado' ? 0x77778a : rama.color);
-    capa.push(ig);
-    texto(x + 76, y + 16, this.raza().nombre + ' · ' + rama.nombre, 14, colorTextoCol(rama.color), { fontStyle: 'bold' });
-    texto(x + 76, y + 36, especial ? '★ Habilidad especial' : 'Mejora ' + (i + 1) + ' de ' + ARBOL_NODOS, 13,
-      especial ? '#ffd54f' : '#cfd8dc', { fontStyle: especial ? 'bold' : 'normal' });
-
-    const anchoTexto = ancho - 28;
-    const nombre = texto(x + 14, y + 78, nodo.nombre, 20, '#ffffff', { fontStyle: 'bold', wordWrap: { width: anchoTexto } });
-    const efecto = texto(x + 14, nombre.y + nombre.height + 8, textoNodo(razaId, rama.id, i), 14, '#e0e0e0',
-      { wordWrap: { width: anchoTexto }, lineSpacing: 3 });
-
-    // Estado y costo
-    let yEstado = Math.max(efecto.y + efecto.height + 14, y + alto - 120);
-    if (estado === 'comprado') {
-      texto(x + 14, yEstado, '✔ Ya la tienes', 16, '#ffd54f', { fontStyle: 'bold' });
-    } else {
-      texto(x + 14, yEstado, 'Costo: ' + costo + ' huesitos', 16, alcanza ? '#9ccc65' : '#ef9a9a', { fontStyle: 'bold' });
-      yEstado += 22;
-      if (estado === 'bloqueado') {
-        texto(x + 14, yEstado, 'Primero compra "' + rama.nodos[nivelRama(razaId, rama.id)].nombre + '"', 13, '#b0bec5',
-          { wordWrap: { width: anchoTexto } });
-      } else if (!alcanza) {
-        texto(x + 14, yEstado, 'Te faltan ' + (costo - huesitosGuardados()) + ' huesitos', 13, '#b0bec5');
-      }
-    }
-
-    // Botón Comprar (gris si no se puede)
-    const puede = estado === 'disponible' && alcanza;
-    const bx = x + ancho / 2;
-    const by = y + alto - 34;
-    const anchoB = ancho - 28;
-    const altoB = 40;
-    const bg = this.add.graphics();
-    const pintar = (encima) => {
-      bg.clear();
-      if (puede) marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, encima ? 0xffffff : 0x9ccc65, encima ? 0x3d5a2a : 0x26381c);
-      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x232232);
-    };
-    pintar(false);
-    capa.push(bg);
-    const etiqueta = estado === 'comprado' ? 'Comprada' : 'Comprar' + (modoTactil() ? '' : ' (Enter)');
-    texto(bx, by, etiqueta, 17, puede ? '#c5e1a5' : '#77778a', { fontStyle: 'bold' }).setOrigin(0.5);
-    const zona = this.add.zone(bx, by, anchoB, altoB).setInteractive({ useHandCursor: puede });
-    zona.on('pointerover', () => pintar(true));
-    zona.on('pointerout', () => pintar(false));
-    zona.on('pointerdown', () => this.comprar()); // si no se puede, comprar() explica por qué
-    capa.push(zona);
+    this.dibujarDetalle(x, y, ancho, alto, {
+      nombre: rama.nodos[i].nombre, color: colorTextoCol(rama.color),
+      sub: i === ARBOL_NODOS - 1 ? 'Habilidad especial de ' + rama.nombre : rama.nombre + ', mejora ' + (i + 1) + ' de ' + ARBOL_NODOS,
+      efecto: textoNodo(razaId, rama.id, i), costo: estado === 'comprado' ? null : costo, tengo: 'Ya la tienes',
+      falta: estado === 'bloqueado' ? 'Primero: ' + rama.nodos[nivelRama(razaId, rama.id)].nombre : '',
+      puede: estado === 'disponible' && huesitosGuardados() >= costo
+    });
   }
 
   // ---------------- Reiniciar el árbol de la raza (pide confirmar) ----------------
@@ -479,7 +334,7 @@ class ArbolScene extends Phaser.Scene {
     const h = this.scale.height;
     const gastado = gastadoEnRaza(raza.id);
     if (mejorasCompradas(raza.id) === 0 && gastado === 0) {
-      avisoBreve(this, w / 2, h / 2, raza.nombre + ' todavía no tiene mejoras');
+      avisoBreve(this, w / 2 + 70, 50, raza.nombre + ' todavía no tiene mejoras');
       return;
     }
     const devolucion = CONFIG.ARBOL.DEVOLUCION === undefined ? 1 : CONFIG.ARBOL.DEVOLUCION;
@@ -502,7 +357,7 @@ class ArbolScene extends Phaser.Scene {
       }).setOrigin(0.5));
     capa.push(...botonPantalla(this, w / 2 - 125, h / 2 + 58, 210, 38, tactil ? 'Sí, reiniciar' : 'Sí, reiniciar (Enter)', 0xef5350,
       () => this.confirmarReinicio(), 15));
-    capa.push(...botonPantalla(this, w / 2 + 125, h / 2 + 58, 210, 38, tactil ? 'Cancelar' : 'Cancelar (Esc)', 0xffd54f,
+    capa.push(...botonPantalla(this, w / 2 + 125, h / 2 + 58, 210, 38, tactil ? 'Cancelar' : 'Cancelar (Esc)', 0xffb356,
       () => this.cerrarConfirmar(), 15));
   }
 
@@ -512,7 +367,7 @@ class ArbolScene extends Phaser.Scene {
     this.cerrarConfirmar();
     this.elegirPrimerNodo();
     this.dibujar();
-    avisoBreve(this, this.scale.width / 2, this.scale.height / 2, 'Árbol de ' + raza.nombre + ' reiniciado: +' + devuelto + ' huesitos');
+    avisoBreve(this, this.scale.width / 2 + 70, 50, 'Árbol de ' + raza.nombre + ' reiniciado: +' + devuelto + ' huesitos');
   }
 
   cerrarConfirmar() {

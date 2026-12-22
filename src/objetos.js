@@ -227,11 +227,11 @@ function crearTexturasObjetos(escena) {
   Object.keys(SPRITES_OBJETOS).forEach((clave) => {
     if (!escena.textures.exists(clave)) crearTexturaPixel(escena, clave, SPRITES_OBJETOS[clave]);
   });
-  texturaBrillo(escena);
+  texturaBrilloObjeto(escena);
 }
 
 // Brillo redondo pixelado (blanco: se pinta del color de la rareza)
-function texturaBrillo(escena) {
+function texturaBrilloObjeto(escena) {
   const clave = 'brillo_objeto';
   if (escena.textures.exists(clave)) return clave;
   const r = 12;

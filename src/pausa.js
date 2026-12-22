@@ -1,20 +1,18 @@
 // ===============================================================
 //  MENÚ DE PAUSA (teclas P o Esc)
-//  Panel con 6 pestañas: Stats, Instintos y objetos, Fusiones,
+//  Panel con 7 pestañas: Resumen (v0.73), Stats, Mejoras (instintos y objetos), Fusiones,
 //  Sinergias, Desafíos y Colección (ultra raros). Se cambian con clic
 //  o con las flechas izquierda/derecha.
 //  Mientras está abierto, nada se mueve y el reloj de la noche se detiene.
 //  Lo usa src/scenes/GameScene.js.
 // ===============================================================
 
-const PESTANAS_PAUSA = ['Stats', 'Instintos y objetos', 'Fusiones', 'Sinergias', 'Desafíos', 'Colección'];
+const PESTANAS_PAUSA = ['Resumen', 'Stats', 'Mejoras', 'Fusiones', 'Sinergias', 'Desafíos', 'Colección'];
 
 // Colores del panel (formato 0xRRGGBB)
-const PAUSA_FONDO = 0x1d1b2e;     // fondo del panel
-const PAUSA_BORDE = 0xc8935a;     // borde café claro
-const PAUSA_LUZ = 0x3a3656;       // línea clara de arriba (efecto 8 bits)
-const PAUSA_DORADO = 0xffd54f;    // pestaña elegida y cosas logradas
-const PAUSA_PIXEL = 4;            // tamaño de los "píxeles" del borde
+const PAUSA_FONDO = 0x0f1330;     // fondo del panel
+const PAUSA_BORDE = 0xffb356;     // borde café claro
+const PAUSA_DORADO = 0xffb356;    // pestaña elegida y cosas logradas
 
 // ---------------- Abrir y cerrar ----------------
 
@@ -100,7 +98,7 @@ function dibujarPausa(escena) {
   const pestana = escena.pestanaPausa || 0;
   escena.moverScrollPausa = null;   // solo la pestaña Stats tiene scroll
 
-  capa.push(escena.add.rectangle(w / 2, h / 2, w, h, 0x000000, 0.6));
+  capa.push(escena.add.rectangle(w / 2, h / 2, w, h, NOCHE_UI.tinta, 0.75));
 
   // Marco principal (en celular se aleja un poco más de los bordes: MOVIL.MARGEN_HUD)
   const e = margenExtra();
@@ -113,9 +111,9 @@ function dibujarPausa(escena) {
   marcoPixel(marco, px, py, pw, ph, PAUSA_BORDE, PAUSA_FONDO);
   capa.push(marco);
 
-  capa.push(textoPausa(escena, w / 2, py + 26, 'PAUSA', 28, '#ffe082', true).setOrigin(0.5));
+  capa.push(tituloNoche(escena, px + 22, py + 25, 'Pausa', 26).setOrigin(0, 0.5));
   const ayuda = modoTactil() ? 'Toca una pestaña para cambiar' : '◄ ►  cambiar pestaña   ·   P / Esc: volver a jugar';
-  capa.push(textoPausa(escena, px + pw - 18, py + 26, ayuda, 12, '#9e9e9e')
+  capa.push(textoPausa(escena, px + pw - 18, py + 26, ayuda, 12, '#a9b2dc')
     .setOrigin(1, 0.5));
 
   // Pestañas (se achican si no caben en el panel)
@@ -126,9 +124,9 @@ function dibujarPausa(escena) {
     const cx = inicioP + i * sepP;
     const elegida = i === pestana;
     const g = escena.add.graphics();
-    marcoPixel(g, cx - anchoP / 2, py + 46, anchoP, 30, elegida ? PAUSA_DORADO : 0x6d6a8a, elegida ? 0x4a3a12 : 0x2b2940);
+    marcoPixel(g, cx - anchoP / 2, py + 46, anchoP, 30, elegida ? PAUSA_DORADO : 0x4a568f, elegida ? 0x4a2f14 : 0x1b2148);
     capa.push(g);
-    capa.push(textoPausa(escena, cx, py + 61, nombre, 14, elegida ? '#ffe082' : '#cfd8dc', elegida).setOrigin(0.5));
+    capa.push(textoPausa(escena, cx, py + 61, nombre, 14, elegida ? '#ffc46e' : '#cfd8dc', elegida).setOrigin(0.5));
     const zona = escena.add.zone(cx, py + 61, anchoP, 30).setInteractive({ useHandCursor: true });
     zona.on('pointerdown', () => { if (i !== escena.pestanaPausa) cambiarPestana(escena, i - (escena.pestanaPausa || 0)); });
     capa.push(zona);
@@ -138,20 +136,22 @@ function dibujarPausa(escena) {
   const yb = py + ph - 32;           // centro de los botones de abajo
   const altoBoton = modoTactil() ? 40 : 34;
   const area = { x: px + 26, y: py + 92, ancho: pw - 52, abajo: yb - altoBoton / 2 - P.STATS.ESPACIO_BOTONES };
-  if (pestana === 0) pestanaStats(escena, capa, area);
-  else if (pestana === 1) pestanaInventario(escena, capa, area);
-  else if (pestana === 2) pestanaFusiones(escena, capa, area);
-  else if (pestana === 3) pestanaSinergias(escena, capa, area);
-  else if (pestana === 4) pestanaDesafios(escena, capa, area);
+  if (pestana === 0) pestanaResumen(escena, capa, area);
+  else if (pestana === 1) pestanaStats(escena, capa, area);
+  else if (pestana === 2) pestanaInventario(escena, capa, area);
+  else if (pestana === 3) pestanaFusiones(escena, capa, area);
+  else if (pestana === 4) pestanaSinergias(escena, capa, area);
+  else if (pestana === 5) pestanaDesafios(escena, capa, area);
   else pestanaColeccion(escena, capa, area);
 
   // Botones de abajo
-  botonPausa(escena, capa, w / 2 - 230, yb, 200, 'Continuar', () => cerrarPausa(escena));
-  botonPausa(escena, capa, w / 2, yb, 200, modoTactil() ? 'Reiniciar' : 'Reiniciar (R)', () => {
+  const boton = (cx, ancho, texto, principal, f) => capa.push(...botonNoche(escena, cx, yb, ancho, altoBoton, texto, principal, f, 14).objetos);
+  boton(w / 2 - 235, 230, 'Seguir jugando', true, () => cerrarPausa(escena));
+  boton(w / 2 + 5, 200, modoTactil() ? 'Reiniciar' : 'Reiniciar (R)', false, () => {
     salirDePausa(escena);
     escena.scene.restart(escena.datosReinicio()); // misma raza (o las dos en cooperativo)
   });
-  botonPausa(escena, capa, w / 2 + 230, yb, 200, modoTactil() ? 'Salir al menú' : 'Salir al menú (M)', () => {
+  boton(w / 2 + 230, 200, modoTactil() ? 'Salir al menú' : 'Salir al menú (M)', false, () => {
     salirDePausa(escena);
     escena.scene.start('MenuScene');
   });
@@ -159,20 +159,11 @@ function dibujarPausa(escena) {
   capa.forEach((obj) => obj.setScrollFactor(0).setDepth(4000));
 }
 
-// Recuadro con esquinas recortadas y sombra, estilo 8 bits
+// Recuadro con borde (v0.73: borde fino y contorno oscuro, igual que panelNoche de src/estilo.js)
 function marcoPixel(g, x, y, ancho, alto, colorBorde, colorFondo) {
-  const p = PAUSA_PIXEL;
-  g.fillStyle(0x000000, 0.5);                     // sombra
-  g.fillRect(x + p * 2, y + p * 2, ancho - p, alto - p);
-  g.fillStyle(colorBorde, 1);                     // borde
-  g.fillRect(x + p, y, ancho - p * 2, p);
-  g.fillRect(x + p, y + alto - p, ancho - p * 2, p);
-  g.fillRect(x, y + p, p, alto - p * 2);
-  g.fillRect(x + ancho - p, y + p, p, alto - p * 2);
-  g.fillStyle(colorFondo, 1);                     // fondo
-  g.fillRect(x + p, y + p, ancho - p * 2, alto - p * 2);
-  g.fillStyle(0xffffff, 0.08);                    // línea clara arriba
-  g.fillRect(x + p, y + p, ancho - p * 2, p);
+  g.fillStyle(NOCHE_UI.tinta, 1).fillRect(x - 2, y - 2, ancho + 4, alto + 5);
+  g.fillStyle(colorBorde, 1).fillRect(x, y, ancho, alto);
+  g.fillStyle(colorFondo, 1).fillRect(x + 2, y + 2, ancho - 4, alto - 4);
 }
 
 function textoPausa(escena, x, y, texto, tam, color, negrita, ancho) {
@@ -181,26 +172,10 @@ function textoPausa(escena, x, y, texto, tam, color, negrita, ancho) {
   return escena.add.text(x, y, texto, estilo);
 }
 
-function botonPausa(escena, capa, cx, cy, ancho, texto, alHacerClic) {
-  const alto = modoTactil() ? 40 : 34; // en celular, un poco más alto para el dedo
-  const g = escena.add.graphics();
-  const pintar = (encima) => {
-    g.clear();
-    marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : PAUSA_DORADO, encima ? 0x5a4718 : 0x3a2f14);
-  };
-  pintar(false);
-  const etiqueta = textoPausa(escena, cx, cy, texto, 16, '#ffe082', true).setOrigin(0.5);
-  const zona = escena.add.zone(cx, cy, ancho, alto).setInteractive({ useHandCursor: true });
-  zona.on('pointerover', () => pintar(true));
-  zona.on('pointerout', () => pintar(false));
-  zona.on('pointerdown', alHacerClic);
-  capa.push(g, etiqueta, zona);
-}
-
 // Casilla oscura con un ícono adentro (como las del inventario)
 function casillaIcono(escena, capa, x, y, clave, escala, apagado) {
   const lado = 40;
-  capa.push(escena.add.rectangle(x, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, apagado ? 0x555566 : 0x888899));
+  capa.push(escena.add.rectangle(x, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, apagado ? 0x39437a : 0x4a568f));
   if (clave && escena.textures.exists(clave)) {
     const icono = escena.add.image(x, y, clave, 0).setScale(escala);
     if (apagado) icono.setAlpha(0.3);
@@ -217,6 +192,65 @@ function numeroPausa(n, decimales) {
 
 function nombreInstinto(id) {
   return (INSTINTOS.find((i) => i.id === id) || { nombre: id }).nombre;
+}
+
+// ---------------- Pestaña "Resumen" (v0.73): cómo vas, de un vistazo ----------------
+
+function pestanaResumen(e, capa, area) {
+  const poner = (o) => { capa.push(o); return o; };
+  const g = poner(e.add.graphics());
+  const { x, y, ancho } = area;
+
+  // Tu perro, con vida y experiencia
+  const perro = poner(e.add.image(x + 62, y + 104, claveSpriteRaza(e.razaId) || e.perro.texture.key, 0).setOrigin(0.5, 0.95));
+  perro.setScale(112 / perro.height);
+  const bx = x + 136;
+  const bw = ancho * 0.52 - 136;
+  poner(tituloNoche(e, bx, y + 2, e.textosRaza.nombre + ', nivel ' + e.nivel, 17));
+  barraNoche(g, bx, y + 34, bw, 14, e.vida / e.vidaMax, NOCHE_UI.verde);
+  poner(textoPausa(e, bx, y + 53, Math.round(e.vida) + ' de ' + e.vidaMax + ' de vida', 14, NOCHE_UI.texto));
+  barraNoche(g, bx, y + 82, bw, 8, e.xp / e.xpParaSubir(), NOCHE_UI.xp);
+  poner(textoPausa(e, bx, y + 94, 'Faltan ' + Math.max(0, e.xpParaSubir() - e.xp) + ' huesos para el nivel ' + (e.nivel + 1), 13, NOCHE_UI.suave));
+
+  // Ataques que ya tienes
+  poner(tituloNoche(e, x, y + 132, 'Ataques', 15));
+  const filas = filasAtaquesStats(e).filter((f) => !f.apagado).slice(0, 6);
+  const anchoA = ancho * 0.52;
+  filas.forEach((f, i) => {
+    const yy = y + 158 + i * 28;
+    g.fillStyle(0x2a3162, 1).fillRect(x, yy, anchoA, 1);
+    const n = poner(textoPausa(e, x, yy + 5, f.nombre, 15, NOCHE_UI.texto));
+    const v = poner(textoPausa(e, x + anchoA, yy + 5, f.valor || '', 14, NOCHE_UI.titulo).setOrigin(1, 0));
+    const d = poner(textoPausa(e, x + Math.max(140, n.width + 14), yy + 7, String(f.detalle || '').split('\n')[0], 12, NOCHE_UI.suave));
+    const libre = anchoA - (d.x - x) - v.width - 14;
+    if (d.width > libre) d.setCrop(0, 0, Math.max(0, libre), d.height);
+  });
+
+  // A la derecha: la noche hasta ahora
+  const rx = x + ancho * 0.52 + 40;
+  const rw = ancho - ancho * 0.52 - 40;
+  poner(tituloNoche(e, rx, y + 2, 'Esta noche', 15));
+  [['Lugar', buscarMapa(e.mapaId).nombre], ['Tiempo', e.formatearTiempo(e.tiempoSobrevivido)], ['Derrotados', e.derrotados],
+    ['Desafíos cumplidos', e.desafiosCompletados.length], ['Ahora', e.desafio ? buscarDesafio(e.desafio.id).nombre + ': ' + textoProgresoDesafio(e, e.desafio) : 'Sin desafío']
+  ].forEach(([n, v], i) => {
+    const yy = y + 30 + i * 28;
+    g.fillStyle(0x2a3162, 1).fillRect(rx, yy, rw, 1);
+    poner(textoPausa(e, rx, yy + 5, n, 15, NOCHE_UI.suave));
+    const t = poner(textoPausa(e, rx + rw, yy + 5, String(v), 15, NOCHE_UI.texto).setOrigin(1, 0));
+    if (t.width > rw - 80) t.setScale((rw - 80) / t.width);
+  });
+  poner(tituloNoche(e, rx, y + 190, 'Llevas', 15));
+  for (let i = 0; i < CONFIG.INVENTARIO_MAX; i++) {
+    const id = e.inventario[i];
+    const cx = rx + 23 + i * 52;
+    panelNoche(g, cx - 22, y + 218, 44, 44, !!id);
+    if (!id) continue;
+    poner(e.add.image(cx, y + 238, id, 0).setScale(2));
+    const nv = e.objetos[id];
+    poner(textoPausa(e, cx + 20, y + 262, nv >= CONFIG.OBJETO_NIVEL_MAX ? 'MAX' : 'Nv' + nv, 11, NOCHE_UI.texto).setStroke('#0b0d20', 3).setOrigin(1, 1));
+  }
+  const fus = e.nombresFusionesPerro();
+  poner(textoPausa(e, rx, y + 274, fus.length ? 'Fusiones: ' + fus.join(', ') : 'Todavía sin fusiones', 13, fus.length ? NOCHE_UI.titulo : NOCHE_UI.suave, false, rw));
 }
 
 // ---------------- Pestaña "Stats" ----------------
@@ -449,7 +483,7 @@ function seccionesPerroStats(escena) {
   }
 
   return [
-    { titulo: e.coop ? 'Perro: ' + e.textosRaza.nombre : 'Perro', color: '#ffe082', filas: perro },
+    { titulo: e.coop ? 'Perro: ' + e.textosRaza.nombre : 'Perro', color: '#ffc46e', filas: perro },
     { titulo: 'Ataques', color: '#ffab40', filas: ataques },
     { titulo: 'Árbol de habilidades', color: '#9ccc65', filas: arbol }
   ];
@@ -500,12 +534,12 @@ function pestanaStats(escena, capa, area) {
     yy += S.TITULO_TAMANO + 10;
     const linea = yy - 5; // línea bajo el título
     sec.filas.forEach((f) => {
-      const colorNombre = f.apagado ? '#8a8a99' : (f.color || '#ffe082');
+      const colorNombre = f.apagado ? '#a4addc' : (f.color || '#ffc46e');
       const nombre = poner(textoPausa(escena, x + r, yy, f.nombre, S.NOMBRE_TAMANO, colorNombre, true));
       let abajo = yy + nombre.height;
       if (f.valor) {
         const valor = poner(textoPausa(escena, x + anchoCol - r, yy, f.valor, S.NOMBRE_TAMANO,
-          f.apagado ? '#8a8a99' : '#ffffff', true).setOrigin(1, 0));
+          f.apagado ? '#a4addc' : '#ffffff', true).setOrigin(1, 0));
         // Si el valor no cabe al lado del nombre, va en la línea de abajo
         if (nombre.width + valor.width + 12 > adentro) {
           valor.y = abajo;
@@ -515,7 +549,7 @@ function pestanaStats(escena, capa, area) {
       }
       if (f.detalle) {
         const det = poner(textoPausa(escena, x + r, abajo + 1, f.detalle, S.DETALLE_TAMANO,
-          f.apagado ? '#77778a' : (f.colorDetalle || '#b0bec5'), false, adentro));
+          f.apagado ? '#929bd0' : (f.colorDetalle || '#b0bec5'), false, adentro));
         abajo = det.y + det.height;
       }
       yy = abajo + S.FILA_ESPACIO;
@@ -599,7 +633,7 @@ function pestanaInventario(escena, capa, area) {
   let x = area.x;
   const espacios = CONFIG.ATAQUES.ESPACIOS_MAX || 0;
   capa.push(textoPausa(escena, x, area.y, 'Instintos (máximo Nv ' + CONFIG.INSTINTO_NIVEL_MAX + ')' +
-    (espacios ? '   Ataques ' + espaciosAtaqueUsados(escena) + ' / ' + espacios : ''), 16, '#ffe082', true));
+    (espacios ? '   Ataques ' + espaciosAtaqueUsados(escena) + ' / ' + espacios : ''), 16, '#ffc46e', true));
   const porColumna = Math.ceil(INSTINTOS.length / 2);
   const pasoChico = Math.min(40, (limite - (area.y + 40)) / Math.max(1, porColumna - 1));
   const anchoChico = anchoCol / 2 - 6;
@@ -613,7 +647,7 @@ function pestanaInventario(escena, capa, area) {
   // Objetos (derecha)
   x = area.x + anchoCol + 28;
   capa.push(textoPausa(escena, x, area.y, 'Objetos (máximo Nv ' + CONFIG.OBJETO_NIVEL_MAX + ')   ' +
-    escena.inventario.length + ' / ' + CONFIG.INVENTARIO_MAX + ' casillas', 16, '#ffe082', true));
+    escena.inventario.length + ' / ' + CONFIG.INVENTARIO_MAX + ' casillas', 16, '#ffc46e', true));
   OBJETOS.forEach((o, i) => {
     const y = area.y + 46 + i * paso;
     filaInventario(escena, capa, x, y, anchoCol, o.id, 2, o.nombre, escena.nivelObjeto(o.id), CONFIG.OBJETO_NIVEL_MAX, o.frase);
@@ -624,29 +658,29 @@ function pestanaInventario(escena, capa, area) {
 function filaInstintoChica(escena, capa, x, y, inst, nivel, max) {
   const tiene = nivel > 0;
   const lado = 30;
-  capa.push(escena.add.rectangle(x + lado / 2, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0x888899 : 0x555566));
+  capa.push(escena.add.rectangle(x + lado / 2, y, lado, lado, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0x4a568f : 0x39437a));
   const clave = 'instinto_' + inst.id;
   if (escena.textures.exists(clave)) {
     const icono = escena.add.image(x + lado / 2, y, clave, 0).setScale(2);
     if (!tiene) icono.setAlpha(0.3);
     capa.push(icono);
   }
-  const color = !tiene ? '#8a8a99' : inst.ataque ? '#ffcc80' : '#ffffff';
+  const color = !tiene ? '#a4addc' : inst.ataque ? '#ffcc80' : '#ffffff';
   capa.push(textoPausa(escena, x + lado + 8, y - 15, inst.nombre, 14, color, true));
   const textoNivel = !tiene ? (inst.ataque ? 'ataque · no lo tienes' : 'mejora · no la tienes')
     : nivel >= max ? 'MAX' : 'Nv ' + nivel + ' / ' + max;
   capa.push(textoPausa(escena, x + lado + 8, y + 2, textoNivel, 12,
-    !tiene ? '#77778a' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
+    !tiene ? '#929bd0' : nivel >= max ? '#ffc46e' : '#9ccc65', nivel >= max));
 }
 
 function filaInventario(escena, capa, x, y, ancho, clave, escala, nombre, nivel, max, frase) {
   const tiene = nivel > 0;
   casillaIcono(escena, capa, x + 20, y, clave, escala, !tiene);
   const textoNivel = !tiene ? 'No lo tienes' : nivel >= max ? 'MAX' : 'Nv ' + nivel + ' / ' + max;
-  capa.push(textoPausa(escena, x + 50, y - 18, nombre, 15, tiene ? '#ffffff' : '#8a8a99', true));
+  capa.push(textoPausa(escena, x + 50, y - 18, nombre, 15, tiene ? '#ffffff' : '#a4addc', true));
   capa.push(textoPausa(escena, x + 230, y - 18, textoNivel, 14,
-    !tiene ? '#77778a' : nivel >= max ? '#ffd54f' : '#9ccc65', nivel >= max));
-  capa.push(textoPausa(escena, x + 50, y + 2, frase, 13, tiene ? '#b0bec5' : '#6d6d80', false, ancho - 60));
+    !tiene ? '#929bd0' : nivel >= max ? '#ffc46e' : '#9ccc65', nivel >= max));
+  capa.push(textoPausa(escena, x + 50, y + 2, frase, 13, tiene ? '#b0bec5' : '#8891c8', false, ancho - 60));
 }
 
 // ---------------- Pestaña "Fusiones" ----------------
@@ -665,7 +699,7 @@ function pestanaFusiones(escena, capa, area) {
 
     // Fondo de la fila (dorado si ya la tienes)
     const g = escena.add.graphics();
-    g.fillStyle(lograda ? 0x4a3a12 : lista ? 0x1f3a1f : 0x000000, lograda || lista ? 0.8 : 0.3);
+    g.fillStyle(lograda ? 0x4a2f14 : lista ? 0x1f3a1f : 0x000000, lograda || lista ? 0.8 : 0.3);
     g.fillRect(area.x, y - 26, area.ancho, paso - 10);
     if (lograda) { g.lineStyle(2, PAUSA_DORADO, 1); g.strokeRect(area.x, y - 26, area.ancho, paso - 10); }
     capa.push(g);
@@ -674,12 +708,12 @@ function pestanaFusiones(escena, capa, area) {
     capa.push(textoPausa(escena, area.x + 56, y, '+', 18, '#ffffff', true));
     casillaIcono(escena, capa, area.x + 92, y + 7, f.objeto, 2, nivelO === 0);
 
-    capa.push(textoPausa(escena, area.x + 130, y - 20, f.nombre, 18, lograda ? '#ffd54f' : '#ffe082', true));
+    capa.push(textoPausa(escena, area.x + 130, y - 20, f.nombre, 18, lograda ? '#ffc46e' : '#ffc46e', true));
     capa.push(textoPausa(escena, area.x + 130, y + 4, f.frase, 13, '#b0bec5', false, 420));
 
     let estado;
     let color;
-    if (lograda) { estado = '¡Lograda!'; color = '#ffd54f'; }
+    if (lograda) { estado = '¡Lograda!'; color = '#ffc46e'; }
     else if (lista) { estado = '¡Lista! Sale en la próxima subida de nivel'; color = '#9ccc65'; }
     else {
       estado = 'Falta: ' + nombreInstinto(f.instinto) + ' ' + nivelI + '/' + CONFIG.INSTINTO_NIVEL_MAX +
@@ -716,13 +750,13 @@ function pestanaSinergias(escena, capa, area) {
     });
     const xTexto = area.x + 30 + s.requiere.length * 62;
 
-    capa.push(textoPausa(escena, xTexto, y - 20, s.nombre, 18, activa ? '#9ccc65' : '#ffe082', true));
+    capa.push(textoPausa(escena, xTexto, y - 20, s.nombre, 18, activa ? '#9ccc65' : '#ffc46e', true));
     capa.push(textoPausa(escena, xTexto + 220, y - 18, textoBonusSinergia(s), 15, '#ffffff', true));
     const requisitos = s.requiere.map((req) =>
       nombreRequisito(req) + (nivelRequisito(escena, req) >= (CONFIG.SINERGIA_NIVEL_MINIMO || 1) ? ' ✔' : ' ✘')).join('  +  ');
     capa.push(textoPausa(escena, xTexto, y + 4, requisitos + '   —   ' + s.frase, 13, '#b0bec5', false, 520));
     capa.push(textoPausa(escena, area.x + area.ancho - 14, y - 6, activa ? 'ACTIVA' : 'Inactiva', 16,
-      activa ? '#9ccc65' : '#77778a', activa).setOrigin(1, 0));
+      activa ? '#9ccc65' : '#929bd0', activa).setOrigin(1, 0));
   });
 }
 
@@ -736,17 +770,17 @@ function pestanaDesafios(escena, capa, area) {
   let y = area.y;
 
   // Desafío actual
-  capa.push(textoPausa(e, x, y, 'Desafío actual', 16, '#ffe082', true));
+  capa.push(textoPausa(e, x, y, 'Desafío actual', 16, '#ffc46e', true));
   y += 30;
   const g = e.add.graphics();
   capa.push(g);
   const d = e.desafio;
   if (d) {
-    g.fillStyle(0x4a3a12, 0.8);
+    g.fillStyle(0x4a2f14, 0.8);
     g.fillRect(x, y - 6, anchoCol, 112);
     g.lineStyle(2, PAUSA_DORADO, 1);
     g.strokeRect(x, y - 6, anchoCol, 112);
-    capa.push(textoPausa(e, x + 12, y, buscarDesafio(d.id).nombre, 20, '#ffd54f', true));
+    capa.push(textoPausa(e, x + 12, y, buscarDesafio(d.id).nombre, 20, '#ffc46e', true));
     capa.push(textoPausa(e, x + 12, y + 28, fraseDesafio(d.id), 13, '#cfd8dc', false, anchoCol - 24));
     capa.push(textoPausa(e, x + 12, y + 64, 'Progreso: ' + textoProgresoDesafio(e, d), 15, '#ffffff', true, anchoCol - 24));
     capa.push(textoPausa(e, x + 12, y + 86, 'Quedan ' + segundosRestantes(e, d) + ' segundos', 14, '#ffcc80'));
@@ -768,7 +802,7 @@ function pestanaDesafios(escena, capa, area) {
     (e.desafiosFallidos ? '   (fallidos: ' + e.desafiosFallidos + ')' : ''), 16, '#9ccc65', true));
   y += 28;
   if (hechos.length === 0) {
-    capa.push(textoPausa(e, x, y, 'Todavía ninguno.', 14, '#8a8a99'));
+    capa.push(textoPausa(e, x, y, 'Todavía ninguno.', 14, '#a4addc'));
   }
   const maxFilas = 7;
   hechos.slice(-maxFilas).forEach((h) => {
@@ -776,12 +810,12 @@ function pestanaDesafios(escena, capa, area) {
     capa.push(textoPausa(e, x + 120, y, h.minuto + '   ·   ' + h.recompensa, 14, '#b0bec5', false, anchoCol - 120));
     y += 22;
   });
-  if (hechos.length > maxFilas) capa.push(textoPausa(e, x, y, '(y ' + (hechos.length - maxFilas) + ' más)', 13, '#8a8a99'));
+  if (hechos.length > maxFilas) capa.push(textoPausa(e, x, y, '(y ' + (hechos.length - maxFilas) + ' más)', 13, '#a4addc'));
 
   // Zonas especiales (a la derecha): qué hace cada una y en cuál estás
   x = area.x + anchoCol + 28;
   y = area.y;
-  capa.push(textoPausa(e, x, y, 'Zonas especiales', 16, '#ffe082', true));
+  capa.push(textoPausa(e, x, y, 'Zonas especiales', 16, '#ffc46e', true));
   y += 40;
   const zonasLista = ZONAS.filter((z) => CONFIG.ZONAS[z.id])
     .filter((z) => z.id !== 'curacion' || (typeof zonasNuevas === 'function' && zonasNuevas(e))); // v0.50: la curación solo sale en La Plaza
@@ -800,7 +834,7 @@ function pestanaDesafios(escena, capa, area) {
     if (aqui) capa.push(textoPausa(e, x + anchoCol - 10, y - 16, 'ESTÁS AQUÍ', 13, '#9ccc65', true).setOrigin(1, 0));
     y += paso;
   });
-  if (MODO_PRUEBA) capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#8a8a99'));
+  if (MODO_PRUEBA) capa.push(textoPausa(e, x, y - 6, 'Tecla Z: una zona de cada tipo cerca del perro (prueba)', 12, '#a4addc'));
 }
 
 // ---------------- Pestaña "Colección" ----------------
@@ -831,19 +865,19 @@ function pestanaColeccion(escena, capa, area) {
     capa.push(g);
 
     // Ícono (silueta negra si todavía no lo encuentras)
-    capa.push(e.add.rectangle(x + 26, y, 40, 40, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0xce93d8 : 0x555566));
+    capa.push(e.add.rectangle(x + 26, y, 40, 40, 0x000000, 0.6).setStrokeStyle(2, tiene ? 0xce93d8 : 0x39437a));
     const icono = e.add.image(x + 26, y, claveColeccionable(c.id), 0).setScale(2);
     if (!tiene) icono.setTintFill(0x000000).setAlpha(0.7);
     capa.push(icono);
 
-    capa.push(textoPausa(e, x + 56, y - 20, tiene ? c.nombre : '???', 15, tiene ? '#ffffff' : '#8a8a99', true));
+    capa.push(textoPausa(e, x + 56, y - 20, tiene ? c.nombre : '???', 15, tiene ? '#ffffff' : '#a4addc', true));
     const nivel = !tiene ? 'No encontrado' : info.max ? 'Nv ' + max + ' MAX' : 'Nv ' + info.nivel + ' / ' + max +
       '  (' + info.progreso + '/' + info.necesita + ' copias)';
-    capa.push(textoPausa(e, x + anchoCol - 10, y - 20, nivel, 13, !tiene ? '#77778a' : info.max ? '#ffd54f' : '#ce93d8', tiene)
+    capa.push(textoPausa(e, x + anchoCol - 10, y - 20, nivel, 13, !tiene ? '#929bd0' : info.max ? '#ffc46e' : '#ce93d8', tiene)
       .setOrigin(1, 0));
     capa.push(textoPausa(e, x + 56, y, tiene ? textoBonusColeccionable(c.id, info.nivel) : 'Búscalo en la plaza: cae muy poco de los enemigos.',
-      12, tiene ? '#c5e1a5' : '#6d6d80', false, anchoCol - 66));
+      12, tiene ? '#c5e1a5' : '#8891c8', false, anchoCol - 66));
   });
   capa.push(textoPausa(e, area.x, area.y + 20,
-    (MODO_PRUEBA ? 'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   ' : '') + 'El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#8a8a99'));
+    (MODO_PRUEBA ? 'Tecla C: aparece un ultra raro de prueba cerca del perro   ·   ' : '') + 'El álbum completo está en la pantalla de inicio (botón Álbum o tecla A)', 12, '#a4addc'));
 }

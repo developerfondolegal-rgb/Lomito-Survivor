@@ -1,19 +1,20 @@
-// Pantalla para elegir el mapa (aparece después de elegir la raza).
-// Flechas ← → para moverse, Enter o Espacio para jugar, teclas 1, 2, 3...
-// para elegir directo, Esc para volver. Con el mouse: clic en un mapa.
-// En celular: toca un mapa.
-// Los mapas bloqueados se ven con candado y dicen qué hay que hacer (src/mapas.js).
-// Tecla de prueba U: desbloquea todos los mapas (esas partidas no van al ranking).
-// La lista de mapas, sus nombres y colores están en src/mapas.js;
-// sus tamaños y cantidades, en src/config.js (sección MAPAS).
-// (FUENTE viene de MenuScene.js; marcoPixel, de src/pausa.js; botonPantalla, de src/tactil.js)
+// El barrio (v0.73): elegir dónde pasar la noche, sobre el barrio visto de noche.
+// Tu perro camina de un lugar a otro. A la derecha, la ficha del lugar elegido.
+// ← → (o 1, 2, 3...) para elegir, Enter o Espacio para jugar, Esc para volver. En celular: toca un lugar.
+// Los lugares bloqueados se pueden mirar: la ficha dice qué falta para abrirlos (src/mapas.js).
+// Tecla de prueba U: abre todos los mapas (esas partidas no van al ranking).
+// Un mapa nuevo solo necesita su punto en LUGARES_BARRIO y, si quiere, su imagen (IMAGENES_MENU, src/estilo.js).
+
+// Dónde está cada mapa en assets/img/barrio.jpg (960 x 540). El que no esté usa LUGARES_DE_SOBRA
+const LUGARES_BARRIO = { plaza: [255, 212], terminal: [470, 330], feria: [135, 392] };
+const LUGARES_DE_SOBRA = [[430, 150], [330, 450], [90, 230], [560, 440]];
 
 class MapaScene extends Phaser.Scene {
   constructor() {
     super('MapaScene');
   }
 
-  // Recibe la raza elegida en la pantalla de inicio
+  // Recibe la raza elegida (src/scenes/PerroScene.js)
   init(datos) {
     this.razaId = (datos && datos.raza) || Object.keys(CONFIG.RAZAS)[0];
     this.razaJ2 = (datos && datos.razaJ2) || null; // v0.28: raza de J2 (solo en cooperativo)
@@ -21,196 +22,260 @@ class MapaScene extends Phaser.Scene {
   }
 
   create() {
+    musicaMenu(this);
     const w = this.scale.width;
     const h = this.scale.height;
     const e = margenExtra();
-    crearTexturasColeccionables(this);
-    this.mapas = listaMapas().slice(0, 9);
-    const guardado = this.mapas.findIndex((m) => m.id === mapaGuardado());
-    this.indice = Math.max(0, guardado);
+    this.e = e;
     this.empezando = false;
+    this.capaFicha = [];
+    crearSpritesRazas(this);
+    crearSpritesNuevos(this);
+    crearTexturasColeccionables(this);
+    this.anims.resumeAll();
 
-    const raza = RAZAS.find((r) => r.id === this.razaId);
-    this.add.text(w / 2, 34, 'Elige el mapa', {
-      fontFamily: FUENTE, fontSize: '36px', color: '#ffe082', fontStyle: 'bold'
-    }).setOrigin(0.5);
-    const como = modoTactil() ? 'toca un mapa para jugar' : '← → y Enter, clic o teclas 1 a ' + this.mapas.length;
-    // v0.28: en cooperativo se muestran las dos razas ("J1: Pitbull · J2: Galgo")
-    const raza2 = this.razaJ2 && RAZAS.find((r) => r.id === this.razaJ2);
-    const razas = raza2 ? 'J1: ' + (raza ? raza.nombre : this.razaId) + '  ·  J2: ' + raza2.nombre + '  ·  '
-      : (raza ? raza.nombre + '  ·  ' : '');
-    this.add.text(w / 2, 70, razas + como, {
-      fontFamily: FUENTE, fontSize: '16px', color: '#dddddd'
-    }).setOrigin(0.5);
+    let libres = 0;
+    this.mapas = listaMapas().slice(0, 9).map((m) => {
+      const p = LUGARES_BARRIO[m.id] || LUGARES_DE_SOBRA[libres++ % LUGARES_DE_SOBRA.length];
+      return { m, x: p[0], y: p[1], abierto: mapaDesbloqueado(m.id) };
+    });
+    this.indice = Math.max(0, this.mapas.findIndex((l) => l.m.id === mapaGuardado()));
 
-    this.crearCartas();
-    this.marcar(this.indice);
+    fondoNoche(this, 'barrio', 1);
+    sombraLateral(this, 'der', 420);
+    const arriba = this.add.graphics().setDepth(-14);
+    arriba.fillGradientStyle(NOCHE_UI.tinta, NOCHE_UI.tinta, NOCHE_UI.tinta, NOCHE_UI.tinta, 0.8, 0.8, 0, 0).fillRect(0, 0, w, 110);
 
-    // Aviso abajo (por ejemplo, al tocar un mapa bloqueado)
-    this.textoAviso = this.add.text(w / 2, h - 62 - e / 2, '', {
-      fontFamily: FUENTE, fontSize: '15px', color: '#ffab91', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-    }).setOrigin(0.5);
-    if (MODO_PRUEBA && !modoTactil() && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
-      this.add.text(w - 10, 6, 'Prueba: U desbloquea todos los mapas (no van al ranking)', {
-        fontFamily: FUENTE, fontSize: '11px', color: '#777777'
-      }).setOrigin(1, 0);
-    }
+    tituloNoche(this, 28 + e, 18 + e / 2, '¿Dónde pasas la noche?', 26);
+    const abiertos = this.mapas.filter((l) => l.abierto).length;
+    const de2 = this.razaJ2 ? ', dos jugadores' : '';
+    this.add.text(30 + e, 54 + e / 2, abiertos + ' de ' + this.mapas.length + ' lugares abiertos' + de2,
+      { fontFamily: FUENTE, fontSize: '16px', color: NOCHE_UI.suave, stroke: '#0b0d20', strokeThickness: 4 });
 
-    const yb = h - 26 - e / 2;
-    botonPantalla(this, w / 2 - 130, yb, 200, 34, 'Volver' + (modoTactil() ? '' : ' (Esc)'), 0xffd54f,
-      () => this.scene.start('MenuScene'));
-    botonPantalla(this, w / 2 + 130, yb, 200, 34, '¡A jugar!' + (modoTactil() ? '' : ' (Enter)'), 0x9ccc65,
-      () => this.jugar(this.indice));
+    this.dibujarRuta();
+    this.crearLetreros();
 
-    // Teclado
-    this.cursors = this.input.keyboard.createCursorKeys();
-    this.teclaA = this.input.keyboard.addKey('A');
-    this.teclaD = this.input.keyboard.addKey('D');
-    this.teclaEnter = this.input.keyboard.addKey('ENTER');
-    this.teclaEspacio = this.input.keyboard.addKey('SPACE');
-    this.teclaEsc = this.input.keyboard.addKey('ESC');
-    this.teclaU = this.input.keyboard.addKey('U'); // prueba: desbloquear todos los mapas
-    const nombresTeclas = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
-    this.teclas = this.mapas.map((_, i) => this.input.keyboard.addKey(nombresTeclas[i]));
-    if (this.avisoInicial) this.avisar(this.avisoInicial, '#ffcc80');
-  }
+    // Tu perro (y el de J2) parado en el lugar elegido
+    const l = this.mapas[this.indice];
+    this.perros = [this.razaId].concat(this.razaJ2 ? [this.razaJ2] : []).map((id, i) =>
+      dibujarPerro(this, l.x - i * 30, l.y + 4 + i * 5, id).setScale(1.1).setDepth(12 + i));
 
-  avisar(texto, color) {
-    this.tweens.killTweensOf(this.textoAviso);
-    this.textoAviso.setText(texto).setColor(color || '#ffab91').setAlpha(1);
-    this.tweens.add({ targets: this.textoAviso, alpha: 0, delay: 2600, duration: 600 });
-  }
+    // Ficha del lugar, a la derecha
+    this.ficha = { x: w - 314 - e, y: 22 + e / 2, ancho: 292, alto: h - 44 - e };
+    panelNoche(this.add.graphics().setDepth(20), this.ficha.x, this.ficha.y, this.ficha.ancho, this.ficha.alto, true);
+    this.botonJugar = botonNoche(this, this.ficha.x + 146, this.ficha.y + this.ficha.alto - 42, 260, 48, '¡A jugar!', true, () => this.jugar(), 21);
+    this.botonJugar.objetos.forEach((o) => o.setDepth(22));
 
-  update() {
-    const J = Phaser.Input.Keyboard.JustDown;
-    if (J(this.cursors.left) || J(this.teclaA)) this.mover(-1);
-    if (J(this.cursors.right) || J(this.teclaD)) this.mover(1);
-    if (J(this.teclaEnter) || J(this.teclaEspacio)) this.jugar(this.indice);
-    if (J(this.teclaEsc)) this.scene.start('MenuScene');
-    if (MODO_PRUEBA && J(this.teclaU) && this.mapas.some((m) => !mapaDesbloqueado(m.id))) {
+    if (modoTactil()) botonNoche(this, 88 + e, h - 34 - e, 120, 42, 'Volver', false, () => this.volver(), 14);
+    leyendaTeclas(this, [['← →', 'Elegir'], ['Enter', 'Jugar'], ['Esc', 'Volver']].concat(
+      MODO_PRUEBA && this.mapas.some((x) => !x.abierto) ? [['U', 'Abrir todos (prueba)']] : []));
+
+    const teclado = this.input.keyboard;
+    ['LEFT', 'A'].forEach((k) => teclado.on('keydown-' + k, () => this.mover(-1)));
+    ['RIGHT', 'D'].forEach((k) => teclado.on('keydown-' + k, () => this.mover(1)));
+    ['ENTER', 'SPACE'].forEach((k) => teclado.on('keydown-' + k, () => this.jugar()));
+    teclado.on('keydown-ESC', () => this.volver());
+    teclado.on('keydown-U', () => {
+      if (!MODO_PRUEBA || this.mapas.every((x) => x.abierto)) return;
       desbloquearTodosPrueba();
-      this.scene.restart({ ...this.datosRazas(), aviso: 'Prueba: todos los mapas desbloqueados (no van al ranking)' });
-      return;
+      this.scene.restart({ ...this.datosRazas(), aviso: 'Prueba: todos los mapas abiertos (no van al ranking)' });
+    });
+    ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'].slice(0, this.mapas.length)
+      .forEach((k, i) => teclado.on('keydown-' + k, () => this.marcar(i)));
+
+    this.marcar(this.indice, true);
+    if (this.avisoInicial) this.avisar(this.avisoInicial);
+  }
+
+  avisar(texto) {
+    avisoBreve(this, (this.scale.width - 320) / 2, this.scale.height - 74 - this.e, texto);
+  }
+
+  // Puntos que unen los lugares: ámbar si el siguiente ya está abierto
+  dibujarRuta() {
+    const g = this.add.graphics().setDepth(5);
+    for (let i = 1; i < this.mapas.length; i++) {
+      const a = this.mapas[i - 1];
+      const b = this.mapas[i];
+      const n = Math.floor(Math.hypot(b.x - a.x, b.y - a.y) / 17);
+      for (let k = 2; k < n - 1; k++) {
+        const x = Math.round(a.x + (b.x - a.x) * (k / n));
+        const y = Math.round(a.y + (b.y - a.y) * (k / n));
+        g.fillStyle(NOCHE_UI.tinta, 0.9).fillRect(x - 4, y - 4, 8, 8);
+        g.fillStyle(b.abierto ? NOCHE_UI.ambar : 0x8d98d8, 1).fillRect(x - 2, y - 2, 4, 4);
+      }
     }
-    this.teclas.forEach((t, i) => { if (J(t)) this.jugar(i); });
+  }
+
+  // Un letrero sobre cada lugar (se toca el letrero o el lugar)
+  crearLetreros() {
+    this.mapas.forEach((l, i) => {
+      l.g = this.add.graphics().setDepth(14);
+      l.texto = this.add.text(0, 0, l.m.nombre.replace(/ (de buses|libre)$/, ''), { fontFamily: FUENTE_TITULO, fontSize: '15px', color: NOCHE_UI.texto }).setOrigin(0, 0.5).setDepth(15);
+      l.ancho = l.texto.width + (l.abierto ? 26 : 48);
+      l.yl = l.y - 82;
+      l.texto.setPosition(l.x - l.ancho / 2 + (l.abierto ? 13 : 35), l.yl);
+      l.luz = this.add.image(l.x, l.y, texturaHalo(this)).setTint(NOCHE_UI.ambar).setBlendMode(Phaser.BlendModes.ADD).setScale(3.4, 1.9).setDepth(4).setAlpha(0);
+      [[l.x, l.yl, l.ancho + 12, 44], [l.x, l.y - 4, 150, 96]].forEach(([x, y, a, b]) => {
+        this.add.zone(x, y, a, b).setInteractive({ useHandCursor: true }).setDepth(16).on('pointerdown', () => this.marcar(i));
+      });
+    });
+  }
+
+  pintarLetreros() {
+    this.mapas.forEach((l, i) => {
+      const sel = i === this.indice;
+      const x = l.x - l.ancho / 2;
+      const y = l.yl - 16;
+      l.g.clear();
+      l.g.fillStyle(NOCHE_UI.tinta, 1).fillRect(x - 3, y - 3, l.ancho + 6, 38);
+      l.g.fillStyle(sel ? NOCHE_UI.ambar : NOCHE_UI.borde, 1).fillRect(x, y, l.ancho, 32);
+      if (!sel) l.g.fillStyle(NOCHE_UI.panel, 1).fillRect(x + 2, y + 2, l.ancho - 4, 28);
+      l.g.fillStyle(sel ? NOCHE_UI.ambar : NOCHE_UI.borde, 1).fillRect(l.x - 2, y + 35, 4, 20);
+      l.texto.setColor(sel ? NOCHE_UI.oscuro : l.abierto ? NOCHE_UI.texto : '#aab2dc');
+      if (!l.abierto) candadoChico(l.g, x + 19, l.yl, sel ? 0x2a1208 : 0xa9b2dc, sel ? NOCHE_UI.ambar : NOCHE_UI.panel);
+      this.tweens.killTweensOf(l.luz);
+      l.luz.setAlpha(sel ? 0.5 : 0);
+      if (sel) this.tweens.add({ targets: l.luz, alpha: 0.28, duration: 900, yoyo: true, repeat: -1 });
+    });
   }
 
   mover(paso) {
     const n = this.mapas.length;
-    let i = this.indice;
-    for (let k = 0; k < n; k++) { // salta los bloqueados
-      i = (i + paso + n) % n;
-      if (mapaDesbloqueado(this.mapas[i].id)) break;
-    }
-    this.marcar(i);
+    this.marcar(((this.indice + paso) % n + n) % n);
   }
 
-  // Marca la carta elegida (borde amarillo y un poco más grande)
-  marcar(i) {
+  marcar(i, sinCaminar) {
+    if (this.empezando || (i === this.indice && !sinCaminar)) return;
     this.indice = i;
-    this.cartas.forEach((c, k) => {
-      const elegida = k === i;
-      c.fondo.setStrokeStyle(elegida ? 4 : 3, elegida ? 0xf2d64b : 0x888899);
-      c.flecha.setVisible(elegida);
+    this.pintarLetreros();
+    this.dibujarFicha();
+    const l = this.mapas[i];
+    if (sinCaminar) return;
+    sonidoCartaV2(this, 'hover');
+    this.perros.forEach((p, k) => {
+      const x = l.x - k * 30;
+      const y = l.y + 4 + k * 5;
+      this.tweens.killTweensOf(p);
+      p.setFlipX(x < p.x);
+      p.play(p.texture.key + '_correr', true);
+      this.tweens.add({
+        targets: p, x, y, duration: Phaser.Math.Clamp(Math.hypot(x - p.x, y - p.y) * 2.4, 200, 800), ease: 'Sine.easeInOut',
+        onComplete: () => { p.setFlipX(false); p.play(p.texture.key + '_idle', true); }
+      });
     });
   }
 
-  jugar(i) {
-    const mapa = this.mapas[i];
-    if (!mapa || this.empezando) return;
-    if (!mapaDesbloqueado(mapa.id)) { // bloqueado: dice qué hay que hacer
-      this.avisar('🔒 ' + mapa.nombre + ': ' + textoDesbloqueo(mapa.id) + ' para desbloquearlo');
+  // La ficha se vuelve a dibujar con cada lugar
+  dibujarFicha() {
+    this.capaFicha.forEach((o) => o.destroy());
+    const capa = this.capaFicha = [];
+    const { m: mapa, abierto } = this.mapas[this.indice];
+    const { x, y, ancho } = this.ficha;
+    const poner = (o, prof) => { capa.push(o.setDepth(prof || 21)); return o; };
+    const texto = (tx, ty, t, tam, color, extra) => poner(this.add.text(tx, ty, t, { fontFamily: FUENTE, fontSize: tam + 'px', color, lineSpacing: -3, ...extra }));
+    const xi = x + 16;
+    const xd = x + ancho - 16;
+
+    // Imagen del lugar (apagada si está cerrado)
+    const altoFoto = 138;
+    const clave = claveImagenMenu(this, mapa.id);
+    if (clave) {
+      const k = (ancho - 4) / 960 * 1.12;
+      const f = poner(this.add.image(x + 2, y + 2, clave).setOrigin(0).setScale(k));
+      f.setCrop(0, 60, (ancho - 4) / k, altoFoto / k).setY(y + 2 - 60 * k);
+      if (!abierto) f.setTint(0x3a4270);
+    }
+    const g = poner(this.add.graphics());
+    g.fillStyle(NOCHE_UI.ambar, 1).fillRect(x, y + altoFoto + 2, ancho, 2);
+    if (!abierto) candadoChico(g, x + ancho / 2, y + altoFoto / 2, 0xf6ead2, 0x1b2148, 3);
+
+    let yy = y + altoFoto + 14;
+    const nombre = poner(tituloNoche(this, xi, yy, mapa.nombre, 21));
+    if (nombre.width > ancho - 32) nombre.setScale((ancho - 32) / nombre.width);
+    yy += 30;
+    const desc = texto(xi, yy, mapa.descripcion, 14, NOCHE_UI.texto, { wordWrap: { width: ancho - 32 } });
+    yy += desc.height + 9;
+
+    // Peligro: 1 a 3
+    const dif = dificultadMapa(mapa.id);
+    const nivel = Math.max(dif.VIDA, dif.DANO, dif.CANTIDAD);
+    const puntos = nivel <= 1 ? 1 : nivel < 1.5 ? 2 : 3;
+    texto(xi, yy, 'Peligro', 15, NOCHE_UI.suave);
+    for (let i = 0; i < 3; i++) g.fillStyle(i < puntos ? NOCHE_UI.rojo : 0x333b68, 1).fillRect(xd - 56 + i * 20, yy + 3, 16, 16);
+    yy += 28;
+
+    // Quiénes te esperan (el último es el jefe, en silueta hasta que sobrevivas una noche ahí)
+    texto(xi, yy, 'Te esperan', 15, NOCHE_UI.suave);
+    yy += 24;
+    const gana = (Number(datosDesbloqueo().noches[mapa.id]) || 0) > 0;
+    const caras = enemigosDeFicha(this, mapa.id).slice(0, 4).map((c) => [c, false]).concat([[SPRITE_JEFE, !gana]]);
+    caras.forEach(([c, silueta], i) => {
+      const cx = xi + 23 + i * 52;
+      g.fillStyle(0x36407a, 1).fillRect(cx - 23, yy, 46, 46);
+      g.fillStyle(0x1b2148, 1).fillRect(cx - 21, yy + 2, 42, 42);
+      const s = poner(this.add.image(cx, yy + 43, c, 0).setOrigin(0.5, 1));
+      s.setScale(42 / s.height);
+      if (silueta) s.setTintFill(0x070916);
+    });
+    yy += 56;
+
+    if (abierto) {
+      const lista = listaColeccionables(mapa.id);
+      const n = cuantosEncontrados(mapa.id);
+      texto(xi, yy, 'Ultra raros', 15, NOCHE_UI.suave);
+      texto(xd, yy, n + ' de ' + lista.length, 15, NOCHE_UI.texto).setOrigin(1, 0);
+      barraNoche(g, xi, yy + 24, ancho - 32, 7, lista.length ? n / lista.length : 0, NOCHE_UI.ambar);
+    } else {
+      texto(xi, yy, textoDesbloqueo(mapa.id) + ' para abrirlo', 16, NOCHE_UI.titulo, { wordWrap: { width: ancho - 32 } });
+    }
+    this.botonJugar.cambiar(abierto ? '¡A jugar!' : 'Cerrado');
+    this.botonJugar.activar(abierto);
+  }
+
+  jugar() {
+    const l = this.mapas[this.indice];
+    if (!l || this.empezando) return;
+    if (!l.abierto) { // cerrado: dice qué hay que hacer
+      this.avisar(l.m.nombre + ': ' + textoDesbloqueo(l.m.id));
       this.cameras.main.shake(120, 0.004);
       return;
     }
     this.empezando = true;
-    guardarMapaElegido(mapa.id);
-    this.scene.start('GameScene', { ...this.datosRazas(), mapa: mapa.id });
+    guardarMapaElegido(l.m.id);
+    sonidoCartaV2(this, 'elegir');
+    // La cámara se acerca al lugar y empieza la noche
+    const cam = this.cameras.main;
+    cam.pan(l.x, l.y, 380, 'Sine.easeIn');
+    cam.zoomTo(2.2, 380, 'Sine.easeIn');
+    cam.fadeOut(380, 0, 0, 0);
+    this.time.delayedCall(400, () => this.scene.start('GameScene', { ...this.datosRazas(), mapa: l.m.id }));
+  }
+
+  volver() {
+    if (!this.empezando) this.scene.start('PerroScene');
   }
 
   // { raza } en 1 jugador; { raza, razaJ2 } en cooperativo (v0.28)
   datosRazas() {
     return this.razaJ2 ? { raza: this.razaId, razaJ2: this.razaJ2 } : { raza: this.razaId };
   }
+}
 
-  crearCartas() {
-    const w = this.scale.width;
-    const n = this.mapas.length;
-    const separacion = Math.min(300, (w - 20) / n);
-    const ancho = separacion - 16;
-    const alto = 360;
-    const arriba = 96;
-    const inicioX = w / 2 - ((n - 1) * separacion) / 2;
-    const anchoTexto = ancho - 20;
-    this.cartas = [];
+// Dibujos de los enemigos que salen en un mapa: primero los que son solo de ese mapa
+function enemigosDeFicha(escena, mapaId) {
+  const E = CONFIG.ENEMIGOS;
+  const propios = Object.keys(E).filter((id) => E[id].SPRITE && escena.textures.exists(E[id].SPRITE) && (!E[id].MAPAS || E[id].MAPAS.includes(mapaId)));
+  const peso = (id) => (E[id].MAPAS ? E[id].MAPAS.length : 9) + (E[id].SOLO_CON_DUENO ? 20 : 0);
+  return propios.sort((a, b) => peso(a) - peso(b)).map((id) => E[id].SPRITE);
+}
 
-    this.mapas.forEach((mapa, i) => {
-      const cx = inicioX + i * separacion;
-      const cfg = CONFIG.MAPAS[mapa.id];
-      const bloqueado = !mapaDesbloqueado(mapa.id);
-
-      const fondo = this.add.rectangle(cx, arriba + alto / 2, ancho, alto, 0x2b2b3a).setStrokeStyle(3, 0x888899)
-        .setInteractive({ useHandCursor: !bloqueado });
-      fondo.on('pointerover', () => { if (!bloqueado && !modoTactil()) this.marcar(i); });
-      fondo.on('pointerdown', () => this.jugar(i));
-      const flecha = this.add.text(cx, arriba - 4, '▼', {
-        fontFamily: FUENTE, fontSize: '18px', color: '#f2d64b'
-      }).setOrigin(0.5, 1);
-
-      if (!modoTactil()) {
-        this.add.text(cx - ancho / 2 + 8, arriba + 6, '[' + (i + 1) + ']', { fontFamily: FUENTE, fontSize: '14px', color: '#aaaaaa' });
-      }
-
-      // Miniatura del mapa (el mapa real, visto desde arriba)
-      const anchoMini = ancho - 24;
-      const altoMini = Math.round(anchoMini * 0.56);
-      const yMini = arriba + 28;
-      const g = this.add.graphics();
-      dibujarMiniaturaMapa(g, mapa.id, cx - anchoMini / 2, yMini, anchoMini, altoMini);
-      if (bloqueado) {
-        g.fillStyle(0x000000, 0.7).fillRect(cx - anchoMini / 2, yMini, anchoMini, altoMini);
-        dibujarCandado(g, cx, yMini + altoMini / 2 + 6);
-      }
-
-      // Textos
-      let y = yMini + altoMini + 8;
-      const poner = (texto, estilo, espacio) => {
-        const t = this.add.text(cx, y, texto, {
-          fontFamily: FUENTE, align: 'center', wordWrap: { width: anchoTexto }, ...estilo
-        }).setOrigin(0.5, 0);
-        y += t.height + espacio;
-        return t;
-      };
-      poner(mapa.nombre, { fontSize: '22px', color: bloqueado ? '#9e9e9e' : '#ffe082', fontStyle: 'bold' }, 4);
-      if (bloqueado) {
-        poner('BLOQUEADO: ' + textoDesbloqueo(mapa.id) + ' para desbloquearlo',
-          { fontSize: '13px', color: '#ffab91', fontStyle: 'bold' }, 6);
-      } else {
-        poner(mapa.descripcion, { fontSize: '13px', color: '#ffffff', fontStyle: 'italic' }, 6);
-      }
-      const dif = dificultadMapa(mapa.id);
-      const nivelDif = Math.max(dif.VIDA, dif.DANO, dif.CANTIDAD);
-      poner('Dificultad: ' + (nivelDif <= 1 ? 'normal' : '×' + numeroPausa(nivelDif, 2)),
-        { fontSize: '12px', color: nivelDif >= 1.5 ? '#ff8a80' : nivelDif > 1 ? '#ffcc80' : '#c5e1a5', fontStyle: 'bold' }, 2);
-      poner('Obstáculos: ' + mapa.obstaculos.join(', '), { fontSize: '12px', color: '#cfd8dc' }, 2);
-      poner('Tamaño: ' + cfg.ANCHO + ' × ' + cfg.ALTO, { fontSize: '12px', color: '#9e9e9e' }, 6);
-
-      // Ultra raros de este mapa (silueta si no lo has encontrado)
-      const lista = listaColeccionables(mapa.id);
-      poner('✦ Ultra raros: ' + cuantosEncontrados(mapa.id) + ' / ' + lista.length, {
-        fontSize: '13px', color: '#f8bbd0', fontStyle: 'bold'
-      }, 2);
-      const maxIconos = Math.floor((ancho - 20) / 22);
-      const mostrar = lista.slice(0, maxIconos);
-      const x0 = cx - ((mostrar.length - 1) * 22) / 2;
-      mostrar.forEach((c, k) => {
-        const icono = this.add.image(x0 + k * 22, y + 10, claveColeccionable(c.id), 0).setScale(1.25);
-        if (copiasColeccionable(c.id) <= 0) icono.setTintFill(0x000000).setAlpha(0.6);
-      });
-
-      this.cartas.push({ fondo, flecha });
-    });
-  }
+// Candado de pixel art centrado en (x, y). k = tamaño del píxel
+function candadoChico(g, x, y, color, hueco, k) {
+  const p = k || 1.6;
+  const r = (c, a, b, an, al) => g.fillStyle(c, 1).fillRect(x + a * p, y + b * p, an * p, al * p);
+  r(color, -3, -7, 6, 1.5); r(color, -4, -6, 1.6, 6); r(color, 2.4, -6, 1.6, 6); // aro
+  r(color, -5, -1, 10, 8); r(hueco, -1, 1.5, 2, 3);                              // cuerpo y ojo
 }
 
 // Candado dorado de pixel art (mapas bloqueados)

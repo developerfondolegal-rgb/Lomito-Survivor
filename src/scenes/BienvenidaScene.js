@@ -5,7 +5,7 @@
 // Al tocar la pantalla o presionar cualquier tecla, va al menú (MenuScene).
 // v0.34: la primera vez pasa antes por las cartas "Cómo jugar" (src/scenes/ComoJugarScene.js).
 // Si hay sesión de Google con apodo, saluda: "¡Guau, bienvenido de vuelta, [apodo]!".
-// (FUENTE viene de MenuScene.js; margenExtra y modoTactil, de src/tactil.js;
+// (FUENTE viene de src/estilo.js; margenExtra y modoTactil, de src/tactil.js;
 //  ONLINE y alCambiarOnline, de src/online.js)
 
 class BienvenidaScene extends Phaser.Scene {
@@ -16,6 +16,7 @@ class BienvenidaScene extends Phaser.Scene {
   // v0.42: música de La Plaza y v0.44: del menú (src/musica.js). Si no carga, el juego sigue sin música
   preload() {
     cargarMusica(this);
+    cargarImagenesMenu(this); // v0.73 (src/estilo.js)
   }
 
   create() {
@@ -51,12 +52,12 @@ class BienvenidaScene extends Phaser.Scene {
 
     // "Toca o presiona cualquier tecla para empezar" (parpadea), abajo de las patas de los perros
     const empezar = this.add.text(w / 2, h - 16 - e, cfg.TEXTO_EMPEZAR, {
-      fontFamily: FUENTE, fontSize: '20px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
+      fontFamily: FUENTE, fontSize: '20px', color: '#ffc46e', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
     }).setOrigin(0.5);
     this.tweens.add({ targets: empezar, alpha: 0.15, duration: 600, yoyo: true, repeat: -1 });
 
     this.add.text(w - 10 - e, h - 4 - e, 'v' + VERSION_JUEGO, {
-      fontFamily: FUENTE, fontSize: '13px', color: '#888888'
+      fontFamily: FUENTE, fontSize: '13px', color: '#a9b2dc'
     }).setOrigin(1, 1);
 
     // Cualquier tecla o toque va al menú (con una pequeña espera para no saltarla sin querer)
@@ -66,8 +67,8 @@ class BienvenidaScene extends Phaser.Scene {
     });
   }
 
-  update(tiempo) {
-    this.portada.actualizar(tiempo);
+  update(tiempo, delta) {
+    this.portada.actualizar(tiempo, delta);
   }
 
   irAlMenu() {

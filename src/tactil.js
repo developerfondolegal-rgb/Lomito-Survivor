@@ -399,7 +399,7 @@ function botonPantalla(escena, cx, cy, ancho, alto, texto, color, alTocar, tam) 
   const g = escena.add.graphics();
   const pintar = (encima) => {
     g.clear();
-    marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x4a3a2a : 0x2b2333);
+    marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x2a3162 : 0x1b2148);
   };
   pintar(false);
   const etiqueta = escena.add.text(cx, cy, texto, {
