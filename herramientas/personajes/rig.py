@@ -2,14 +2,17 @@
 import numpy as np, math
 from PIL import Image
 from scipy import ndimage as N
-W=48;SS=1
-def lienzo(n):
-    global W,xx,yy
-    W=n;yy,xx=np.mgrid[0:n,0:n].astype(float);xx+=.5;yy+=.5
+def lienzo(n,k=1):
+    """Cuadro de n unidades de lado. k: píxeles por unidad (1 en la partida, 2 en la versión grande de los menús).
+    Todas las medidas de las razas van en unidades, así que el mismo perro sale en los dos tamaños"""
+    global LADO,K,W,xx,yy
+    LADO=n;K=k;W=n*k;yy,xx=np.mgrid[0:W,0:W].astype(float);xx=(xx+.5)/k;yy=(yy+.5)/k
 lienzo(48)
 hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
 def ruido(seed,s):
-    r=np.random.default_rng(seed).standard_normal((W,W));r=N.gaussian_filter(r,s);return r/np.abs(r).max()
+    r=np.random.default_rng(seed).standard_normal((LADO,LADO));r=N.gaussian_filter(r,s)
+    if K>1:r=N.zoom(r,K,order=3,grid_mode=True,mode='nearest')
+    return r/np.abs(r).max()
 CRUZ=np.array([[0,1,0],[1,1,1],[0,1,0]])
 def entera(m):
     """Solo el pedazo más grande: el pelo a veces deja píxeles sueltos en el aire"""
@@ -25,13 +28,22 @@ def campo(pts,pelo=0,sem=1):
     return best,h
 def brillo(m,h,aplana=1.):
     """Luz arriba a la izquierda sobre un relieve"""
-    H=N.gaussian_filter(np.where(m,h,0),.8)*aplana;gx=N.sobel(H,1)/8;gy=N.sobel(H,0)/8
+    H=N.gaussian_filter(np.where(m,h,0),.8*K)*aplana;gx=N.sobel(H,1)/8*K;gy=N.sobel(H,0)/8*K
     return (gx*.42+gy*.78+.62)/np.sqrt(gx*gx+gy*gy+1)
 tono=lambda s:np.clip(np.digitize(s,[.12,.42,.74,1.0]),0,4)
 def limpia(t,m):
     """Quita los píxeles sueltos: un tono sin vecinos iguales toma el del medio de su cruz"""
     q=np.where(m,t,-9);v=np.stack([np.roll(q,d,a) for d,a in((1,0),(-1,0),(1,1),(-1,1))]);solo=m&~(v==t).any(0)&((v>=0).sum(0)>2)
     return np.where(solo,np.sort(np.where(v<0,t,v),0)[1:3].mean(0).round().astype(int),t)
+class Celdas:
+    """Una capa del lienzo grande, leída y escrita por unidades enteras"""
+    def __init__(o,m):o.m=m
+    def __getitem__(o,q):return o.m[q[0]*K,q[1]*K]
+    def __setitem__(o,q,v):o.m[q[0]*K:(q[0]+1)*K,q[1]*K:(q[1]+1)*K]=v
+class Vista:
+    """Lo que reciben los dibujos a mano de una raza (`extra`): pueden tocar L.c[y,x] y L.a[y,x] en unidades en cualquier tamaño"""
+    def __init__(o,L):o.L=L;o.c=Celdas(L.c);o.a=Celdas(L.a)
+    def __getattr__(o,n):return getattr(o.L,n)
 suave=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
 class Lienzo:
     def __init__(o,contorno):
@@ -42,8 +54,8 @@ class Lienzo:
         d,h=campo(pts,pelo,sem);o.pinta(d<0,h,rampa,marcas,luz,linea,aplana,grupo)
     def forma(o,pol,rampa,luz=0,linea=None,marcas=(),grupo=None):
         from PIL import ImageDraw
-        k=8;i=Image.new('L',(W*k,W*k));ImageDraw.Draw(i).polygon([(x*k,y*k) for x,y in pol],fill=255)
-        m=np.array(i.resize((W,W),Image.BOX))>127;h=np.minimum(N.distance_transform_edt(np.pad(m,1))[1:-1,1:-1],3)
+        k=8;i=Image.new('L',(W*k,W*k));ImageDraw.Draw(i).polygon([(x*k*K,y*k*K) for x,y in pol],fill=255)
+        m=np.array(i.resize((W,W),Image.BOX))>127;h=np.minimum(N.distance_transform_edt(np.pad(m,1))[1:-1,1:-1]/K,3)
         o.pinta(m,h,rampa,marcas,luz,linea,1.,grupo)
     def pinta(o,m,h,rampa,marcas,luz,linea,aplana,grupo):
         if not m.any():return
@@ -69,13 +81,25 @@ class Lienzo:
         m=m&o.a
         if m.any():o.T[m]=np.clip(o.T[m]-n,0,4);o.c[m]=np.take_along_axis(o.R,o.T[...,None,None],2)[:,:,0][m]
     def px(o,x,y,c):
-        x,y=int(round(x)),int(round(y))
-        if 0<=x<W and 0<=y<W:o.c[y,x]=hx(c);o.a[y,x]=True
+        x,y=int(round(x*K)),int(round(y*K))
+        for Y in range(max(y,0),min(y+K,W)):
+            for X in range(max(x,0),min(x+K,W)):o.c[Y,X]=hx(c);o.a[Y,X]=True
     def sello(o,x,y,filas,pal,flip=False):
+        if K==2:return o.sello2(x,y,filas,pal)
         x,y=math.floor(x+.5),math.floor(y+.5)
         for j,f in enumerate(filas):
             for i,ch in enumerate(f):
                 if ch!='.':o.px(x+i,y+j,pal[ch])
+    def sello2(o,x,y,filas,pal):
+        """Sello al doble: cada letra son 2x2 píxeles con las esquinas limadas (regla de Scale2x)"""
+        x,y=math.floor(x*2+.5),math.floor(y*2+.5);an=max(map(len,filas));q=[f.ljust(an,'.') for f in filas]
+        g=lambda j,i:q[j][i] if 0<=j<len(q) and 0<=i<an else '.'
+        for j in range(len(q)):
+            for i in range(an):
+                e,a,b,l,r=g(j,i),g(j-1,i),g(j+1,i),g(j,i-1),g(j,i+1)
+                for dj,di,ch in((0,0,l if l==a and a!=r and l!=b else e),(0,1,r if a==r and a!=l and r!=b else e),(1,0,l if l==b and l!=a and b!=r else e),(1,1,r if b==r and b!=l and r!=a else e)):
+                    X,Y=x+i*2+di,y+j*2+dj
+                    if ch!='.' and 0<=X<W and 0<=Y<W:o.c[Y,X]=hx(pal[ch]);o.a[Y,X]=True
     def listo(o,sombra=True):
         im=np.zeros((W,W,4),np.uint8);a=o.a
         b=N.binary_dilation(a,np.array([[0,1,0],[1,1,1],[0,1,0]]))&~a
@@ -99,7 +123,8 @@ def rot(p,a,c):
 def perro(b,pose='idle',f=0):
     """b: datos de la raza. pose: idle/correr/ataque/dano"""
     L=Lienzo(b.get('cont','#1c0f1c'));q=b['pelaje'];lin=b['linea'];q2=b.get('patas',q);pn=b.get('punta',q2)
-    cx,cy=b['cad'];px_,py=b['pecho'];suelo=W-2.6;dy=0;incl=0;hx_,hy=b['cab'];boca=b.get('boca',0);an=[0,0,0,0];lev=[0,0,0,0];cola=0;parp=False;est=0;arco=0
+    if K>1:b=dict(b,**{k:(lambda g:lambda L,*a:g(Vista(L),*a))(b[k]) for k in('extra','pliegues') if k in b})   # dibujos a mano de la raza
+    cx,cy=b['cad'];px_,py=b['pecho'];suelo=LADO-2.6;dy=0;incl=0;hx_,hy=b['cab'];boca=b.get('boca',0);an=[0,0,0,0];lev=[0,0,0,0];cola=0;parp=False;est=0;arco=0
     if pose=='idle':dy=[0,.0,.7,.7][f];hy+=[0,-.3,.3,.6][f];cola=[0,.12,.2,.08][f];parp=f==3 and bool(b.get('parp'))   # True: párpado; 2: ojos en cruz (daño)
     if pose=='correr':
         t=f/6*2*math.pi;am=b.get('zanc',.62)
@@ -119,7 +144,7 @@ def perro(b,pose='idle',f=0):
     def dentro(P):
         """Si la punta se sale del cuadro, corre la cadena de a poco desde la raíz (cola y patas estiradas)"""
         for s_ in(1,-1):
-            q=[(x if s_>0 else W-x)-r for x,y,r in P];v=1.3-min(q);j=max(1,q.index(min(q)))
+            q=[(x if s_>0 else LADO-x)-r for x,y,r in P];v=1.3-min(q);j=max(1,q.index(min(q)))
             if v>0:P=[(x+s_*v*min(1,i/j),y,r) for i,(x,y,r) in enumerate(P)]
         return P
     def pata(i,x,y,tras):
@@ -135,10 +160,11 @@ def perro(b,pose='idle',f=0):
     def dedos(P,rampa,m,osc):
         """Una o dos hendiduras cortas al frente de la pata"""
         x,y,r=P[-1]
-        for j in range(2 if r>1.7 else 1):
-            X=int(round(x+r*.45-j*max(2,r*.9)));Y=np.where(m[:,min(max(X,0),W-1)])[0]
-            if len(Y) and 0<=X<W and abs(Y.max()-y-r)<1.6:
-                for k in range(max(1,round(r*.5))):L.c[Y.max()-k,X]=hx(rampa[0])*.7+hx(lin)*osc
+        n,sep,alto=(2 if r>1.7 else 1,max(2,r*.9),r*.5) if K==1 else (2,max(1.3,r*.62),r*.6*K)
+        for j in range(n):
+            X=int(round((x+r*.45-j*sep)*K));Y=np.where(m[:,min(max(X,0),W-1)])[0]
+            if len(Y) and 0<=X<W and abs(Y.max()/K-y-r)<1.6:
+                for k in range(max(1,round(alto))):L.c[Y.max()-k,X]=hx(rampa[0])*.7+hx(lin)*osc
     def media(i):
         """Borde del calcetín: inclinado y disparejo, pegado a la pata para que se mueva con ella"""
         x,y,r=A[i][-1];return yy>y+.1-calc-(xx-x)*.2-.6*np.sin((xx-x)*1.9+i) if calc else yy<-1
@@ -180,20 +206,22 @@ def perro(b,pose='idle',f=0):
     un=b.get('union',1.)*b['rc']/5.6          # qué tan arriba llega la línea de la axila y del ijar (menos en los peludos)
     for i in(0,2):
         d,h=D[i];m=entera(d<0);x,y,r=A[i][0];w=.42+.58*suave((yy-y-r*.3)/(b['rc' if i==0 else 'rp']*.95))
-        b_=N.binary_dilation(m,CRUZ)&~m&L.a;pr=-dt/un;hondo=b_&mt&(yy>y)
+        b_=N.binary_dilation(m,CRUZ)&~m&L.a;pr=-dt/un;hondo=b_&mt&(yy>y)&((K==1)|(i==2)|(xx>x))   # al doble, el borde de la grupa no lleva línea
         o_=b_&~mt&~grupa;L.c[o_]=hx(lin)*.55+L.R[o_][:,0]*.45;L.c[hondo&(pr<1.1)]=hx(lin);L.baja(hondo&(pr>=1.1)&(pr<2.3),2);L.baja(hondo&(pr>=2.3)&(pr<(5 if i==0 else 3.6)),1)
         rp,rpn=piel_(i,False);pie_=suave((yy-A[i][-1][1]+rl[1]*1.6)/rl[1])*.12;L.pon(m,su*(1-w)+(brillo(m,h)-.05+pie_)*w,rp,[(k_&(dt<-.2),r_) for k_,r_ in mk]+[(media(i),rpn)]);dedos(A[i],rpn,m,.3)
+        if 'contraluz' in b:                  # razas muy oscuras: un filo de luz separa la pata de lo que tiene detrás
+            filo=m&~np.roll(m,-1,1)&np.roll(L.a,-1,1)&(yy>y+r*1.2);L.c[filo]=hx(b['contraluz'])
     if 'panza' in b:                          # retazos claros de pocos píxeles que dejan las patas al cruzar: fuera
         v=z&(L.id==idc)&~(dn<0);et,n=N.label(v)
         for i in range(1,n+1):
-            if (et==i).sum()<6*un*un:L.R[et==i]=np.array([hx(c) for c in q]);L.baja(et==i,0)
+            if (et==i).sum()<6*un*un*K*K:L.R[et==i]=np.array([hx(c) for c in q]);L.baja(et==i,0)
     # cuello
     L.pon(dn<0,su,b.get('cuellop',q),(mk if 'jefe' not in b else [])+(b['cuellom'](hx_,hy) if 'cuellom' in b else []),grupo=103)
     if 'melena' in b:
         for i,(x,y,r) in enumerate(b['melena']):L.parte([(hx_+x,hy+y,r)],b.get('melenap',q),pelo=b.get('pelo',0)*1.25,sem=40+i,linea=None,luz=.02,grupo=777)
     if 'collar' in b:
-        t,rp=b['collar'];ax,ay=(px_-.4)*.42+(hx_-1.6)*.58,(py-2.2)*.42+(hy+2.6)*.58;ux,uy=hx_-1.6-(px_-.4),hy+2.6-(py-2.2);n=math.hypot(ux,uy);nx,ny=-uy/n,ux/n;w=(cu_[0]+cu_[1])/2+.1
-        A=(ax+nx*w,ay+ny*w);B=(ax-nx*w,ay-ny*w);L.parte([(A[0],A[1],1.25),(B[0],B[1],1.25)],R[rp],linea=lin)
+        t,rp=b['collar'];ax,ay=(px_-.4)*.42+(hx_-1.6)*.58,(py-2.2)*.42+(hy+2.6)*.58;ux,uy=hx_-1.6-(px_-.4),hy+2.6-(py-2.2);n=math.hypot(ux,uy);nx,ny=-uy/n,ux/n;w=(cu_[0]+cu_[1])/2+.1;sin=(L.a.copy(),L.c.copy())
+        A=(ax+nx*w,ay+ny*w);B=(ax-nx*w,ay-ny*w);L.parte([(A[0],A[1],1.25),(B[0],B[1],1.25)],R[rp],linea=lin,grupo=900)
         fr=max((A,B),key=lambda p:p[0]);
         if t=='panuelo':L.forma([(fr[0]-6.6,fr[1]-1.6),(fr[0]+1.4,fr[1]-.4),(fr[0]-2.0,fr[1]+6.4)],R[rp],luz=.1,linea=lin)
         if t=='placa':L.sello(fr[0]-1,fr[1]+.6,['.o.','oyo','.o.'],dict(o='#e8952a',y='#fff2a0'))
@@ -249,6 +277,15 @@ def perro(b,pose='idle',f=0):
         if b.get('fiero') or pose=='ataque':L.sello(ex-2,ey-3,['cc...','.ccc.','...cc'],dict(c=ce))
         elif 'cejac' in b:L.sello(ex-1,ey-3,['.ccc'],dict(c=b['cejac']))
     oreja(False)
+    if K>1:                                   # retazos que al doble asoman detrás de la cabeza o la oreja y parecen manchas
+        et,n=N.label(L.id==500)
+        for i in range(1,n+1):
+            if (et==i).sum()<24:L.c[et==i]=hx(lin)
+        et,n=N.label(L.id==900)
+        for i in range(1,n+1):
+            m=et==i
+            if m.sum()<60 and xx[m].mean()<ax:   # el collar por la nuca, tapado casi entero: queda como si no asomara
+                m|=N.binary_dilation(m,np.ones((3,3)))&(L.id==103);L.a[m]=sin[0][m];L.c[m]=sin[1][m]
     if 'extra' in b:b['extra'](L,hx_,hy,px_,py,b)
     return L.listo()
 
@@ -286,6 +323,9 @@ def cuadros(b):
     if b.get('jefe'):o['aullido']=[perro(b,'aullido',f) for f in range(3)]
     d=o['dano'][0];o['muerte']=[girar(d,28,s),girar(d,95,s),girar(d,180,s)]
     return {k:[sombra(i,s) for i in v] for k,v in o.items()}
+def cuadros_grandes(b):
+    """El reposo al doble de detalle, para los menús (el resto de las animaciones sigue en 48)"""
+    n=b.get('n',48);lienzo(n,2);return {'idle':[sombra(perro(b,'idle',f),(n-2)*2) for f in range(4)]}
 def cuadros_paloma():
     o={'idle':[paloma('idle',f) for f in(0,1)],'caminar':[paloma('caminar',f) for f in(0,1)],'dano':[paloma('dano')]};d=o['dano'][0];o['muerte']=[girar(d,40,29),girar(d,110,29),girar(d,180,29)]
     return {k:[sombra(i,30,70) for i in v] for k,v in o.items()}

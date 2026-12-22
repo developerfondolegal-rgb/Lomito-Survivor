@@ -1,3 +1,4 @@
+import rig
 from rig import *
 Q=R
 B={}
@@ -7,7 +8,7 @@ Q['fuego']=['#5c1a1c','#8a2a1e','#bc4422','#e2682e','#ffa257'];Q['naranja']=['#8
 Q['bravo']=['#2a1a1c','#452a26','#654032','#8a5c42','#b88660'];Q['humo']=['#17161f','#282631','#3d3a48','#5a5667','#868197']
 B['quiltro']=dict(pelaje=Q['miel'],punta=Q['crema'],linea='#5a2a1c',cont='#2a1220',cad=(14.5,28.2),pecho=(27.5,27.6),rc=5.6,rp=6.7,lomo=[(.5,.5,5.5)],cab=(33.2,17.2),rh=6.2,pata=(3.3,1.75),calcetin=4.2,
  cola=[(0,0,2.1),(-3.6,-4.6,2.3),(-3.4,-10,2.2),(.2,-13,1.5)],colan=5.4,panza=(Q['crema'],[(.1,6.7,1.6),(.6,7.4,2.1)]),marcas=[(lambda x,y:(y<25.4+np.sin(x*.9)*.9)&(x<29),'miel2')],
- cuellom=lambda hx_,hy:[(xx>hx_+.6,Q['crema'])],collar=('panuelo','rojo'),oreja=dict(t='caida',x=-2.6,y=-3.6,l=5.6,r=2.3,p=Q['miel2']),oreja2=dict(t='punta',x=-3.6,y=-3.4,l=6.6,r=3.3,p=Q['miel2'],d=-.05),hocico=dict(l=5.6,a=.10,r0=3.5,r1=2.5,y=1.9,p=Q['crema']),
+ cuellom=lambda hx_,hy:[(rig.xx>hx_+.6,Q['crema'])],collar=('panuelo','rojo'),oreja=dict(t='caida',x=-2.6,y=-3.6,l=5.6,r=2.3,p=Q['miel2']),oreja2=dict(t='punta',x=-3.6,y=-3.4,l=6.6,r=3.3,p=Q['miel2'],d=-.05),hocico=dict(l=5.6,a=.10,r0=3.5,r1=2.5,y=1.9,p=Q['crema']),
  cabm=[(lambda x,y:(x>2.2)&(y>1.2),'crema'),(lambda x,y:(np.abs(x-3.0)<1.3)&(y<0),'crema'),(lambda x,y:(x<.4)&(y<-1.5),'miel2')],ojo=(1.9,-1.2),cejac='#ffe9b8',iris='#7a3a12',parp=1,boca=1)
 B['pitbull']=dict(pelaje=Q['azulado'],punta=Q['blanco'],linea='#1d2136',cont='#0e1020',cad=(14,29.6),pecho=(27.6,28.4),rc=5.8,rp=8.0,lomo=[(.5,.4,6.2)],cab=(34.4,18.6),rh=6.8,craneo=[(-1.8,.6,6.6),(.8,2.6,5.8)],pata=(3.7,2.2),calcetin=2.4,cuello=(7.0,6.4),sepd=4.4,atrasd=2.4,
  cola=[(0,0,1.7),(-4.2,.2,1.3),(-7.4,-1.8,.8)],panza=(Q['blanco'],[(.86,5.8,2.2),(1.1,3.0,4.8)]),collar=('puas','rojo'),oreja=dict(t='atras',x=-1.8,y=-5.4,l=4.4,r=1.9,p=Q['azulado2']),
@@ -17,9 +18,9 @@ B['galgo']=dict(pelaje=Q['blanco'],linea='#6a7396',cont='#23264a',cad=(12.4,25.0
  oreja=dict(t='atras',x=-1.8,y=-2.0,l=5.0,r=1.35,p=Q['tigre']),hocico=dict(l=7.6,a=.20,r0=2.5,r1=1.15,y=.8),cabm=[(lambda x,y:(x<.8)&(y<1.4),'tigre')],ojo=(1.2,-.5),iris='#6a3a1c',cejac='#ffffff')
 B['beagle']=dict(pelaje=Q['tan'],punta=Q['blanco'],linea='#4a2214',cont='#221018',cad=(14.4,29.6),pecho=(27.4,29.2),rc=5.6,rp=6.7,lomo=[(.5,.3,5.7)],cab=(33.2,18.4),rh=6.6,pata=(3.2,1.95),calcetin=7,
  cola=[(0,0,1.9),(-2.6,-4.6,1.9),(-2.4,-9.6,1.7),(-.8,-13.4,1.2)],colan=7,panza=(Q['blanco'],[(.1,6.0,2.0),(.6,6.6,2.8),(1.12,2.8,4.6)]),marcas=[(lambda x,y:((x-19.4)/8.8)**2+((y-23.4)/(6.6+np.sin(x*1.3)*.8))**2<1,'negroc')],
- cuellom=lambda hx_,hy:[(xx>hx_-.6,Q['blanco'])],collar=('placa','verde'),oreja=dict(t='caida',x=-2.6,y=-2.4,l=9.6,r=3.1,p=['#4f2214','#74341a','#9a4a20','#bf6a2e','#e0904a']),hocico=dict(l=4.7,a=.08,r0=3.8,r1=3.0,y=2.2,p=Q['blanco']),
+ cuellom=lambda hx_,hy:[(rig.xx>hx_-.6,Q['blanco'])],collar=('placa','verde'),oreja=dict(t='caida',x=-2.6,y=-2.4,l=9.6,r=3.1,p=['#4f2214','#74341a','#9a4a20','#bf6a2e','#e0904a']),hocico=dict(l=4.7,a=.08,r0=3.8,r1=3.0,y=2.2,p=Q['blanco']),
  cabm=[(lambda x,y:(x>2.4)&(y>1.0),'blanco'),(lambda x,y:(np.abs(x-3.6)<1.1)&(y<1.2),'blanco')],ojo=(1.5,-1.0),iris='#7a3c16',cejac='#ffd9a0',parp=1,boca=1)
-B['chowchow']=dict(pelaje=Q['negro'],linea='#10132a',cont='#0a0a18',cad=(14.2,28.8),pecho=(26.6,28.2),rc=7.0,rp=7.6,lomo=[(.5,.2,7.2)],cab=(34.0,20.0),rh=5.6,craneo=[(-1,-.6,5.2)],pata=(4.0,2.9),calcetin=0,pelo=1.0,sep=2.2,sepd=3.4,atrasd=2.0,zanc=.42,
+B['chowchow']=dict(pelaje=Q['negro'],patas=['#13162d','#1f2440','#2e3455','#434d73','#6a779f'],contraluz='#3f4970',linea='#10132a',cont='#0a0a18',cad=(14.2,28.8),pecho=(26.6,28.2),rc=7.0,rp=7.6,lomo=[(.5,.2,7.2)],cab=(34.0,20.0),rh=5.6,craneo=[(-1,-.6,5.2)],pata=(4.0,2.9),calcetin=0,pelo=1.0,sep=2.2,sepd=3.4,atrasd=2.0,zanc=.42,
  cola=[(1,-1,3.2),(-2.6,-6.4,3.8),(.8,-10.2,3.4),(3.6,-7.6,2.2)],melena=[(-6.8,3.4,5.6),(-6.4,-2.2,5.4),(-3.4,-5.6,4.6),(-3.8,8.0,5.4),(.8,8.6,4.2),(-2.6,2,6.8)],melenap=['#1a2040','#2d3860','#475787','#6b7db3','#a3b3dc'],
  oreja=dict(t='punta',x=-3.4,y=-5.2,l=4.2,r=2.0,**{'in':['#3a2a50','#5a4070','#7a5890','#5a4070','#7a5890']}),hocico=dict(l=3.0,a=.10,r0=3.5,r1=3.0,y=2.0,p=['#4c5a8c','#6f80b4','#98a8d4','#bfcbea','#e6ecfa']),
  cabp=['#0e1226','#1a2040','#2a3358','#414f7e','#6a7cb0'],ojo=(1.6,-1.2),iris='#ffb83a',claro=1,cejac='#98a8d4',ceja='#98a8d4',lengua=['#6a2aa8','#b46cf0'],boca=2)
