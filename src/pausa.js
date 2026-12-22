@@ -358,7 +358,7 @@ function calcularStats(escena) {
   if (arb('INAMOVIBLE')) red.push('Inamovible −' + pct(arb('INAMOVIBLE')) + ' de embestidas, sin red de Perrera');
   if (inst('armadura')) red.push(nombreInstinto('armadura') + nvI('armadura') + ' −' + pct(reduccionArmadura(e)));
   if (e.poder === 'melena') red.push('Melena −' + pct(reduccionMelena(e)) + (arb('MELENA_MENOS_DANO') ? ' (con árbol)' : '')); // v0.35
-  if (e.poder === 'arrugas') red.push('Arrugas: guardan la mitad de cada golpe hasta llenarse' + (arb('TENSO_MENOS_DANO') ? '. Pellejo tenso −' + pct(arb('TENSO_MENOS_DANO')) + ' desde la mitad' : ''));
+  if (e.poder === 'arrugas') red.push('Arrugas: guardan un tercio de cada golpe hasta llenarse' + (arb('TENSO_MENOS_DANO') ? '. Pellejo tenso −' + pct(arb('TENSO_MENOS_DANO')) + ' desde la mitad' : ''));
   if (arb('FAROL_MENOS_DANO')) red.push('Farol andante −' + pct(arb('FAROL_MENOS_DANO')) + ' de los que están en tu sombra'); // v0.36
   if (arb('ESTATUA_MS')) red.push('Estatua: ' + numeroPausa(arb('ESTATUA_MS') / 1000) + ' s sin daño bajo ' + pct(arb('ESTATUA_VIDA')) + ' de vida'); // v0.36
   const reduccion = 1 - (1 - collar) * (1 - e.reduccionArbol()) * (1 - reduccionArmadura(e)) * (1 - reduccionMelena(e)) * (1 - reduccionPellejo(e));

@@ -477,21 +477,21 @@ const CONFIG = {
     // Shar pei: piel suelta. Poder "Arrugas" (src/sharpei.js): guarda parte del daño y lo devuelve al sacudirse
     sharpei: {
       COLOR: 0xdc923e,          // canela
-      VIDA: 65,                 // parece poca, pero sus arrugas se llevan la mitad de los golpes
-      VELOCIDAD: 185,
-      MORDIDA_DANO: 11,
+      VIDA: 60,                 // parece poca, pero sus arrugas se llevan un tercio de los golpes
+      VELOCIDAD: 175,
+      MORDIDA_DANO: 10,
       MORDIDA_CADA_MS: 1100,
       RADIO: 24,
       HUESO_PROBABILIDAD: 0.75,
       IMAN_EXTRA: 0,
       PODER: 'arrugas',
       PODER_ESPERA_MS: 0,       // no se recarga con el tiempo: se carga con los golpes que recibe
-      ARRUGAS_MAX: 20,          // cuánto daño cabe en las arrugas (llenas, ya no guardan más)
-      ARRUGAS_PARTE: 0.5,       // qué parte de cada golpe guardan (0.5 = la mitad)
+      ARRUGAS_MAX: 18,          // cuánto daño cabe en las arrugas (llenas, ya no guardan más). Con 15 aguanta mucho menos y con 30 es el más fuerte
+      ARRUGAS_PARTE: 0.34,      // qué parte de cada golpe guardan (0.34 = un tercio)
       ARRUGAS_MINIMO: 5,        // con menos que esto no se puede sacudir
-      SACUDIDA_DANO: 1.5,       // daño a cada enemigo por cada punto guardado (20 guardados = 30). Es lo que más pesa en el equilibrio
+      SACUDIDA_DANO: 2,         // daño a cada enemigo por cada punto guardado (18 guardados = 36)
       SACUDIDA_RADIO: 70,       // tamaño del círculo (px)...
-      SACUDIDA_RADIO_EXTRA: 2,  // ...y cuánto crece por cada punto guardado (lleno = 110 px)
+      SACUDIDA_RADIO_EXTRA: 2,  // ...y cuánto crece por cada punto guardado (lleno = 106 px)
       SACUDIDA_EMPUJE: 330,     // qué tan fuerte aparta a los enemigos (a los grandes no los mueve)
       SACUDIDA_MS: 450,         // cuánto dura (en ese rato no recibe daño)
       SACUDIDA_ESPERA_MS: 900   // espera mínima entre una y otra
@@ -2116,7 +2116,7 @@ const CONFIG = {
       sharpei: {
         // Pellejo: guardar más y pegar más fuerte (esperar o soltar)
         pellejo: [
-          { ARRUGAS_MAX: 8 },                   // caben 8 más (20 → 28)
+          { ARRUGAS_MAX: 6 },                   // caben 6 más (18 → 24)
           { BABA_MS: 2000 },                    // los sacudidos quedan lentos 2 s (el freno es ATAQUES.ESCARBAR.LENTITUD)
           { ONDA_RADIO: 0.25 },                 // la Sacudida llega 25% más lejos
           { INTERES_DANO: 0.15, INTERES_TOPE: 0.9 } // ESPECIAL "Con intereses": cada segundo con las arrugas llenas, la

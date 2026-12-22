@@ -73,6 +73,6 @@ const RAZAS = [
     fortalezas: 'Mientras más le pegan, más fuerte responde.',
     debilidades: 'Con las arrugas llenas queda sin defensa.',
     poder: 'Arrugas · Sacudida [Espacio]',
-    poderTexto: 'La mitad de cada golpe se queda en sus arrugas. Sacúdete y lo devuelves multiplicado a todos los de cerca.'
+    poderTexto: 'Un tercio de cada golpe se queda en sus arrugas. Sacúdete y lo devuelves multiplicado a todos los de cerca.'
   }
 ];

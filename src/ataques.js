@@ -625,7 +625,7 @@ function golpearPerroEvento(escena, op) {
   dano *= 1 - reduccionPellejo(escena);  // Pellejo tenso (Shar pei, src/sharpei.js)
   dano = Math.max(1, Math.round(dano));
   dano = absorberTrono(escena, dano);    // v0.35: escudo del Trono (Chow chow)
-  dano = guardarEnArrugas(escena, dano); // Shar pei: la mitad del golpe se queda en las arrugas
+  dano = guardarEnArrugas(escena, dano); // Shar pei: parte del golpe se queda en las arrugas
   if (dano <= 0) {
     escena.invulnerableHasta = ahora + op.invulnerableMs;
     return 0;

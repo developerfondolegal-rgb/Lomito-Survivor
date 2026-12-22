@@ -2988,7 +2988,7 @@ class GameScene extends Phaser.Scene {
     dano = Math.max(1, Math.round(dano));
     // v0.35: el escudo del Trono (Chow chow) se lleva el golpe primero
     dano = absorberTrono(this, dano);
-    dano = guardarEnArrugas(this, dano);       // Shar pei: la mitad del golpe se queda en las arrugas
+    dano = guardarEnArrugas(this, dano);       // Shar pei: parte del golpe se queda en las arrugas
     if (dano <= 0) {
       this.invulnerableHasta = this.tiempoSobrevivido + CONFIG.PERRO_INVULNERABLE_MS;
       return;

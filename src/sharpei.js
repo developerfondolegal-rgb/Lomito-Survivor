@@ -1,6 +1,6 @@
 // ===============================================================
 //  SHAR PEI: poder "Arrugas" y las mejoras de su árbol.
-//  - Pasivo: la mitad de cada golpe se queda en sus arrugas y no le quita vida,
+//  - Pasivo: un tercio de cada golpe se queda en sus arrugas y no le quita vida,
 //    hasta que se llenan. Llenas ya no guardan nada: hay que sacudirse.
 //  - Activo "Sacudida": misma tecla / botón que el Sprint del Galgo (J1 Espacio,
 //    J2 Enter o botón A del control, celular botón SACUDIR). Suelta todo lo
@@ -276,6 +276,6 @@ function textoArrugas(perro, tecla) {
 // Pestaña Stats de la pausa
 function detalleArrugas(escena) {
   const B = escena.base;
-  return 'Guarda la mitad de cada golpe, hasta ' + escena.poderEsperaTotal + '. Al sacudirte hace ' + numeroPausa(B.SACUDIDA_DANO) +
+  return 'Guarda un tercio de cada golpe, hasta ' + escena.poderEsperaTotal + '. Al sacudirte hace ' + numeroPausa(B.SACUDIDA_DANO) +
     ' de daño por arruga (hasta ' + Math.round(escena.poderEsperaTotal * B.SACUDIDA_DANO) + ')';
 }
