@@ -298,6 +298,21 @@ function feDibujarIsla(l, isla) {
   l.r(0, 0, l.w, 1, isla.norte ? FE_MADERA[3] : FE_TINTA); l.r(0, 0, 1, l.h, FE_TINTA); l.r(l.w - 1, 0, 1, l.h, FE_TINTA);
 }
 
+// Dónde está la ampolleta de cada puesto (px de dibujo)
+function feFocosIsla(isla) {
+  const norte = isla.norte ? 42 : 0;
+  return [].concat((isla.norte || []).map((r, i) => [i * 80 + 40, 16]), (isla.sur || []).map((r, i) => [i * 80 + 40, norte + 31]),
+    (isla.izq || []).map((r, i) => [14, i * 65 + 32]), (isla.der || []).map((r, i) => [85, i * 65 + 32]));
+}
+
+function feFranjasBrillo(d) {
+  const focos = feFocosIsla(d.isla), acostada = feEsHorizontal(d.isla), eje = acostada ? 1 : 0;
+  return [...new Set(focos.map((f) => f[eje]))].map((v) => {
+    const a = Math.max(0, v - 9), lado = Math.min(19, (acostada ? d.h : d.w) - a);
+    return acostada ? { x: 0, y: a, w: d.w, h: lado } : { x: a, y: 0, w: lado, h: d.h };
+  });
+}
+
 // ---------------- Crear las texturas ----------------
 
 // Lo llama crearPlaza (src/mapa.js). Los dibujos quedan guardados: la segunda partida no los repite.
@@ -306,13 +321,23 @@ function feCrearImagenes(escena, mapa) {
     if (escena.textures.exists(clave)) return;
     const d = mapa.imagenes[clave];
     const l = feLienzo(d.w, d.h);
-    if (d.tipo === 'isla') feDibujarIsla(l, d.isla);
+    if (d.tipo === 'isla') { feDibujarIsla(l, d.isla); feBrillo(escena, clave, d.w, d.h, (b) => feFocosIsla(d.isla).forEach(([x, y]) => feChispa(b, x, y, 9))); }
     else if (FE_DIBUJOS[d.tipo]) FE_DIBUJOS[d.tipo](l, d, escena, clave);
     const t = l.textura(escena, clave);
     if (d.alto) { t.add('alto', 0, 0, 0, d.w, d.alto); t.add('bajo', 0, 0, d.alto, d.w, d.h - d.alto); }
   });
   // Ampolletas prendidas: encima de la oscuridad (800), se apagan de día (src/luces.js)
-  mapa.faroles.forEach((f) => {
-    if (f.brillo && escena.textures.exists(f.brillo.clave)) f.brillo.img = escena.add.image(f.brillo.x, f.brillo.y, f.brillo.clave).setScale(FE_ESCALA).setDepth(800.5);
+  mapa.brillos = [];
+  mapa.adornos.forEach((a) => {
+    const clave = a.clave + '_brillo';
+    if (a.cuadro === 'alto' || !escena.textures.exists(clave)) return;
+    const x = a.xc || a.x, y = a.yc || a.y, t = escena.textures.get(clave), d = mapa.imagenes[a.clave];
+    // De una isla solo se dibujan las franjas con ampolletas: el resto de la imagen está vacío
+    const franjas = d.tipo === 'isla' ? feFranjasBrillo(d) : [null];
+    franjas.forEach((f, i) => {
+      if (f && !t.has('f' + i)) t.add('f' + i, 0, f.x, f.y, f.w, f.h);
+      const img = escena.add.image(x + (f ? f.x + f.w / 2 - d.w / 2 : 0) * FE_ESCALA, y + (f ? f.y + f.h / 2 - d.h / 2 : 0) * FE_ESCALA, clave, f ? 'f' + i : undefined);
+      mapa.brillos.push(img.setScale(FE_ESCALA).setDepth(800.5));
+    });
   });
 }

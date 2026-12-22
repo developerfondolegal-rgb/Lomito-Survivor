@@ -804,7 +804,22 @@ function crearOscuridad(escena) {
     .setOrigin(0).setScrollFactor(0).setDepth(800);
   const luz = (radio) => escena.make.image({ x: 0, y: 0, key: texturaLuz(escena, radio), add: false })
     .setScale(ESCALA_PIXEL);
-  return { capa, luzFarol: luz(CONFIG.LUZ_FAROL_RADIO), luzPerro: luz(CONFIG.LUZ_PERRO_RADIO) };
+  return { capa, luzFarol: luz(CONFIG.LUZ_FAROL_RADIO), luzPerro: luz(CONFIG.LUZ_PERRO_RADIO), luzSuave: luz(CONFIG.LUZ_FAROL_RADIO).setAlpha(CONFIG.LUZ_SUAVE_FUERZA) };
+}
+
+// v0.76: junta todas las luces del cuadro para borrarlas de una sola vez (capa.erase con la lista).
+// Antes cada luz cambiaba de lienzo por separado, y eso era lo más pesado de la noche.
+// Devuelve abrir(cual, x, y); las imágenes se guardan y se reutilizan.
+function prepararLuces(oscuridad) {
+  const usadas = { luzFarol: 0, luzPerro: 0, luzSuave: 0 };
+  oscuridad.abiertas = [];
+  return (cual, x, y) => {
+    const modelo = oscuridad[cual];
+    const lista = modelo.copias || (modelo.copias = [modelo]);
+    const n = usadas[cual]++;
+    if (!lista[n]) lista[n] = modelo.scene.make.image({ x: 0, y: 0, key: modelo.texture.key, add: false }).setScale(modelo.scaleX).setAlpha(modelo.alpha);
+    oscuridad.abiertas.push(lista[n].setPosition(x, y));
+  };
 }
 
 // Se llama en cada cuadro: oscurece todo y "abre" las luces visibles.
@@ -822,13 +837,20 @@ function actualizarOscuridad(escena, oscuridad, plaza, perro, alfa, luces) {
   const nivel = alfa === undefined ? CONFIG.OSCURIDAD : alfa;
   if (nivel <= 0) return; // de día: sin oscuridad
   capa.fill(0x05081a, nivel);
-  (luces || []).forEach((l) => capa.erase(oscuridad.luzPerro, l.x - cam.scrollX, l.y - cam.scrollY));
+  const abrir = prepararLuces(oscuridad);
+  (luces || []).forEach((l) => abrir('luzPerro', l.x - cam.scrollX, l.y - cam.scrollY));
   plaza.faroles.forEach((f) => {
     if (f.bajo) return; // FASE 3: farol parpadeando (src/plaza_vida.js)
     const sx = f.x - cam.scrollX;
     const sy = f.y - cam.scrollY;
     if (sx < -R || sy < -R || sx > w + R || sy > h + R) return; // fuera de pantalla
-    capa.erase(oscuridad.luzFarol, sx, sy);
+    abrir('luzFarol', sx, sy);
   });
-  capa.erase(oscuridad.luzPerro, perro.x - cam.scrollX, perro.y - cam.scrollY);
+  (plaza.lucesSuaves || []).forEach((f) => { // v0.76: los puestos de la Feria
+    const sx = f.x - cam.scrollX;
+    const sy = f.y - cam.scrollY;
+    if (sx > -R && sy > -R && sx < w + R && sy < h + R) abrir('luzSuave', sx, sy);
+  });
+  abrir('luzPerro', perro.x - cam.scrollX, perro.y - cam.scrollY);
+  capa.erase(oscuridad.abiertas);
 }

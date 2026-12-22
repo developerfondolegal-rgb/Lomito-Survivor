@@ -343,11 +343,12 @@ function actualizarLuces(escena, delta) {
   const cerca = [];
   escena.plaza.faroles.forEach((f, i) => {
     if (f.poste) f.poste.setFrame(f.bajo || noche < 0.05 ? 1 : 0);
-    if (f.brillo && f.brillo.img) f.brillo.img.setAlpha(f.bajo ? 0 : noche); // v0.76: ampolletas de la Feria
     if (f.bajo || f.x < v.x - M || f.y < v.y - M || f.x > v.right + M || f.y > v.bottom + M) return;
     cerca.push(f);
     f.titila = 1 + Math.sin(ahora / 420 + i * 2.1) * 0.05;
   });
+  // v0.76: ampolletas y letreros prendidos (Feria): se apagan al amanecer
+  if (escena.plaza.brillos && lu.nocheBrillos !== noche) { lu.nocheBrillos = noche; escena.plaza.brillos.forEach((b) => b.setAlpha(noche)); }
   for (let i = 0; i < lu.halos.length; i++) {
     const f = cerca[i];
     lu.halos[i].setVisible(!!f);

@@ -71,8 +71,8 @@ function pintarSueloFeriaNueva(h, mapa) {
         c = z === Z.CARGA ? 0x514b4a : 0x484a58;
         if (q < 0.1) f = 1.1; else if (q > 0.9) f = 0.84;
         if (g > 0.56 + (q - 0.5) * 0.06) f *= 0.86;
-        if (m > 0.7) { c = z === Z.CARGA ? 0x40403f : 0x343a55; if (q > 0.985) { c = 0x8c9cc4; f = 1; } }           // mojado, con brillitos
-        else if (m > 0.665 && (x + y) % 2) c = 0x343a55;
+        if (m > 0.79) { c = z === Z.CARGA ? 0x40403f : 0x343a55; if (q > 0.993) { c = 0x8c9cc4; f = 1; } }           // mojado, con brillitos
+        else if (m > 0.765 && (x + y) % 2) c = 0x343a55;
       } else if (z === Z.VEREDA) {
         const cx = Math.floor(x / 16), cy = Math.floor(y / 16), b = baldosa(cx, cy, 1);
         c = 0x7c7a80; f = 0.92 + b * 0.16;
@@ -81,23 +81,23 @@ function pintarSueloFeriaNueva(h, mapa) {
         if (g > 0.6) f *= 0.84;
       } else if (z === Z.PESCADERIA) {
         const cx = Math.floor(x / 10), cy = Math.floor(y / 10), b = baldosa(cx, cy, 2), i = x % 10, j = y % 10;
-        c = (cx + cy) % 2 ? 0x8cb0c4 : 0xa8c4d0; f = 0.9 + b * 0.12;
+        c = (cx + cy) % 2 ? 0x7090a6 : 0x86a4b4; f = 0.9 + b * 0.12;
         if (i === 0 || j === 0) f = 0.62; else if (i === 1 && j < 5) f *= 1.14;
         if (b > 0.93) f *= 0.8;
         if (m > 0.62) { f *= 0.78; if (q > 0.985) { c = 0xe8f8ff; f = 1; } }
       } else if (z === Z.CANCHA) {
         c = 0x2e7a62; f = q < 0.12 ? 1.08 : q > 0.9 ? 0.9 : 1;
-        if (g > 0.5) f *= 0.92; if (m > 0.72) f *= 0.82;
-        if (m < 0.2 && q > 0.45) c = 0x6a7a74;                                                                         // pintura gastada
+        if (g > 0.5) f *= 0.92; if (m > 0.8 || (m > 0.74 && (x + y) % 2)) f *= 0.86;
+        if (m < 0.22 && q > 0.5) c = 0x4a786a;                                                                         // pintura gastada
       } else if (z === Z.COCINERIA) {
-        const cy = Math.floor(y / 14), x2 = x + (cy % 2) * 7, cx = Math.floor(x2 / 14), b = baldosa(cx, cy, 3);
-        c = b < 0.33 ? 0x9a5238 : b < 0.7 ? 0x8a4630 : 0xa86242; f = 0.95 + b * 0.08;
-        if (x2 % 14 === 0 || y % 14 === 0) { c = 0x5a3428; f = 1; } else if (y % 14 === 1) f *= 1.14;
-        if (q > 0.94) f *= 0.85; if (m > 0.7) f *= 0.8;
+        const cy = Math.floor(y / 10), x2 = x + (cy % 2) * 9, cx = Math.floor(x2 / 18), b = baldosa(cx, cy, 3);
+        c = b < 0.33 ? 0x7c4a3c : b < 0.7 ? 0x734338 : 0x855244; f = 0.95 + b * 0.08;
+        if (x2 % 18 === 0 || y % 10 === 0) { c = 0x4e302c; f = 1; } else if (y % 10 === 1) f *= 1.12;
+        if (q > 0.94) f *= 0.85; if (m > 0.74 || (m > 0.68 && (x + y) % 2)) f *= 0.82; if (g > 0.6) f *= 0.9;
       } else {                                                                                                         // cola: tierra y piedritas
         c = q < 0.07 ? 0xa08a68 : q > 0.93 ? 0x54432f : 0x7a664a; f = 0.92 + grano(x, y) * 0.16;
-        if (g > 0.58) f *= 0.85; if (m > 0.68) { c = 0x5a4a3a; }
-        if (m < 0.17) c = q < 0.4 ? 0x4a6a34 : 0x5f7a3a;                                                              // pasto que se cuela
+        if (g > 0.58) f *= 0.85; if (m > 0.78 || (m > 0.7 && (x + y) % 2)) f *= 0.82;
+        if (m < 0.12 + q * 0.1) c = q < 0.3 ? 0x42602f : q < 0.8 ? 0x55703a : 0x7a8f4a;                                                              // pasto que se cuela
       }
       const k = (y * W + x) * 4;
       let r = ((c >> 16) & 255) * f, v = ((c >> 8) & 255) * f, a = (c & 255) * f;
@@ -118,11 +118,11 @@ function pintarSueloFeriaNueva(h, mapa) {
   }
 
   // 2) Pintura del suelo (gastada: le faltan puntos)
-  const pinta = (x, y, w, a, c, gasto) => { for (let j = y; j < y + a; j++) for (let i = x; i < x + w; i++) if (azarEn(i, j) > gasto && media(i, j) > 0.24) l.p(i, j, c, 0.8); };
+  const pinta = (x, y, w, a, c, gasto) => { for (let j = y; j < y + a; j++) for (let i = x; i < x + w; i++) if (azarEn(i, j) > gasto && media(i, j) > 0.2) l.p(i, j, c, 0.8); };
   const soleras = [P.VEREDA_NORTE.y + P.VEREDA_NORTE.h, P.VEREDA_SUR.y];
   soleras.forEach((y0, k) => { const y = Math.round(y0 / E) - (k ? 3 : 0); l.r(0, y, W, 3, 0xa8a4ac); l.r(0, y, W, 1, 0xc8c4cc); l.r(0, y + 3, W, 1, 0x24242e); for (let x = 0; x < W; x += 32) l.r(x, y, 1, 3, 0x6a6670); });
-  for (let k = 0; k < 7; k++) pinta(1106 + k * 28, 988, 15, 22, 0xd8d4dc, 0.25);                                    // paso de cebra, al salir del arco
-  for (let x = 20; x < W; x += 34) if (x < 1090 || x > 1310) pinta(x, 911, 17, 2, 0xc8c4cc, 0.35);                  // línea de la calle principal
+  for (let k = 0; k < 7; k++) pinta(1106 + k * 28, 988, 15, 22, 0xd8d4dc, 0.1);                                    // paso de cebra, al salir del arco
+  for (let x = 20; x < W; x += 34) if (x < 1090 || x > 1310) pinta(x, 911, 17, 2, 0xc8c4cc, 0.14);                  // línea de la calle principal
   // cancha: bordes, línea del medio, círculo y áreas
   const c = e(P.CANCHA), bl = 0xe8e4d0;
   l.marco(c.x, c.y, c.w, c.h, 0x9a96a0); l.marco(c.x + 1, c.y + 1, c.w - 2, c.h - 2, 0x24242e);
@@ -245,7 +245,7 @@ function feCasas(l, W, alto) {
     l.r(x, yt - 1, w, 2, t[2]); l.r(x, yt + 1, w, 2, 0x1c1826);
     // muro
     for (let y = yt + 3; y < alto; y++) for (let i = 0; i < w; i++) l.p(x + i, y, feTono(m, (y > alto - 12 ? 0.72 : 1) * ((i * 7 + y * 13) % 29 === 0 ? 0.88 : 1)));
-    l.r(x, yt + 3, 1, alto, claro); l.r(x + w - 1, yt + 3, 1, alto, feTono(m, 0.5));
+    l.r(x, yt + 3, 1, alto - yt - 3, claro); l.r(x + w - 1, yt + 3, 1, alto - yt - 3, feTono(m, 0.5));
     const ventana = (a, b, luz) => {
       l.r(a - 1, b - 1, 20, 21, 0x2a2430); l.r(a, b, 18, 19, luz ? 0xffc860 : 0x24304a); if (luz) { l.r(a, b, 18, 6, 0xffe6a0); l.r(a + 1, b + 1, 5, 17, 0xe09040); l.r(a + 12, b + 1, 5, 17, 0xe09040); } else l.linea(a + 3, b + 14, a + 12, b + 3, 0x4a5c80);
       for (let i = 2; i < 18; i += 4) l.r(a + i, b, 1, 19, 0x1a1622); l.r(a, b + 9, 18, 1, 0x1a1622); l.r(a - 2, b + 19, 22, 2, claro);

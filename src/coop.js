@@ -485,13 +485,18 @@ function actualizarOscuridadCoop(escena, oscuridad, plaza, alfa, luces) {
   const R = CONFIG.LUZ_FAROL_RADIO;
   const ox = v.x - 4;
   const oy = v.y - 4;
-  (luces || []).forEach((l) => capa.erase(oscuridad.luzPerro, l.x - ox, l.y - oy));
+  const abrir = prepararLuces(oscuridad); // src/mapa.js
+  (luces || []).forEach((l) => abrir('luzPerro', l.x - ox, l.y - oy));
   plaza.faroles.forEach((f) => {
     if (f.bajo) return; // FASE 3: farol parpadeando (src/plaza_vida.js)
     if (f.x < v.x - R || f.y < v.y - R || f.x > v.x + v.ancho + R || f.y > v.y + v.alto + R) return;
-    capa.erase(oscuridad.luzFarol, f.x - ox, f.y - oy);
+    abrir('luzFarol', f.x - ox, f.y - oy);
   });
-  escena.perrosCoop.forEach((p) => capa.erase(oscuridad.luzPerro, p.x - ox, p.y - oy));
+  (plaza.lucesSuaves || []).forEach((f) => { // v0.76: los puestos de la Feria
+    if (f.x > v.x - R && f.y > v.y - R && f.x < v.x + v.ancho + R && f.y < v.y + v.alto + R) abrir('luzSuave', f.x - ox, f.y - oy);
+  });
+  escena.perrosCoop.forEach((p) => abrir('luzPerro', p.x - ox, p.y - oy));
+  capa.erase(oscuridad.abiertas);
 }
 
 // Nombre de la marca "ya lo golpeó" de un evento para el perro del turno:

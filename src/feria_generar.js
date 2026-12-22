@@ -11,6 +11,7 @@
 //    zonasMini:  rectángulos de suelo para la miniatura
 //    calcos:     mugre y cosas tiradas que se pintan EN el suelo (src/feria_suelo.js)
 //    usarCampo:  true = los enemigos usan el "mapa de caminos" (src/mapa.js)
+//    lucesSuaves: luz de los puestos (src/mapa.js, actualizarOscuridad)
 //    escala:     1 píxel de dibujo = 2 de pantalla (igual que los personajes)
 //
 //  El plano, de arriba hacia abajo (mapa de 4800 x 4200, en px de MUNDO):
@@ -97,7 +98,8 @@ const FE_PLANO = {
   // Rumas de carga: [tipo, x, y, w, h] (esquina, px de mundo)
   RUMAS: [
     ['sandias', 4440, 760, 160, 100], ['pallet', 3700, 790, 100, 70], ['sacos', 3820, 794, 90, 66],
-    ['pallet', 4100, 440, 100, 70], ['pallet', 4240, 1450, 100, 70], ['sacos', 4340, 1454, 90, 66], ['zapallos', 3880, 1420, 140, 90]
+    ['pallet', 4100, 440, 100, 70], ['pallet', 4240, 1450, 100, 70], ['sacos', 4340, 1454, 90, 66], ['zapallos', 3880, 1420, 140, 90],
+    ['pallet', 4700, 930, 100, 70], ['pallet', 4700, 1000, 100, 70], ['sacos', 4710, 1070, 90, 66], ['zapallos', 4060, 1240, 140, 90], ['pallet', 3960, 670, 100, 70]
   ],
   // Mesas de la cocinería: centro (px de mundo). Al medio queda espacio para rodear
   MESAS: [[3330, 2420], [3600, 2390], [3890, 2400], [4180, 2430], [3290, 2670], [4210, 2690], [3380, 2920], [3680, 2950], [3970, 2940], [4240, 2930]],
@@ -168,6 +170,7 @@ function generarFeriaNueva() {
   mapa.usarCampo = true;
   mapa.imagenes = {};
   mapa.calcos = [];
+  mapa.lucesSuaves = [];
   mapa.sombrasRect = [];                 // sombra en el suelo de lo que tiene forma de caja
   mapa.crearImagenes = (escena) => feCrearImagenes(escena, mapa);
   const puestos = [];
@@ -179,9 +182,9 @@ function generarFeriaNueva() {
   };
   // Un dibujo con su esquina en (x, y) de mundo; w, h en px de mundo. "alto" = cuántos px de
   // mundo de arriba van encima del perro (lo que es más alto que él: camiones, telón...)
-  const poner = (tipo, clave, x, y, w, h, datos, alto) => {
+  const poner = (tipo, clave, x, y, w, h, datos, alto) => {   // xc, yc = centro del dibujo completo (para su brillo)
     if (!mapa.imagenes[clave]) mapa.imagenes[clave] = Object.assign({ w: w / E, h: h / E, alto: (alto || 0) / E, tipo }, datos);
-    const a = { tipo, clave, x: x + w / 2, y: y + h / 2, profundidad: 2 };
+    const a = { tipo, clave, x: x + w / 2, y: y + h / 2, xc: x + w / 2, yc: y + h / 2, profundidad: 2 };
     if (!alto) { mapa.adornos.push(a); return; }
     mapa.adornos.push(Object.assign({}, a, { cuadro: 'bajo', y: y + alto + (h - alto) / 2 }));
     mapa.adornos.push(Object.assign({}, a, { cuadro: 'alto', y: y + alto / 2, profundidad: 11 }));
@@ -239,7 +242,7 @@ function generarFeriaNueva() {
   P.RUMAS.forEach((q, i) => {
     choque(q[0] === 'pallet' || q[0] === 'sacos' ? 'pallet' : 'ruma', q[1], q[2], q[3], q[4]);
     poner('ruma', 'fe_ruma_' + i, q[1], q[2] - 24, q[3], q[4] + 24, { ruma: q[0], semilla: i }, 24);
-    sombra(q[1], q[2], q[3], q[4]);
+    if (q[0] === 'pallet') sombra(q[1], q[2], q[3], q[4]); else sombra(q[1] + 16, q[2] + q[4] - 30, q[3] - 32, 30);
   });
 
   // 6) Mesas de la cocinería
@@ -279,6 +282,15 @@ function generarFeriaNueva() {
 
   // 11) Luces: cables con ampolletas de toldo a toldo y entre postes
   fePonerLuces(mapa, postes, cfg);
+
+  // Luz de los puestos (mapa.lucesSuaves): abre la oscuridad sobre cada isla, sin halo ni sombras.
+  // Una luz cada dos puestos alcanza para los dos lados de la isla
+  FE_ISLAS.forEach((isla) => {
+    const m = feMedidasIsla(isla), acostada = feEsHorizontal(isla);
+    const n = Math.max(1, Math.round((acostada ? m.w : m.h) / 300));
+    for (let i = 0; i < n; i++) mapa.lucesSuaves.push(acostada ? { x: isla.x + m.w * (i + 0.5) / n, y: isla.y + m.h / 2 + 10 } : { x: isla.x + m.w / 2, y: isla.y + m.h * (i + 0.5) / n });
+  });
+  mapa.lucesSuaves.push({ x: es.x + 160, y: es.y + 190 }, { x: es.x + 480, y: es.y + 190 }, { x: ar.x + 110, y: ar.y - 20 }, { x: ar.x + 354, y: ar.y - 20 });
 
   // 12) Cajones apilados al costado de los puestos: sueltan comida, como los basureros
   fePonerCajones(mapa, cfg, rnd, poner, sombra);
@@ -344,8 +356,7 @@ function fePonerLuces(mapa, postes, cfg) {
     if (!mapa.imagenes[clave]) mapa.imagenes[clave] = { w, h, alto: 0, tipo: 'cable', dx: Math.abs(dx), dy: dx < 0 ? -dy : dy, comba, frio, conBrillo: true };
     const cx = x - 6 * E + w * E / 2, cy = y - 4 * E + h * E / 2;
     mapa.adornos.push({ tipo: 'cable', clave, x: cx, y: cy, profundidad: 12 });
-    const f = luz((a.x + b.x) / 2, (a.y + b.y) / 2 + 40, color);
-    f.brillo = { clave: clave + '_brillo', x: cx, y: cy };     // las ampolletas prendidas, encima de la oscuridad
+    luz((a.x + b.x) / 2, (a.y + b.y) / 2 + 40, color);
   };
   // ¿Hay toldo de donde colgarlo?
   const colgar = (x, y) => mapa.solidos.some((s) => (s.tipo === 'puesto' || s.tipo === 'escenario') &&
@@ -378,6 +389,9 @@ function fePonerLuces(mapa, postes, cfg) {
   [[2220, 2400], [2580, 2400]].forEach((q) => luz(q[0], q[1], 0xff7ac0));
   [[2760, 720], [3080, 720], [3400, 720], [2900, 1190], [3230, 1190]].forEach((q) => luz(q[0], q[1], 0xbfe4ff));
   [[3320, 2260], [3640, 2260], [3960, 2260], [3520, 3090], [3840, 3090], [4380, 2480], [4380, 2820]].forEach((q) => luz(q[0], q[1], 0xff8a3c));
+  // Entrada (bajo el arco) y zona de carga: focos de trabajo
+  [[2400, 1740], [2300, 1620], [2500, 1620]].forEach((q) => luz(q[0], q[1]));
+  [[3890, 560], [4490, 560], [3830, 1180], [4450, 1300], [4180, 880], [4520, 850], [3780, 860], [3700, 1500], [4360, 1560]].forEach((q) => luz(q[0], q[1], 0xffe0a0));
   // Ampolletas de las calles con toldos a un solo lado
   [[560, 400], [880, 400], [1700, 400], [2040, 400], [280, 1100], [2240, 1040], [3000, 520], [3300, 520],
     [1300, 3590], [1640, 3590], [2220, 3530], [2560, 3530], [1300, 3870], [1640, 3870], [2240, 3810], [2560, 3810],

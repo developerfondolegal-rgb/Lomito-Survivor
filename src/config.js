@@ -330,6 +330,7 @@ const CONFIG = {
   // Luz y oscuridad
   OSCURIDAD: 0.7,               // qué tan oscura es la noche (0 = de día, 1 = negro total)
   LUZ_FAROL_RADIO: 220,         // tamaño del círculo de luz de cada farol
+  LUZ_SUAVE_FUERZA: 0.8,        // luz de los puestos de la Feria (0 = apagada, 1 = tan fuerte como un farol)
   LUZ_PERRO_RADIO: 150,         // pequeña luz alrededor del perro para no perderlo de vista
 
   // Comida (cura un poco de vida; solo se come si te falta vida)
