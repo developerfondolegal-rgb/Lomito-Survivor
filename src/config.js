@@ -1658,7 +1658,7 @@ const CONFIG = {
     barro:   { RADIO: 160, PESO: 3, LENTITUD: 0.4 },
     // Zona segura (celeste, rara): no recibe daño, pero tampoco recoge huesos (no gana experiencia)
     segura:  { RADIO: 110, PESO: 1 },
-    // Zona de curación (verde, nueva en v0.50): cura CURA de vida cada CURA_CADA_MS. Solo sale en La Plaza (src/plaza_zonas.js)
+    // Zona de curación (verde, nueva en v0.50): cura CURA de vida cada CURA_CADA_MS. Solo sale en La Plaza (src/zonas_arte.js)
     curacion: { RADIO: 120, PESO: 1, CURA: 2, CURA_CADA_MS: 1000 }
   },
 
