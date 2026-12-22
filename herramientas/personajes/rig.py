@@ -1,0 +1,182 @@
+# Dibuja perros en pixel art de 48x48 a partir de un esqueleto: volumen, luz en 5 tonos y contorno de color
+import numpy as np, math
+from PIL import Image
+from scipy import ndimage as N
+W=48;SS=1
+def lienzo(n):
+    global W,xx,yy
+    W=n;yy,xx=np.mgrid[0:n,0:n].astype(float);xx+=.5;yy+=.5
+lienzo(48)
+hx=lambda s:np.array([int(s[i:i+2],16) for i in(1,3,5)],float)
+def ruido(seed,s):
+    r=np.random.default_rng(seed).standard_normal((W,W));r=N.gaussian_filter(r,s);return r/np.abs(r).max()
+class Lienzo:
+    def __init__(o,contorno):
+        o.c=np.zeros((W,W,3));o.a=np.zeros((W,W),bool);o.id=np.zeros((W,W),int);o.n=0;o.cont=contorno;o.linea={}
+    def parte(o,pts,rampa,marcas=(),pelo=0,sem=1,luz=0,linea=None,aplana=1.,grupo=None):
+        """pts: [(x,y,radio)...] cadena suave. rampa: 5 colores de oscuro a claro. marcas: [(mascara,rampa)]"""
+        X,Y=xx,yy
+        if pelo:
+            X=xx+ruido(sem,.75)*pelo;Y=yy+ruido(sem+9,.75)*pelo
+        best=np.full((W,W),1e9);h=np.zeros((W,W))
+        P=pts if len(pts)>1 else [pts[0],(pts[0][0]+.01,pts[0][1],pts[0][2])]
+        for (x0,y0,r0),(x1,y1,r1) in zip(P,P[1:]):
+            dx,dy=x1-x0,y1-y0;t=np.clip(((X-x0)*dx+(Y-y0)*dy)/(dx*dx+dy*dy+1e-9),0,1);r=r0+(r1-r0)*t
+            d=np.hypot(X-x0-dx*t,Y-y0-dy*t);best=np.minimum(best,d-r);h=np.maximum(h,np.sqrt(np.clip(r*r-d*d,0,None)))
+        o.pinta(best<0,h,rampa,marcas,luz,linea,aplana,grupo)
+    def forma(o,pol,rampa,luz=0,linea=None,marcas=(),grupo=None):
+        from PIL import ImageDraw
+        k=8;i=Image.new('L',(W*k,W*k));ImageDraw.Draw(i).polygon([(x*k,y*k) for x,y in pol],fill=255)
+        m=np.array(i.resize((W,W),Image.BOX))>127;h=np.minimum(N.distance_transform_edt(np.pad(m,1))[1:-1,1:-1],3)
+        o.pinta(m,h,rampa,marcas,luz,linea,1.,grupo)
+    def pinta(o,m,h,rampa,marcas,luz,linea,aplana,grupo):
+        if not m.any():return
+        H=N.gaussian_filter(np.where(m,h,0),.8)*aplana;gx=N.sobel(H,1)/8;gy=N.sobel(H,0)/8;l=np.sqrt(gx*gx+gy*gy+1)
+        s=(-gx*-.42+-gy*-.78+.62)/l+luz                     # luz arriba a la izquierda
+        t=np.clip(np.digitize(s,[.12,.42,.74,1.0]),0,4)
+        col=np.array([hx(c) for c in rampa])[t]
+        for mk,rp in marcas:
+            q=mk&m;col[q]=np.array([hx(c) for c in rp])[t][q]
+        o.n+=1;g=grupo or o.n+100
+        # línea interior donde esta parte se monta sobre otra
+        if linea is not None and linea!='':
+            b=N.binary_dilation(m,np.array([[0,1,0],[1,1,1],[0,1,0]]))&~m&o.a&(o.id!=g);o.c[b]=hx(linea)
+        o.c[m]=col[m];o.a|=m;o.id[m]=g
+    def px(o,x,y,c):
+        x,y=int(round(x)),int(round(y))
+        if 0<=x<W and 0<=y<W:o.c[y,x]=hx(c);o.a[y,x]=True
+    def sello(o,x,y,filas,pal,flip=False):
+        x,y=math.floor(x+.5),math.floor(y+.5)
+        for j,f in enumerate(filas):
+            for i,ch in enumerate(f):
+                if ch!='.':o.px(x+i,y+j,pal[ch])
+    def listo(o,sombra=True):
+        im=np.zeros((W,W,4),np.uint8);a=o.a
+        b=N.binary_dilation(a,np.array([[0,1,0],[1,1,1],[0,1,0]]))&~a
+        # contorno del color vecino, muy oscurecido (más claro arriba, donde da la luz)
+        idx=N.distance_transform_edt(~a,return_distances=False,return_indices=True);v=o.c[idx[0],idx[1]]
+        cc=hx(o.cont)*.72+v*.16
+        im[a]=np.dstack([o.c,np.full((W,W),255)])[a].astype(np.uint8);im[b]=np.dstack([cc,np.full((W,W),255)])[b].astype(np.uint8)
+        return im
+R=dict( # rampas: de sombra (fría) a luz (cálida)
+ miel=['#7a3f22','#a85f27','#d38a32','#edb24a','#ffdc84'], miel2=['#4f2a22','#744026','#99582a','#bb7734','#d99a4a'],
+ crema=['#a98872','#cfb08c','#ecd7ae','#faeccb','#fffaea'], rojo=['#6d1230','#a11a34','#d42b39','#f0513f','#ff8a5e'],
+ gris=['#33344e','#4c5070','#6b7192','#8d95b4','#b9c2d8'], gris2=['#24253a','#353852','#4a4f6d','#666d8c','#8890ac'],
+ blanco=['#7d86a6','#a8b3cb','#d3dcea','#eff4fa','#ffffff'], plata=['#59607f','#7b85a4','#a3aec8','#c9d3e4','#eef3fa'],
+ negro=['#0c0d1c','#171a30','#262b48','#3c4568','#64729a'], negroc=['#141226','#211e38','#332e4e','#4c4668','#756c8c'],
+ tan=['#6e3218','#9a4a1e','#c86d2a','#e8923e','#ffc06a'], leon=['#7d4a2e','#ab6e3e','#d19a5a','#ebc07e','#fde2aa'],
+ masc=['#17101a','#271a24','#3a2830','#523a3e','#70524f'], choco=['#24110f','#3d1f17','#5c3120','#7d472b','#a5683d'],
+ vainilla=['#94714a','#bf9a62','#e0c084','#f3dda8','#fff3cf'], azul=['#12306b','#1c4d9e','#2a7bd0','#46aef0','#96e0ff'],
+ rosa=['#7a1c50','#b52c6a','#e84c8a','#ff83ad','#ffbfd2'], verde=['#12452f','#1c6b3e','#2f9a4c','#5cc765','#a4eb8c'])
+def rot(p,a,c):
+    s,k=math.sin(a),math.cos(a);x,y=p[0]-c[0],p[1]-c[1];return(c[0]+x*k-y*s,c[1]+x*s+y*k)
+def perro(b,pose='idle',f=0):
+    """b: datos de la raza. pose: idle/correr/ataque/dano"""
+    L=Lienzo(b.get('cont','#1c0f1c'));q=b['pelaje'];lin=b['linea'];q2=b.get('patas',q);pn=b.get('punta',q2)
+    cx,cy=b['cad'];px_,py=b['pecho'];suelo=W-2.6;dy=0;incl=0;hx_,hy=b['cab'];boca=b.get('boca',0);an=[0,0,0,0];lev=[0,0,0,0];cola=0;parp=False;est=0
+    if pose=='idle':dy=[0,.0,.7,.7][f];hy+=[0,-.3,.3,.6][f];cola=[0,.12,.2,.08][f];parp=(f==3 and b.get('parp',0))
+    if pose=='correr':
+        t=f/6*2*math.pi;am=b.get('zanc',.62)
+        fases=[t,t+.55,t+math.pi*.95,t+math.pi*.95+.55]                      # galope: atrás cerca, atrás lejos, adelante cerca, adelante lejos
+        an=[math.sin(p)*am*(1.05 if i<2 else 1) for i,p in enumerate(fases)];lev=[max(0,math.cos(p))*3.4 for p in fases]
+        dy=-1.3-math.sin(t*1+.6)*1.3;est=math.cos(t)*.9;hy+=math.sin(t+.4)*.9;cola=math.sin(t)*.28-.2;boca=max(boca,1)
+    if pose=='ataque':
+        k=[-1,1][f];hx_+=[-1.6,2.6][f];hy+=[-1.2,1.4][f];px_+=k*.9;cx+=k*.4;an=[.12,.3,[.25,-.5][f],[.1,-.8][f]];lev=[0,0,0,[0,3.5][f]];boca=[3,2][f];dy=[-.4,.2][f]
+    if pose=='dano':hx_-=2;hy+=1.8;an=[-.35,-.15,.45,.25];boca=2;parp=2;dy=.9;cola=-.7
+    cx-=est;px_+=est;cy+=dy;py+=dy;hy+=dy;hx_+=est
+    rl=b['pata'];
+    def pata(i,x,y,lejos,tras):
+        a=an[i];rp=q2 if not lejos else [q2[0],q2[0],q2[1],q2[2],q2[2]];rpn=pn if not lejos else [pn[0],pn[0],pn[1],pn[2],pn[2]]
+        largo=suelo-y-lev[i]-1.2;r0,r1=rl;pie=(x+a*largo*1.0,suelo-1.5-lev[i])
+        if tras: rod=(x+a*largo*.35+2.0-abs(a),y+largo*.42);cor=(x+a*largo*.72-2.0,y+largo*.70)
+        else: rod=(x+a*largo*.42+(.8 if lev[i]>1 else 0),y+largo*.45);cor=(x+a*largo*.8-(1.6 if lev[i]>1 else .1),y+largo*.78)
+        cadena=[(x,y,r0),(rod[0],rod[1],r0*.74),(cor[0],cor[1],r1),(pie[0],pie[1]-.3,r1*.98)]
+        zona=yy>pie[1]-b.get('calcetin',3.2)
+        L.parte(cadena,rp,[(zona,rpn)],pelo=b.get('pelo',0)*.5,sem=i+3,linea=lin,luz=-.05)
+        L.parte([(pie[0]+.2,pie[1]+.15,r1*1.02),(pie[0]+1.5,pie[1]+.35,r1*.94)],rpn,linea=None,grupo=L.n+100)
+    dx=b.get('sep',2.6)
+    pata(1,cx+dx,cy+1.2,True,True);pata(3,px_+dx*.9,py+1.6,True,False)
+    # cola
+    c0=b['cola'];p0=(cx-b['rc']*.72,cy-b['rc']*.35);pts=[]
+    for i,(x,y,r) in enumerate(c0):
+        g=rot((x,y),cola*(i/len(c0)),(0,0));pts.append((p0[0]+g[0],p0[1]+g[1],r))
+    L.parte(pts,b.get('colap',q),[(xx+yy*0<pts[-1][0]+b.get('colan',-99),pn)] if 'colan' in b else [],pelo=b.get('pelo',0),sem=30,linea=lin)
+    # cuerpo
+    mk=[(f_(xx-est*0,yy-dy),R[r]) for f_,r in b.get('marcas',[])]
+    cu=[(cx,cy,b['rc'])]+[(cx+(px_-cx)*t,cy+(py-cy)*t+o_+0*dy,r) for t,o_,r in b['lomo']]+[(px_,py,b['rp'])]
+    L.parte(cu,q,mk,pelo=b.get('pelo',0),sem=5,linea=lin,aplana=.9)
+    if 'panza' in b:   # vientre y pecho claros: solo dentro del cuerpo
+        m=(L.id==L.n+100);X=[(cx+(px_-cx)*t,cy+(py-cy)*t+o_,r) for t,o_,r in b['panza'][1]]
+        d=np.full((W,W),1e9)
+        for (a0,b0,r0),(a1,b1,r1) in zip(X,X[1:]):
+            ux,uy=a1-a0,b1-b0;t=np.clip(((xx-a0)*ux+(yy-b0)*uy)/(ux*ux+uy*uy+1e-9),0,1);d=np.minimum(d,np.hypot(xx-a0-ux*t,yy-b0-uy*t)-(r0+(r1-r0)*t))
+        z=m&(d<0);sh=np.clip((yy-(cy+b['rc']*.1))/6,0,1);T=np.where(sh>.75,1,np.where(sh>.45,2,3));L.c[z]=np.array([hx(c) for c in b['panza'][0]])[T][z]
+    pata(0,cx-.6,cy+1.4,False,True);pata(2,px_-.2,py+1.9,False,False)
+    # cuello
+    cu_=b.get('cuello',(5.2,4.4));L.parte([(px_-.4,py-2.2,cu_[0]),(hx_-1.6,hy+2.6,cu_[1])],b.get('cuellop',q),b.get('cuellom',lambda *a:[])(hx_,hy) if 'cuellom' in b else [],pelo=b.get('pelo',0),sem=12,linea=None,grupo=103+0)
+    if 'melena' in b:
+        for i,(x,y,r) in enumerate(b['melena']):L.parte([(hx_+x,hy+y,r)],b.get('melenap',q),pelo=b.get('pelo',0)*1.25,sem=40+i,linea=None,luz=.02,grupo=777)
+    if 'collar' in b:
+        t,rp=b['collar'];ax,ay=(px_-.4)*.42+(hx_-1.6)*.58,(py-2.2)*.42+(hy+2.6)*.58;ux,uy=hx_-1.6-(px_-.4),hy+2.6-(py-2.2);n=math.hypot(ux,uy);nx,ny=-uy/n,ux/n;w=(cu_[0]+cu_[1])/2+.1
+        A=(ax+nx*w,ay+ny*w);B=(ax-nx*w,ay-ny*w);L.parte([(A[0],A[1],1.25),(B[0],B[1],1.25)],R[rp],linea=lin)
+        fr=max((A,B),key=lambda p:p[0]);
+        if t=='panuelo':L.forma([(fr[0]-6.6,fr[1]-1.6),(fr[0]+1.4,fr[1]-.4),(fr[0]-2.0,fr[1]+6.4)],R[rp],luz=.1,linea=lin)
+        if t=='placa':L.sello(fr[0]-1,fr[1]+.6,['.o.','oyo','.o.'],dict(o='#e8952a',y='#fff2a0'))
+        if t=='puas':
+            for k in(.12,.42,.72):L.sello(A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k-.5,['w','g'],dict(w='#ffffff',g='#9fb0cc'))
+    # oreja lejana, cabeza, hocico
+    hr=b['rh'];ang=b.get('cabang',0);E=b['oreja']
+    def oreja(lejos):
+        ox,oy=hx_+E.get('x',-1)+(3.0 if lejos else 0),hy+E.get('y',-hr*.6)+(-.6 if lejos else 0);rp=E.get('p',q);rp=rp if not lejos else [rp[0],rp[0],rp[1],rp[2],rp[2]];bat=0
+        if pose=='correr':bat=math.sin(f/6*2*math.pi+1)*.35
+        if pose=='dano':bat=.5
+        if E['t']=='caida':
+            s=E['l'];g=lambda x,y:rot((x,y),bat*.9,(0,0));p1,p2,p3=g(-.6,s*.2),g(-1.4,s*.6),g(-.6,s)
+            L.parte([(ox,oy,E['r']*.72)]+[(ox+p[0],oy+p[1],E['r']*k) for p,k in((p1,.95),(p2,1.05),(p3,.85))],rp,linea=lin,luz=-.03)
+        else:
+            s=E['l'];w=E['r'];d=E.get('d',-.12)-bat*.6+(.10 if lejos else 0);g=lambda x,y:rot((x,y),d,(0,0));P=[(-w,1.6),(-w*.25,-s),(w,1.2)]
+            if E['t']=='doblada':P=[(-w,1.4),(-w*.8,-s*.45),(-w*.2,-s*.72),(w*.55,-s*.62),(w*1.75,-s*.02),(w*1.35,s*.12),(w*.5,-s*.12),(w*.6,1.2)]
+            L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in P],rp,linea=lin,luz=.05)
+            if E['t']=='punta' and not lejos:L.forma([(ox+g(*p)[0],oy+g(*p)[1]) for p in[(-w*.35,1.2),(-w*.1,-s*.6),(w*.55,1.1)]],E.get('in',R['rosa'])[:3]+E.get('in',R['rosa'])[1:3],linea=None)
+    oreja(True)
+    ho=b['hocico'];hp=ho.get('p',q);hl,ha,hr0,hr1=ho['l'],ho['a'],ho['r0'],ho['r1'];x0,y0=hx_+hr*.35,hy+ho.get('y',1.4)
+    if boca:   # mandíbula
+        ab={1:1.7,2:3.0,3:4.2}[boca];jx,jy=x0+hl*.80,y0+ab+hr1*.7+ha*hl;L.parte([(x0-.6,y0+1.4,hr0*.62),(jx,jy,hr1*.62)],hp,linea=lin,luz=-.22)
+        if boca>=1:L.parte([(x0+.6,y0+1.2+ab*.25,1.1),(jx-.6,jy-1.0,.95)],[ '#5c1030','#7a1a3c','#a82a4a','#c84058','#c84058'],linea=None)
+        lg=b.get('lengua',['#c23a5e','#ff7f98']);L.parte([(x0+hl*.3,y0+ab*.62+1.0,.9),(jx-.9+(0 if boca<2 else -.5),jy-.6+(1.5 if boca==1 else .3),1.0)],[lg[0],lg[0],lg[1],lg[1],lg[1]],linea=None)
+    L.parte([(hx_,hy,hr)]+[(hx_+x,hy+y,r) for x,y,r in b.get('craneo',[])],b.get('cabp',q),[(f_(xx-hx_,yy-hy),R[r]) for f_,r in b.get('cabm',[])],pelo=b.get('pelo',0)*.6,sem=22,linea=lin if 'melena' not in b else lin,grupo=500)
+    L.parte([(x0-.4,y0,hr0),(x0+hl,y0+ha*hl,hr1)],hp,[(f_(xx-hx_,yy-hy),R[r]) for f_,r in b.get('hocm',[])],linea=None,luz=.02,grupo=500)
+    tx,ty=x0+hl+hr1*.45,y0+ha*hl-hr1*.75
+    nz=b.get('nariz','#170d18');L.sello(tx-1.4,ty-.6,['.kk.','kwkk','.kk.'],dict(k=nz,w='#8f8aa8'))
+    # boca cerrada: línea y colmillo
+    if not boca:
+        for i in range(int(hl*.9)):L.px(x0+hl-i-.2,y0+ha*(hl-i)+hr1*.62+(.6 if i>hl*.55 else 0),b.get('labio',lin))
+    else:
+        for k in(.35,.85):L.px(x0+hl*k,y0+ha*hl*k+hr1*.9+.3,'#ffffff')
+        if b.get('fiero') or boca>1:L.px(x0+hl*.85,y0+ha*hl+hr1*.9+1.2,'#ffffff')
+    # ojo con brillo y ceja
+    if b.get('jefe') and not parp:
+        ex,ey=hx_+b['ojo'][0],hy+b['ojo'][1];L.sello(ex-2,ey-3,['cccc...','..cccc.','kkkkkcc','kwikwk.','kwiikk.','.kkkk..'],dict(k='#1a0f1c',i=b['iris'],w='#fff6c8',c=b['ceja']));oreja(False);b['extra'](L,hx_,hy,px_,py);return L.listo()
+    ex,ey=hx_+b['ojo'][0],hy+b['ojo'][1];ir=b.get('iris','#5a2c14');ce=b.get('ceja',lin)
+    if parp:
+        L.sello(ex-1,ey,['k..','.kk'] if parp is True else ['k.k','.k.','k.k'],dict(k='#1a0f1c'))
+    else:
+        L.sello(ex-1,ey-1,['kkk.','kiwk','kikk','.kk.'] if not b.get('claro') else ['kkkk','wiwk','wikk','.kk.'],dict(k='#1a0f1c',i=ir,w='#ffffff'))
+        if b.get('fiero') or pose=='ataque':L.sello(ex-2,ey-3,['cc...','.ccc.','...cc'],dict(c=ce))
+        elif 'cejac' in b:L.sello(ex-1,ey-3,['.ccc'],dict(c=b['cejac']))
+    oreja(False)
+    if 'extra' in b:b['extra'](L,hx_,hy,px_,py)
+    return L.listo()
+
+def paloma(f=0):
+    lienzo(48);L=Lienzo('#14142a');g=R['gris'];y=[30,28.6][f]
+    for x in(22,26):
+        for k in range(5):L.px(x+(k>2),y+8+k,'#e8607a')
+        L.sello(x,y+12,['ppp'],dict(p='#ff8a9c'))
+    L.parte([(15,y+3,2.6),(6.5,y+6.5,2.2)],R['gris2'],linea='#24253a');L.parte([(17,y+1.6,6),(25,y,7.2),(29,y-3,6)],g,[((xx>26)&(yy>y-1),R['plata'])],linea='#24253a')
+    L.parte([(30,y-4,4.6),(32,y-11,3.6)],['#1c4a4a','#2a7a68','#3fae86','#8a62c8','#c79af0'],linea=None);L.parte([(33,y-13,4.6)],g,linea=None)
+    L.forma([(37,y-14.4),(42.4,y-11.4),(37,y-10.4)],['#8a4a1c','#b8661c','#f0982c','#ffc04a','#ffe08a'],linea='#24253a')
+    if f:L.forma([(27,y-1),(24,y-20),(15,y-24),(8,y-16),(12,y-3),(18,y+3)],R['plata'],[]and 0 or 0,linea='#24253a',marcas=[(yy<y-15,R['gris2'])])
+    else:L.parte([(25,y-1.6,4.6),(17,y+1.8,4.4),(9,y+5.4,2)],R['plata'],[((np.abs(xx-17)<1)|(np.abs(xx-12.6)<1),R['gris2'])],linea='#24253a')
+    L.sello(33,y-15,['kkk.','kokw','kkkk'],dict(k='#1a0f1c',o='#ff7a2a',w='#ffffff'));L.sello(30,y-17,['cc..','.ccc'],dict(c='#24253a'))
+    return L.listo()
