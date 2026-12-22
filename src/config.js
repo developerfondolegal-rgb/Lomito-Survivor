@@ -2337,6 +2337,40 @@ const CONFIG = {
   PERSONAJES_HD: true,
 
   // ---------------------------------------------------------------
+  //  MULTITUD (v0.76, src/separacion.js): cómo se reparten los enemigos cuando son muchos
+  // ---------------------------------------------------------------
+  MULTITUD: {
+    ACTIVO: true,                 // false = el choque entre enemigos de antes
+    ESPACIO: 1.2,                 // distancia entre dos enemigos (1 = justo tocándose según su RADIO)
+    ANCHO: 1.25,                  // a los lados se separan más que hacia arriba: los dibujos son anchos
+    RIGIDEZ: 14,                  // qué tan rápido se separan los encimados (más de 25 = tiemblan)
+    REPARTIR: 0.5,                // cuánto se reparte el empuje entre los vecinos (0 = se suman todos y rebotan)
+    EMPUJE_MAX: 180,              // tope de ese empuje (px por segundo)
+    SUAVIDAD: 0.5,                // cuánto cambia el empuje en cada cuadro (1 = de golpe)
+    FRENO_EN: 0.15,               // encimado en esta parte de su espacio, ya no avanza contra el de adelante
+    RODEAR: 0.45,                 // qué parte de la velocidad perdida usa para pasar por el lado
+    RODEAR_VECINOS: 2,            // con esta cantidad de vecinos encima deja de buscar lado y espera (si no, tiemblan)
+    EMBESTIDA_FRENO: 1,           // cuánto frena el montón al que embiste (0 = lo atraviesa entero, 1 = no pasa)
+    CONTACTO_PERRO: 0.86          // qué tan cerca del perro llegan (menos de 1 = lo tocan; 0 = se paran encima)
+  },
+
+  // ---------------------------------------------------------------
+  //  CLARIDAD (v0.76, src/claridad.js): que la pelea se entienda con la pantalla llena. Solo es dibujo
+  // ---------------------------------------------------------------
+  CLARIDAD: {
+    ACTIVO: true,
+    RUIDO_DESDE: 25, RUIDO_HASTA: 80, // enemigos a la vista: desde aquí se empieza a moderar, y aquí es lo máximo
+    DESTELLO_DANO: 25,            // con la pantalla llena, un golpe de este daño o más igual hace el destello blanco
+    // El perro: sombra a su alrededor y flecha encima cuando tiene enemigos cerca
+    FOCO_RADIO: 95, FOCO_ALFA: 0.62,
+    FOCO_DESDE: 4, FOCO_HASTA: 12, // con cuántos enemigos dentro del radio empieza y llega al máximo
+    // El montón: los que están rodeados y lejos del perro se ven apagados
+    APAGADO_COLOR: 0x9c9cc0, APAGADO_VECINOS: 3, APAGADO_DISTANCIA: 130,
+    AVISO_AMENAZA: 40,            // un ataque que pasa a más de esto del perro se marca apenas
+    FRANJAS_COMPLETAS: 2          // con muchas embestidas a la vez, solo estas (las que salen antes) se dibujan completas
+  },
+
+  // ---------------------------------------------------------------
   //  IMPACTO (v0.69, src/impacto.js): que los golpes se sientan
   // ---------------------------------------------------------------
   IMPACTO: {
@@ -2353,6 +2387,7 @@ const CONFIG = {
     NUMEROS_LIMITAR_DESDE: 9,     // con más números que esto a la vez, solo sale 1 de cada 3 (los críticos salen siempre)
     NUMERO_MS: 650,               // cuánto dura cada uno
     NUMERO_JUNTAR_MS: 200,        // golpes al mismo enemigo dentro de este tiempo se suman en un número
+    NUMERO_ZONA: 60, NUMERO_ZONA_MS: 260, // v0.76: con la pantalla llena también se suman los de enemigos a menos de NUMERO_ZONA px
 
     // Chispas y pedacitos
     PEDAZOS_ACTIVOS: true,

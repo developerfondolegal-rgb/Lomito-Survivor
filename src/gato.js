@@ -25,13 +25,10 @@ function moverGato(escena, enemigo, ahora) {
     const largo = cfg.SALTO_VELOCIDAD * (cfg.SALTO_MS / 1000);
     const fx = enemigo.x + Math.cos(a) * largo;
     const fy = enemigo.y + Math.sin(a) * largo;
-    // Línea corta y círculo donde cae (se puede esquivar)
-    escena.avisos.lineStyle(3, COLOR_AVISO, 0.7);
-    escena.avisos.lineBetween(enemigo.x, enemigo.y, fx, fy);
-    escena.avisos.fillStyle(COLOR_AVISO, 0.2);
-    escena.avisos.fillCircle(fx, fy, enemigo.radio + 6);
-    escena.avisos.lineStyle(2, COLOR_AVISO, 0.7);
-    escena.avisos.strokeCircle(fx, fy, enemigo.radio + 6);
+    // Franja del salto y círculo donde cae (se puede esquivar)
+    const carga = cargaAviso(enemigo, cfg.SALTO_AVISO_MS, ahora);
+    avisoFranja(escena, enemigo.x, enemigo.y, a, largo, enemigo.radio * 0.6, carga);
+    if (amenazaAlPerro(escena, enemigo.x, enemigo.y, a, largo, enemigo.radio)) avisoCirculo(escena, fx, fy, enemigo.radio + 6, carga);
     if (ahora >= enemigo.estadoHasta) {
       enemigo.estado = 'saltar';
       enemigo.estadoHasta = ahora + cfg.SALTO_MS;

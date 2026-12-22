@@ -594,7 +594,7 @@ function chocarObstaculoAgrupado(escena, enemigo, zona, ahora) {
 // cabe por donde pasa un perro rival); el de los chicos se hace al cargar y los otros
 // recién cuando aparece un enemigo de ese tamaño.
 // ---------------------------------------------------------------
-const CAMPO = { CASILLA: 16, MARGENES: [13, 20, 28, 40, 56], CADA_MS: 300, ALCANCE: 130, MIRAR: 6 };
+const CAMPO = { CASILLA: 16, MARGENES: [13, 20, 28, 40, 56], CADA_MS: 300, ALCANCE: 130, MIRAR: 6, POR_CUADRO: 4500 };
 
 function crearCampoCaminos(plaza, m) {
   const C = CAMPO.CASILLA;
@@ -613,37 +613,63 @@ function crearCampoCaminos(plaza, m) {
       }
     }
   });
-  plaza.campos[m] = { cols, filas, bloq, dist: new Int16Array(cols * filas).fill(-1), visitadas: [], hasta: -1 };
+  const n = cols * filas;
+  plaza.campos[m] = {
+    cols, filas, bloq, dist: new Int16Array(n).fill(-1), hasta: -1,
+    otra: new Int16Array(n), cola: new Int32Array(n), enCola: 0, avance: -1, listo: false, revisado: -1 // v0.76: la copia que se va calculando
+  };
   return plaza.campos[m];
 }
 
-// Recalcula los pasos desde el perro (o los dos perros en cooperativo)
+// Recalcula los pasos desde el perro (o los dos perros en cooperativo).
+// v0.76: se hace de a pedazos (POR_CUADRO casillas por cuadro) sobre una copia, y al terminar se
+// cambia por la que se está usando. Antes eran unas 30.000 casillas de una vez cada 300 ms: un tirón.
 function actualizarCampo(escena, k, ahora) {
-  if (ahora < k.hasta) return;
-  k.hasta = ahora + CAMPO.CADA_MS;
+  if (k.revisado === ahora) return; // una vez por cuadro, aunque lo pidan muchos enemigos
+  k.revisado = ahora;
+  if (k.avance < 0) {
+    if (ahora < k.hasta) return;
+    k.hasta = ahora + CAMPO.CADA_MS;
+    empezarCampo(escena, k);
+  }
+  // El primero se hace entero (los enemigos lo necesitan ya)
+  const { cols, bloq, cola, otra } = k;
+  const total = otra.length;
+  const tope = k.listo ? k.avance + CAMPO.POR_CUADRO : total;
+  let q = k.avance;
+  let n = k.enCola;
+  while (q < n && q < tope) {
+    const i = cola[q++];
+    const d = otra[i] + 1;
+    if (d > CAMPO.ALCANCE) continue;
+    const c = i % cols;
+    if (c > 0 && !bloq[i - 1] && otra[i - 1] < 0) { otra[i - 1] = d; cola[n++] = i - 1; }
+    if (c < cols - 1 && !bloq[i + 1] && otra[i + 1] < 0) { otra[i + 1] = d; cola[n++] = i + 1; }
+    if (i >= cols && !bloq[i - cols] && otra[i - cols] < 0) { otra[i - cols] = d; cola[n++] = i - cols; }
+    if (i + cols < total && !bloq[i + cols] && otra[i + cols] < 0) { otra[i + cols] = d; cola[n++] = i + cols; }
+  }
+  k.enCola = n;
+  k.avance = q;
+  if (q < n) return;
+  k.otra = k.dist;
+  k.dist = otra;
+  k.avance = -1;
+  k.listo = true;
+}
+
+function empezarCampo(escena, k) {
   const C = CAMPO.CASILLA;
-  k.visitadas.forEach((i) => { k.dist[i] = -1; });
-  const cola = [];
-  const perros = escena.jugador2 ? escena.perrosCoop.filter((p) => !p.caido) : [escena.perro];
+  k.otra.fill(-1);
+  k.avance = 0;
+  k.enCola = 0;
+  const perros = escena.jugador2 ? escena.perrosCoop : [escena.perro];
   perros.forEach((p) => {
+    if (escena.jugador2 && p.caido) return;
     const c = Phaser.Math.Clamp(Math.floor(p.x / C), 0, k.cols - 1);
     const f = Phaser.Math.Clamp(Math.floor(p.y / C), 0, k.filas - 1);
     const i = f * k.cols + c;
-    if (k.dist[i] < 0) { k.dist[i] = 0; cola.push(i); }
+    if (k.otra[i] < 0) { k.otra[i] = 0; k.cola[k.enCola++] = i; }
   });
-  for (let q = 0; q < cola.length; q++) {
-    const i = cola[q];
-    const d = k.dist[i] + 1;
-    if (d > CAMPO.ALCANCE) continue;
-    const c = i % k.cols;
-    const vecinos = [c > 0 ? i - 1 : -1, c < k.cols - 1 ? i + 1 : -1, i - k.cols, i + k.cols];
-    for (const v of vecinos) {
-      if (v < 0 || v >= k.dist.length || k.bloq[v] || k.dist[v] >= 0) continue;
-      k.dist[v] = d;
-      cola.push(v);
-    }
-  }
-  k.visitadas = cola;
 }
 
 // ¿Hay camino libre en línea recta entre dos puntos?
@@ -803,7 +829,26 @@ function crearOscuridad(escena) {
     .setOrigin(0).setScrollFactor(0).setDepth(800);
   const luz = (radio) => escena.make.image({ x: 0, y: 0, key: texturaLuz(escena, radio), add: false })
     .setScale(ESCALA_PIXEL);
-  return { capa, luzFarol: luz(CONFIG.LUZ_FAROL_RADIO), luzPerro: luz(CONFIG.LUZ_PERRO_RADIO) };
+  return {
+    capa, lista: [],
+    farol: { crear: () => luz(CONFIG.LUZ_FAROL_RADIO), hechas: [], usadas: 0 },
+    perro: { crear: () => luz(CONFIG.LUZ_PERRO_RADIO), hechas: [], usadas: 0 }
+  };
+}
+
+// v0.76: las luces se anotan y se borran todas de una vez. Antes cada una era un repaso de la
+// pantalla completa para la tarjeta de video; el resultado es el mismo.
+function anotarLuz(oscuridad, tipo, x, y) {
+  const t = oscuridad[tipo];
+  if (t.usadas === t.hechas.length) t.hechas.push(t.crear());
+  oscuridad.lista.push(t.hechas[t.usadas++].setPosition(x, y));
+}
+
+function borrarLuces(oscuridad) {
+  if (oscuridad.lista.length) oscuridad.capa.erase(oscuridad.lista);
+  oscuridad.lista.length = 0;
+  oscuridad.farol.usadas = 0;
+  oscuridad.perro.usadas = 0;
 }
 
 // Se llama en cada cuadro: oscurece todo y "abre" las luces visibles.
@@ -821,13 +866,14 @@ function actualizarOscuridad(escena, oscuridad, plaza, perro, alfa, luces) {
   const nivel = alfa === undefined ? CONFIG.OSCURIDAD : alfa;
   if (nivel <= 0) return; // de día: sin oscuridad
   capa.fill(0x05081a, nivel);
-  (luces || []).forEach((l) => capa.erase(oscuridad.luzPerro, l.x - cam.scrollX, l.y - cam.scrollY));
+  (luces || []).forEach((l) => anotarLuz(oscuridad, 'perro', l.x - cam.scrollX, l.y - cam.scrollY));
   plaza.faroles.forEach((f) => {
     if (f.bajo) return; // FASE 3: farol parpadeando (src/plaza_vida.js)
     const sx = f.x - cam.scrollX;
     const sy = f.y - cam.scrollY;
     if (sx < -R || sy < -R || sx > w + R || sy > h + R) return; // fuera de pantalla
-    capa.erase(oscuridad.luzFarol, sx, sy);
+    anotarLuz(oscuridad, 'farol', sx, sy);
   });
-  capa.erase(oscuridad.luzPerro, perro.x - cam.scrollX, perro.y - cam.scrollY);
+  anotarLuz(oscuridad, 'perro', perro.x - cam.scrollX, perro.y - cam.scrollY);
+  borrarLuces(oscuridad);
 }

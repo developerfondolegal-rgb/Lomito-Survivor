@@ -168,19 +168,24 @@ function crearSpritesNuevos(escena) {
 // Anima un sprite nuevo según cómo se mueve (v0.29: lo usan los enemigos con dibujo nuevo en GameScene).
 // estado: { muerto, dano, ataque } (opcional). El dibujo mira a la derecha: flipX si va a la izquierda.
 // Al moverse usa 'correr' (perros 32x32) o 'caminar' (humanos y jefes 48x48), la que tenga.
+// v0.76: los nombres de las animaciones se arman una sola vez (se piden por cada enemigo en cada cuadro)
+const NOMBRES_ANIM = {};
+
 function animarSpriteNuevo(sprite, vx, vy, estado) {
   const id = sprite.texture.key;
+  const nombres = NOMBRES_ANIM[id] || (NOMBRES_ANIM[id] = {
+    idle: id + '_idle', muerte: id + '_muerte', dano: id + '_dano', ataque: id + '_ataque', correr: id + '_correr', caminar: id + '_caminar'
+  });
   const e = estado || {};
-  const existe = (n) => sprite.scene.anims.exists(id + '_' + n);
   let nombre = 'idle';
   if (e.muerto) nombre = 'muerte';
   else if (e.dano) nombre = 'dano';
   else if (e.ataque) nombre = 'ataque';
-  else if (vx * vx + vy * vy > 25) nombre = existe('correr') ? 'correr' : 'caminar';
-  if (!existe(nombre)) nombre = 'idle';
+  else if (vx * vx + vy * vy > 25) nombre = sprite.anims.animationManager.exists(nombres.correr) ? 'correr' : 'caminar';
+  if (!sprite.anims.animationManager.exists(nombres[nombre])) nombre = 'idle';
   if (vx < -5) sprite.setFlipX(true);
   else if (vx > 5) sprite.setFlipX(false);
-  const anim = id + '_' + nombre;
+  const anim = nombres[nombre];
   if (sprite.anims.currentAnim && sprite.anims.currentAnim.key === anim) return;
   sprite.anims.play(anim, nombre === 'idle' || nombre === 'caminar' || nombre === 'correr');
 }
