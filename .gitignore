@@ -1,3 +1,5 @@
 # Material de referencia local (no va al repo)
 referencias/
 image.png
+# Copias de trabajo de los agentes
+.claude/worktrees/
