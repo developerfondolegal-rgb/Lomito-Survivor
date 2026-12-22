@@ -16,7 +16,7 @@ Versión actual: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art
 
 ## Jugar en el celular (Android)
 
-1. Abre en **Chrome** la dirección del juego en GitHub Pages.
+1. Abre en **Chrome** la dirección del juego: https://lomito-survivor.vercel.app/ (la de GitHub Pages lleva a esa misma).
 2. **Pon el celular en horizontal.** Si está en vertical sale el aviso **"Gira el celular"** y la partida se pausa sola.
 3. Al primer toque el juego intenta ponerse en **pantalla completa** y quedarse en horizontal (si Chrome lo permite). En la pantalla de inicio también está el botón **⛶ Pantalla completa** (arriba a la derecha) para entrar o salir.
 4. Toca la carta de una raza para empezar.
@@ -578,7 +578,7 @@ El ranking usa **Supabase**. La URL y la llave pública (anon) están en `src/co
 1. Entra a [supabase.com](https://supabase.com) → tu proyecto → **SQL Editor** → **New query**.
 2. Abre el archivo `supabase/migraciones/001_ranking.sql`, copia **todo** y pégalo.
 3. Presiona **Run**. Debe decir *Success*. (Se puede correr otra vez sin borrar datos.)
-4. Revisa en **Table Editor** que aparezcan las tablas `jugadores` y `partidas`, y en **Authentication → Providers** que **Google** esté activo, con la *Site URL* y la *Redirect URL* apuntando a la página del juego en GitHub Pages.
+4. Revisa en **Table Editor** que aparezcan las tablas `jugadores` y `partidas`, y en **Authentication → Providers** que **Google** esté activo, con la *Site URL* y la *Redirect URL* apuntando a la página del juego (`https://lomito-survivor.vercel.app/`).
 
 Qué crea la migración:
 - `jugadores`: id del usuario de Google, apodo único (3-16 caracteres) y fecha.

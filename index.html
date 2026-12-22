@@ -2,6 +2,15 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
+  <!-- La página oficial es la de Vercel: si se abre la de GitHub Pages, pasa a esa.
+       Conserva lo que va después de ? y #, porque ahí viene la sesión al volver de Google. -->
+  <script>
+    if (location.hostname === 'developerfondolegal-rgb.github.io') {
+      location.replace('https://lomito-survivor.vercel.app/' + location.search + location.hash);
+      // Deja de leer el resto de la página: aquí el juego no debe cargar ni usar la sesión
+      document.write('<plaintext style="display:none">');
+    }
+  </script>
   <!-- Celular: sin zoom con dos dedos ni doble toque, y usa toda la pantalla (también con muesca) -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="mobile-web-app-capable" content="yes">
