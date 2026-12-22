@@ -44,7 +44,7 @@ const config = {
   disableContextMenu: true,
   scene: MODO_GALERIA
     ? [GaleriaScene] // galería de prueba (no es una partida)
-    : [BienvenidaScene, MenuScene, PerroScene, MapaScene, GameScene, AlbumScene, ApuestasScene, ArbolScene, RankingScene, ComoJugarScene, DiarioScene, LogrosScene] // la primera de la lista es la que se muestra al abrir
+    : [BienvenidaScene, MenuScene, PerroScene, MapaScene, GameScene, AlbumScene, ApuestasScene, ArbolScene, RankingScene, ComoJugarScene, DiarioScene, LogrosScene, RefugioScene] // la primera de la lista es la que se muestra al abrir
 };
 
 // v0.73: espera las letras (assets/fuentes) para que ningún texto salga con otra; máximo 2,5 s
