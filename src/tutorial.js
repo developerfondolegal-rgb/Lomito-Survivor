@@ -320,7 +320,7 @@ function panelConsejo(g, c) {
   const alto = 62;
   const caja = 62; // espacio del dibujo
   const [titulo, linea] = c.texto(g);
-  const raiz = g.add.container(g.scale.width / 2 + (c.enCartas ? CONFIG.TUTORIAL.CARTAS_CORRER : 0), 0).setScrollFactor(0).setDepth(c.enCartas ? 3500 : 1450);
+  const raiz = g.add.container(g.scale.width / 2 + (c.enCartas ? CONFIG.TUTORIAL.CARTAS_CORRER : 0), 0).setScrollFactor(0).setDepth(c.enCartas ? 3500 : c.urgente ? 1560 : 1450); // el urgente, sobre la flecha del borde (1550)
   const fondo = g.add.graphics();
   const barra = g.add.graphics();
   const cajaDibujo = g.add.container(0, 0);
@@ -345,6 +345,7 @@ function panelConsejo(g, c) {
 
   // En las cartas, tan ancho que tape entera la frase de "Tu equipo"
   const ancho = Math.max(c.enCartas ? CONFIG.TUTORIAL.CARTAS_ANCHO : 0, anchoDibujo + 14 + Math.max(t1.width, t2.width) + 18 + omitir);
+  if (c.urgente) raiz.setX(ladoLibre(g, ancho));
   const x0 = -ancho / 2;
   const xOmitir = x0 + ancho - omitir;
   cajaDibujo.setX(x0 + anchoDibujo / 2);
@@ -393,6 +394,19 @@ function panelConsejo(g, c) {
     },
     destruir() { raiz.destroy(); if (zona) zona.destroy(); }
   };
+}
+
+// Centro del cuadro para no tapar la flecha roja que dice por dónde entra el peligro (flechaEvento, src/ataques.js)
+function ladoLibre(g, ancho) {
+  const W = g.scale.width;
+  const aire = 60; // la mitad de la flecha y un poco más
+  const flechas = g.curaos.concat(g.jaurias).map((ev) => pantallaDesdeMundo(g, ev.inicio.x, ev.inicio.y))
+    .filter((s) => s.y > g.scale.height - 200).map((s) => s.x);
+  const libre = (x) => flechas.every((fx) => Math.abs(fx - x) > ancho / 2 + aire);
+  const borde = ancho / 2 + 16 + g.margenHudExtra;
+  const f = flechas.length ? flechas[0] : W / 2;
+  const lados = [W / 2, f - ancho / 2 - aire - 1, f + ancho / 2 + aire + 1].filter((x) => x >= borde && x <= W - borde);
+  return lados.find(libre) || W / 2;
 }
 
 // ---------------- Dibujos que también usa Cómo jugar ----------------
