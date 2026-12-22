@@ -17,7 +17,8 @@ const AVISOS = {
   ALTO_JEFE: 42, ALTO_MINI: 38, ALTO_DESAFIO: 48, ALTO_PLACA: 42,
   GRANDE_MS: 2300,           // cuánto se queda la cinta grande
   TOSTADA_MS: 2100, TOSTADA_CON_DETALLE_MS: 3200,
-  TOSTADAS_MAX: 4
+  TOSTADAS_MAX: 4,           // cuántas pueden quedar esperando su turno
+  TOSTADA_AIRE: 44           // px bajo el centro de la pantalla que quedan libres para ver al perro
 };
 
 const ICONOS_DESAFIOS = {
@@ -174,7 +175,6 @@ function avisoGrandeNoche(escena, titulo, subtitulo, color, op) {
 // detalle e icono son opcionales. icono: clave de una textura chica
 function tostadaNoche(escena, texto, color, detalle, icono) {
   const lista = escena.avisosVisibles = (escena.avisosVisibles || []).filter((a) => a.active);
-  while (lista.length >= AVISOS.TOSTADAS_MAX) { const viejo = lista.shift(); escena.tweens.killTweensOf(viejo); viejo.destroy(); }
   const c = colorNumero(color);
   const caja = escena.add.container(escena.scale.width / 2, 0).setScrollFactor(0).setDepth(1500);
   const conIcono = icono && escena.textures.exists(icono);
@@ -197,22 +197,41 @@ function tostadaNoche(escena, texto, color, detalle, icono) {
   caja.add(t1);
   if (t2) { t2.setPosition(-ancho / 2 + margenIzq, -alto / 2 + 27 + t2.height / 2); caja.add(t2); }
   caja.alto = alto;
+  // Si no cabe sin tapar al perro (centro de la pantalla), espera a que se vaya uno. Con muchos esperando, se pierde el más viejo
+  const espera = escena.tostadasEspera = escena.tostadasEspera || [];
+  const usado = lista.reduce((t, a) => t + a.alto + 9, 0);
+  if (lista.length && baseTostadas(escena) - usado - alto < escena.scale.height / 2 + AVISOS.TOSTADA_AIRE) {
+    caja.destroy();
+    espera.push([texto, color, detalle, icono]);
+    if (espera.length > AVISOS.TOSTADAS_MAX) espera.shift();
+    return null;
+  }
   lista.push(caja);
   acomodarTostadas(escena, caja);
   caja.setAlpha(0);
   escena.tweens.add({ targets: caja, alpha: 1, duration: 160 });
   escena.tweens.add({
     targets: caja, alpha: 0, delay: detalle ? AVISOS.TOSTADA_CON_DETALLE_MS : AVISOS.TOSTADA_MS, duration: 350,
-    onComplete: () => { caja.destroy(); if (escena.sys.isActive()) acomodarTostadas(escena); }
+    onComplete: () => {
+      caja.destroy();
+      if (!escena.sys.isActive()) return;
+      acomodarTostadas(escena);
+      if (espera.length) tostadaNoche(escena, ...espera.shift());
+    }
   });
   return caja;
 }
 
-// La más nueva abajo (sobre el inventario); las anteriores suben
-function acomodarTostadas(escena, nueva) {
+// Dónde empieza la pila: sobre el inventario y sobre el consejo de la primera partida, si hay (src/tutorial.js)
+function baseTostadas(escena) {
   const conFusiones = escena.capaInventario && escena.capaInventario.length > CONFIG.INVENTARIO_MAX * 3;
-  let y = escena.scale.height - 66 - (escena.margenHudExtra || 0) - (conFusiones || (escena.fusiones && Object.keys(escena.fusiones).length) ? 20 : 0);
-  if (hayConsejo(escena)) y -= 74; // los consejos de la primera partida van ahí mismo (src/tutorial.js): los avisos, encima
+  const y = escena.scale.height - 66 - (escena.margenHudExtra || 0) - (conFusiones || (escena.fusiones && Object.keys(escena.fusiones).length) ? 20 : 0);
+  return hayConsejo(escena) ? y - 74 : y;
+}
+
+// La más nueva abajo; las anteriores suben
+function acomodarTostadas(escena, nueva) {
+  let y = baseTostadas(escena);
   const lista = (escena.avisosVisibles || []).filter((a) => a.active);
   for (let i = lista.length - 1; i >= 0; i--) {
     const a = lista[i];

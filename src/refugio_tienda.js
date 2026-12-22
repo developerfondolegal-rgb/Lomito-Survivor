@@ -1,4 +1,4 @@
-// Adornar el refugio (v0.77): la tienda a la derecha y la casa a la izquierda.
+// Adornar el refugio (v0.76): la tienda a la derecha y la casa a la izquierda.
 //  - Pestañas: piso, pared, techo y patio. Al elegir algo se ve qué pide, cuánto cuesta y dónde va.
 //  - Lo que ya es tuyo se pone tocando un hueco resaltado. Tocar lo que está puesto sirve para moverlo o guardarlo.
 //  - Los tesoros por partes muestran un cuadro con cada parte y la hazaña que la da.

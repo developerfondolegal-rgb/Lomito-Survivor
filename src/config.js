@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.75';
+const VERSION_JUEGO = '0.76';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
 //  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
@@ -2065,7 +2065,7 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
-  //  EL REFUGIO (v0.77): precios en huesitos. Una noche completa deja cerca de 190.
+  //  EL REFUGIO (v0.76): precios en huesitos. Una noche completa deja cerca de 190.
   //  Qué hazaña pide cada cosa está en src/refugio.js
   // ---------------------------------------------------------------
   REFUGIO: {

@@ -38,7 +38,7 @@ function recolectarProgreso() {
     mejores: leerGuardadoNube(GUARDADO_MEJOR) || {},
     logros: { cuentas: { ...l.cuentas }, razas: { ...l.razas }, logrados: { ...l.logrados } },
     diario: { ...datosDiario() },
-    refugio: JSON.parse(JSON.stringify(datosRefugio())) // v0.77 (src/refugio.js)
+    refugio: JSON.parse(JSON.stringify(datosRefugio())) // v0.76 (src/refugio.js)
   };
 }
 

@@ -1,4 +1,4 @@
-// El refugio (v0.77): la casona en corte que se repara entre partidas.
+// El refugio (v0.76): la casona en corte que se repara entre partidas.
 //  - Las reglas (precios, hazañas, guardado): src/refugio.js. El plano y los dibujos: src/refugio_arte.js.
 //  - El perro: src/refugio_perro.js. Adornar y la tienda: src/refugio_tienda.js.
 //  - Aquí: la casa, las obras y los trofeos.

@@ -1,4 +1,4 @@
-// El perro en el refugio (v0.77): camina hacia donde se toca, sube la escalera, se echa y se deja acariciar.
+// El perro en el refugio (v0.76): camina hacia donde se toca, sube la escalera, se echa y se deja acariciar.
 // No entra a las piezas en ruinas: si le piden ir a una, llega hasta la puerta.
 // Usa el dibujo de la partida (48 x 48): a esta escala sus píxeles calzan con los de la casa.
 // El plano (PLANO_REFUGIO, SUELO_REFUGIO, ESCALERA_REFUGIO) está en src/refugio_arte.js, en píxeles de dibujo.

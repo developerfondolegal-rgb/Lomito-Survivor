@@ -1,5 +1,5 @@
 // ===============================================================
-//  EL REFUGIO (v0.77): la casona que se repara entre partidas
+//  EL REFUGIO (v0.76): la casona que se repara entre partidas
 //  Aquí están las reglas: obras, adornos, tesoros por partes, requisitos y guardado.
 //  Los precios están en src/config.js, sección REFUGIO. La pantalla: src/scenes/RefugioScene.js.
 //
@@ -144,7 +144,7 @@ function cuentasRefugio() {
   listaMapas().forEach(({ id }) => {
     const n = Number(noches[id]) || 0;
     c.nochesEn[id] = n;
-    // Las noches de antes de v0.77 también valen: amanecer es aguantar todo y derrotar al jefe
+    // Las noches de antes de v0.76 también valen: amanecer es aguantar todo y derrotar al jefe
     c.tiempoEn[id] = Math.max(m.tiempo[id] || 0, n > 0 ? Math.round(duracionNocheMs() / 1000) : 0);
     c.jefesEn[id] = Math.max(m.jefes[id] || 0, n);
   });

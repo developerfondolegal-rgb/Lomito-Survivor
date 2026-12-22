@@ -73,7 +73,7 @@ class MenuScene extends Phaser.Scene {
       this.tweens.add({ targets: punto, alpha: 0.45, duration: 800, yoyo: true, repeat: -1 });
     };
     if (!diarioCumplidoHoy()) puntoDeLuz(x0 + 446, yDia - 38);
-    // v0.77: el refugio (src/scenes/RefugioScene.js), con el punto de luz si alcanza para algo o hay partes nuevas
+    // v0.76: el refugio (src/scenes/RefugioScene.js), con el punto de luz si alcanza para algo o hay partes nuevas
     const yRefugio = 270 + e / 2;
     botonNoche(this, x0 + 150, yRefugio, 300, 44, 'Refugio', false, () => this.scene.start('RefugioScene'), 18);
     if (refugioTieneAlgo()) puntoDeLuz(x0 + 288, yRefugio - 30);
@@ -118,7 +118,7 @@ class MenuScene extends Phaser.Scene {
     teclado.on('keydown-ENTER', jugar);
     teclado.on('keydown-SPACE', jugar);
     this.teclaCoop = teclado.addKey(nombreTeclaPhaser(CONFIG.COOP.TECLA_MENU));
-    this.teclaRefugio = teclado.addKey('R'); // v0.77
+    this.teclaRefugio = teclado.addKey('R'); // v0.76
     this.teclaAlbum = teclado.addKey('A');
     this.teclaRincon = teclado.addKey('B');
     this.teclaArbol = teclado.addKey('G');

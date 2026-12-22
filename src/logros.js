@@ -152,7 +152,7 @@ function sumarPartidaALogros(g) {
   CUENTAS_MAXIMO.forEach((k) => { c[k] = Math.max(c[k], p[k]); });
   g.logrosSumados = true;
   guardarLogros();
-  sumarPartidaARefugio(g); // v0.77: marcas por lugar y mini jefe (src/refugio.js)
+  sumarPartidaARefugio(g); // v0.76: marcas por lugar y mini jefe (src/refugio.js)
 }
 
 // Al terminar la partida (src/fin_partida.js, después de registrar la noche)

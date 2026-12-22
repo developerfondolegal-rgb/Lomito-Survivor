@@ -99,7 +99,7 @@ function pantallaFin(g, victoria) {
   const premios = [];
   if (g.premioDiario) premios.push('Desafío del día +' + g.premioDiario);
   if (logros.length) premios.push(textoLogrosNuevos(logros));
-  if (!g.partidaDePrueba) { // v0.77: partes de tesoros del refugio (src/refugio.js). Se nombran dos como mucho
+  if (!g.partidaDePrueba) { // v0.76: partes de tesoros del refugio (src/refugio.js). Se nombran dos como mucho
     const partes = partesNuevasRefugio();
     partes.slice(0, partes.length > 2 ? 1 : 2).forEach((p) => premios.push(p.nombre + ' (' + p.tiene + ' de ' + p.de + '): ' + p.adorno));
     if (partes.length > 2) premios.push('Y ' + (partes.length - 1) + ' partes más para el refugio');

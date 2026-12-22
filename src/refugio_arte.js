@@ -1,4 +1,4 @@
-// El refugio (v0.77): cómo se arma la casona en corte. Los dibujos vienen en src/refugio_dibujos.js
+// El refugio (v0.76): cómo se arma la casona en corte. Los dibujos vienen en src/refugio_dibujos.js
 // (generado por herramientas/refugio) y la pantalla que la usa es src/scenes/RefugioScene.js.
 // Todas las medidas de este archivo van en píxeles de dibujo: 1 = 2 de pantalla (la casa entera mide 480 x 270).
 

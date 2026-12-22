@@ -89,6 +89,7 @@ class GameScene extends Phaser.Scene {
     this.pestanaPausa = 0;        // pestaña del menú de pausa que se muestra
     this.ultimoGrupo = {};        // v0.41: cuándo salió el último grupo de cada tipo (ESPERA_GRUPO_MS)
     this.sinergiasActivas = {};   // sinergias ya avisadas (src/sinergias.js)
+    this.tostadasEspera = [];     // avisos cortos que esperan su turno (src/avisos_noche.js)
     this.nivel = 1;
     this.xp = 0;
     this.nivelesPendientes = 0;

@@ -1,5 +1,5 @@
 // ===============================================================
-//  DIBUJOS DE LOS ADORNOS DEL REFUGIO (v0.77)
+//  DIBUJOS DE LOS ADORNOS DEL REFUGIO (v0.76)
 //  Generado por herramientas/refugio_adornos/exportar_adornos.py: no se edita a mano.
 //
 //  crearTexturasAdornos(escena) crea (una sola vez) la textura ref_<id> de cada adorno y ref_<id>_p<i> de cada
