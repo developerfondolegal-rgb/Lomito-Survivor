@@ -174,6 +174,7 @@ Precios: `src/config.js`, sección `REFUGIO`. Qué pide cada cosa: `src/refugio.
 ## Cómo se juega
 
 - **Primera partida (v0.76):** se aprende jugando. Los consejos salen de a uno, cuando hacen falta, sin pausar, y se pueden omitir (`src/tutorial.js`). La guía completa está en **Cómo jugar**.
+- **Comienzo más suave (v0.76):** en La plaza los golpes hacen 25% menos daño durante el primer minuto y vuelven a lo normal a los 90 segundos (`CONFIG.DIFICULTAD.COMIENZO`).
 - **Combate más claro (v0.76):** los enemigos guardan su espacio y ya no forman una sola mancha. El ataque de los enemigos comunes avisa en color coral, por encima del montón, y se llena hasta que sale. Solo 7 avisan a la vez por perro; los demás esperan su turno. Se ajusta en `CONFIG.MULTITUD` y `CONFIG.CLARIDAD`.
 
 - **Enemigos**: aparecen desde fuera de la pantalla y con el tiempo llegan cada vez más seguido (ver tabla abajo).

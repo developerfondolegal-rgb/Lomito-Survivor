@@ -45,7 +45,11 @@ const CONFIG = {
     // v0.21: daño de los enemigos comunes (perro rival, manada, borracho, los de cada mapa, sus
     // élites y los que llama el jefe). NO cuenta al jefe ni a los eventos (curao al volante y jauría).
     // 1.3 = pegan 30% más · 1 = como antes de v0.21
-    DANIO_MOBS_COMUNES_MULT: 1.3
+    DANIO_MOBS_COMUNES_MULT: 1.3,
+    // v0.76: para quien recién empieza. Los golpes de los enemigos hacen DANO veces lo normal hasta HASTA_MS
+    // y vuelven de a poco a lo normal en FIN_MS. En pruebas con un jugador automático novato (Plaza, Quiltro sin
+    // mejoras), los que mueren antes del minuto bajan de 80 a 5 de cada 100. DANO: 1 = sin alivio
+    COMIENZO: { MAPAS: ['plaza'], DANO: 0.75, HASTA_MS: 60000, FIN_MS: 90000 }
   },
 
   // ---------------------------------------------------------------

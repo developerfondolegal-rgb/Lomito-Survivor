@@ -2941,7 +2941,7 @@ class GameScene extends Phaser.Scene {
 
     // Fase de la noche, mapa y dificultad global (multDano se calcula al aparecer)
     // Collar viejo: menos daño por nivel. Cuero de calle: la mitad si está activo.
-    let dano = danoBase * (enemigo.multDano || 1) * Math.max(0, 1 - this.nivelObjeto('collar') * CONFIG.OBJETOS.collar.MENOS_DANO);
+    let dano = danoBase * (enemigo.multDano || 1) * alivioComienzo(this) * Math.max(0, 1 - this.nivelObjeto('collar') * CONFIG.OBJETOS.collar.MENOS_DANO);
     if (this.fusiones.cuero && ahora < this.cueroHasta) dano *= CONFIG.FUSIONES.cuero.MULTIPLICADOR;
     // Zona peligrosa: el doble de daño
     if (this.efectoZona.peligro) dano *= CONFIG.ZONAS.peligro.DANO_MULTIPLICADOR || 1;

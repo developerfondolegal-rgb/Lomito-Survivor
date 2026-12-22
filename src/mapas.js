@@ -167,6 +167,14 @@ function guardarMapaElegido(id) {
 
 // ---------------- Dificultad (v0.19) ----------------
 
+// v0.76: el primer minuto pega menos (CONFIG.DIFICULTAD.COMIENZO). Multiplica el daño que recibe el perro
+function alivioComienzo(escena) {
+  const C = CONFIG.DIFICULTAD.COMIENZO;
+  if (!C || !C.MAPAS.includes(escena.mapaId)) return 1;
+  const parte = Phaser.Math.Clamp((escena.tiempoSobrevivido - C.HASTA_MS) / Math.max(1, C.FIN_MS - C.HASTA_MS), 0, 1);
+  return C.DANO + (1 - C.DANO) * parte;
+}
+
 // Multiplicador global (CONFIG.DIFICULTAD.MULTIPLICADOR_GLOBAL)
 function multiplicadorGlobal() {
   const g = CONFIG.DIFICULTAD && CONFIG.DIFICULTAD.MULTIPLICADOR_GLOBAL;
