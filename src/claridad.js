@@ -23,7 +23,7 @@ function iniciarClaridad(escena) {
       // entre los enemigos (6) y el perro (10)
       sombra: escena.add.image(perro.x, perro.y, texturaHalo(escena)).setTintFill(0x070718).setDepth(9.5).setVisible(false),
       flecha: escena.add.image(perro.x, perro.y, flecha).setScale(2).setDepth(803.5).setVisible(false)
-        .setTint(escena.coop ? (i ? CONFIG.COOP.COLOR_J2 : CONFIG.COOP.COLOR_J1) : CONFIG.IMPACTO.CONTORNO_COLOR)
+        .setTint(CONFIG.IMPACTO.CONTORNO_COLOR)
     });
   });
   // Después de la física, para que no queden un cuadro atrás
@@ -100,16 +100,23 @@ function seguirFocos(escena) {
     const p = f.perro;
     const ver = f.fuerza > 0.03 && p.active && !p.caido && !escena.gameOver;
     f.sombra.setVisible(ver);
-    f.flecha.setVisible(ver);
-    for (let i = 0; i < 3; i++) f.copia[i].setVisible(ver);
-    if (!ver) continue;
+    f.flecha.setVisible(ver && !escena.coop); // en cooperativo ya están P1 y P2 encima de cada perro
+    // La copia también sale con la pantalla llena, aunque nadie lo rodee: los avisos lo tapaban
+    const copia = Math.min(1, Math.max(f.fuerza, cl.ruido) * 1.6);
+    const verCopia = copia > 0.05 && p.active && !p.caido && !escena.gameOver;
+    for (let i = 0; i < 3; i++) f.copia[i].setVisible(verCopia);
+    if (!verCopia) continue;
     f.sombra.setPosition(p.x, p.y + 6).setScale(C.FOCO_RADIO / 40 * 1.15, C.FOCO_RADIO / 40).setAlpha(C.FOCO_ALFA * f.fuerza);
     for (let i = 0; i < 3; i++) { // 0 = anillo oscuro, 1 = anillo claro, 2 = el perro
       f.copia[i].setPosition(p.x, p.y).setScale(p.scaleX, p.scaleY).setFlipX(p.flipX).setRotation(p.rotation).setFrame(p.frame.name)
-        .setAlpha(Math.min(1, f.fuerza * 1.6) * (i === 2 ? p.alpha : 1));
+        .setAlpha(copia * (i === 2 ? p.alpha : 1));
     }
+    f.copia[2].setTint(p.tintTopLeft); // el mismo color que el perro (mojado, golpeado...)
+    f.copia[2].tintFill = p.tintFill;
     f.copia[0].setTint(0x000000);
-    f.copia[1].setTint(f.flecha.tintTopLeft);
+    // El mismo color que su contorno de siempre (con poca vida parpadea en rojo, src/impacto.js)
+    const contorno = escena.impacto && escena.impacto.contornos.find((c) => c.perro === p);
+    f.copia[1].setTint(contorno ? contorno.claro.tintTopLeft : CONFIG.IMPACTO.CONTORNO_COLOR);
     const salto = Math.floor(escena.tiempoSobrevivido / 260) % 2 * 2;
     f.flecha.setPosition(Math.round(p.x), Math.round(p.y - p.displayHeight * 0.5 - 12 - salto)).setAlpha(Math.min(1, f.fuerza * 1.5));
   }

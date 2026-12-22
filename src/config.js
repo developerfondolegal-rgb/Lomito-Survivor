@@ -2341,7 +2341,8 @@ const CONFIG = {
   // ---------------------------------------------------------------
   MULTITUD: {
     ACTIVO: true,                 // false = el choque entre enemigos de antes
-    ESPACIO: 1.2,                 // distancia entre dos enemigos (1 = justo tocándose según su RADIO)
+    ESPACIO: 1.05,                // distancia entre dos enemigos (1 = justo tocándose según su RADIO). Más de 1.1 los ataques
+                                  // de área le pegan a menos y el juego se pone más difícil (medido)
     ANCHO: 1.25,                  // a los lados se separan más que hacia arriba: los dibujos son anchos
     RIGIDEZ: 14,                  // qué tan rápido se separan los encimados (más de 25 = tiemblan)
     REPARTIR: 0.5,                // cuánto se reparte el empuje entre los vecinos (0 = se suman todos y rebotan)
