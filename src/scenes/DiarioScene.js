@@ -1,5 +1,5 @@
 // Desafío del día (v0.75): el perro, el lugar, las dos reglas, el objetivo y el premio de hoy.
-// Enter o Espacio para jugar, Esc para volver. La lógica está en src/diario.js
+// Enter o Espacio para jugar, R para ver la tabla del día, Esc para volver. La lógica está en src/diario.js
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
@@ -84,10 +84,11 @@ class DiarioScene extends Phaser.Scene {
 
     y += 44; // fin del panel
     panelNoche(fondo, px, py, pw, y - py, true, 0.93);
-    texto(px, y + 12, cumplido ? 'Ya lo cumpliste hoy. Puedes repetirlo, sin premio.' : 'De a uno. No va al ranking; las noches y los tesoros sí cuentan.', 14, NOCHE_UI.suave, { wordWrap: { width: pw - 250 } });
+    const nota = texto(px, y + 12, cumplido ? 'Ya lo cumpliste hoy. Puedes repetirlo, sin premio.' : 'De a uno. No va al ranking; las noches y los tesoros sí cuentan.', 14, NOCHE_UI.suave, { wordWrap: { width: pw - 250 }, stroke: '#0b0d20', strokeThickness: 4 });
+    this.mostrarTabla(hoy, nota, cumplido);
     this.boton = botonNoche(this, w - 34 - e - 110, h - 66 - e / 2, 220, 54, cumplido ? 'Repetir' : '¡A jugar!', true, () => this.jugar(), 21);
     if (modoTactil()) botonNoche(this, x0 + 60, h - 40 - e / 2, 120, 40, 'Volver', false, () => this.scene.start('MenuScene'), 14);
-    leyendaTeclas(this, [['Enter', 'Jugar'], ['Esc', 'Volver']]);
+    this.leyenda = leyendaTeclas(this, [['Enter', 'Jugar'], ['Esc', 'Volver']]);
 
     const teclado = this.input.keyboard;
     ['ENTER', 'SPACE'].forEach((k) => teclado.on('keydown-' + k, (ev) => { if (!ev.repeat) this.jugar(); }));
@@ -102,6 +103,30 @@ class DiarioScene extends Phaser.Scene {
     const min = Math.ceil(msHastaManana() / 60000);
     const falta = min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min';
     this.textoFecha.setText(this.fecha + '. El próximo llega en ' + falta);
+  }
+
+  // La tabla de hoy (src/online.js): quién va primero o en qué puesto vas. Si la base de datos todavía
+  // no la tiene (005_ranking_mapas.sql) o no hay conexión, queda el texto de siempre.
+  mostrarTabla(hoy, nota, cumplido) {
+    revisarRankingPorLugar().then((hay) => {
+      if (!hay || !this.sys.isActive() || !nota.active) return;
+      const e = margenExtra();
+      const abrir = () => { if (!this.empezando) this.scene.start('RankingScene', { dia: true }); };
+      botonNoche(this, this.scale.width - 34 - e - 88, 40 + e / 2, 176, 40, 'Tabla de hoy', false, abrir, 15);
+      this.leyenda.forEach((o) => o.destroy());
+      this.leyenda = leyendaTeclas(this, [['Enter', 'Jugar'], ['R', 'Tabla de hoy'], ['Esc', 'Volver']]);
+      this.input.keyboard.on('keydown-R', (ev) => { if (!ev.repeat) abrir(); });
+      const cerrado = desafioReal(hoy) ? '' : 'La tabla de hoy es de ' + buscarMapa(hoy.mapaDelDia).lugar + ' y todavía no la abres. Aquí ganas el mismo premio.';
+      const poner = (t) => { if (nota.active) nota.setText(t); };
+      const inicio = cumplido ? 'Ya lo cumpliste. Repítelo para subir en la tabla.' : 'De a uno. Tu mejor puntaje entra a la tabla de hoy.';
+      poner(cerrado || inicio);
+      if (cerrado) return undefined;
+      return cargarRanking(filtroDiario(hoy)).then((r) => {
+        if (r.posicion) poner('Vas en el puesto ' + r.posicion + ' de ' + r.total + ' con ' + Number(r.mia.puntaje).toLocaleString('es-CL') + '. ' + (r.posicion === 1 ? 'Que no te pasen.' : 'Repítelo para subir.'));
+        else if (r.filas.length) poner(inicio + ' Va ganando ' + r.filas[0].apodo + ' con ' + Number(r.filas[0].puntaje).toLocaleString('es-CL') + '.');
+        else poner(inicio + ' Nadie lo ha jugado todavía.');
+      });
+    }).catch(() => {});
   }
 
   jugar() {

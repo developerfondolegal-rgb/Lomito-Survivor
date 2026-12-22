@@ -3,10 +3,13 @@
 
 const GUARDADO_MEJOR = 'lomitoSurvivor_mejores'; // { mapa: mejor puntaje } en este navegador
 
+function mejoresNoches() {
+  try { return JSON.parse(window.localStorage.getItem(GUARDADO_MEJOR)) || {}; } catch (err) { return {}; }
+}
+
 // Devuelve el puntaje anterior y guarda el nuevo si es mejor
 function mejorNoche(mapaId, puntaje) {
-  let todo = {};
-  try { todo = JSON.parse(window.localStorage.getItem(GUARDADO_MEJOR)) || {}; } catch (err) { todo = {}; }
+  const todo = mejoresNoches();
   const antes = Number(todo[mapaId]) || 0;
   if (puntaje > antes) {
     todo[mapaId] = puntaje;
@@ -166,13 +169,23 @@ function pantallaFin(g, victoria) {
 
 // Envío al ranking online (src/online.js): se envía solo; el texto dice cómo le fue.
 function estadoRanking(g, datos, cifra, texto, xBoton, fijo) {
+  // El desafío del día tiene tabla solo si está 005_ranking_mapas.sql: si no se sabe, primero se pregunta
+  if (g.diario && !g.partidaDePrueba && onlineDisponible() && ONLINE.porLugar === null && !g.diarioPreguntado) {
+    g.diarioPreguntado = true;
+    revisarRankingPorLugar().then(() => { if (texto.active) estadoRanking(g, datos, cifra, texto, xBoton, fijo); });
+    return;
+  }
   const poner = (estado, color) => {
     if (!texto.active) return; // ya se fue de esta pantalla
     cifra.setText(Number(datos.puntaje).toLocaleString('es-CL'));
     texto.setText(estado).setColor(color);
   };
   if (g.partidaDePrueba) poner('Partida de prueba: no va al ranking', '#ffb74d');
-  else if (g.diario) poner('Desafío del día: no va al ranking', NOCHE_UI.suave);
+  else if (g.diario && ONLINE.porLugar === false) poner('Desafío del día: no va al ranking', NOCHE_UI.suave); // falta 005
+  else if (g.diario && !desafioReal(g.diario)) {
+    // Se jugó en la plaza porque el lugar de hoy sigue cerrado (src/diario.js)
+    poner('La tabla de hoy es de ' + buscarMapa(g.diario.mapaDelDia).lugar + ', y todavía no la abres. El premio vale igual', NOCHE_UI.suave);
+  }
   else if (g.coop) poner('Partida de dos: todavía no va al ranking', NOCHE_UI.suave); // así no se mezcla con el de 1 jugador
   else if (!onlineDisponible()) poner(TEXTO_SOLO_ONLINE, NOCHE_UI.suave);
   else if (!ONLINE.usuario) {
@@ -185,7 +198,18 @@ function estadoRanking(g, datos, cifra, texto, xBoton, fijo) {
   else {
     poner('Enviando al ranking...', NOCHE_UI.suave);
     enviarPartida(datos)
-      .then((guardado) => { datos.puntaje = guardado; poner('En el ranking ✓', '#8dffb0'); })
-      .catch((err) => poner('No se pudo enviar: ' + err.message, '#ff9a8a'));
+      .then((guardado) => {
+        datos.puntaje = guardado;
+        const listo = g.diario ? 'En la tabla de hoy ✓' : 'En el ranking ✓';
+        poner(listo, '#8dffb0');
+        // Tu puesto, con tu mejor noche en ese lugar (sin 005_ranking_mapas.sql, en el general)
+        const filtro = g.diario ? filtroDiario(g.diario) : ONLINE.porLugar === false ? {} : { mapa: g.mapaId };
+        const donde = g.diario ? '' : filtro.mapa ? ' en ' + buscarMapa(g.mapaId).lugar : ' en el general';
+        return miPuesto(filtro).then((r) => { if (r.posicion) poner(listo + '  Puesto ' + r.posicion + donde, '#8dffb0'); }).catch(() => {});
+      })
+      .catch((err) => {
+        if (err.pendiente) poner('Quedó guardada: entrará al ranking sola más tarde', NOCHE_UI.titulo);
+        else poner('No se pudo enviar: ' + err.message, '#ff9a8a');
+      });
   }
 }
