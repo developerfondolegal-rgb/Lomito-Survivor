@@ -58,6 +58,25 @@ const ICONOS_TACTILES = {
     '..KKKKKKK....K..',
     '................'
   ]] },
+  // Gotas y pliegues que saltan para los dos lados
+  sacudir: { colores: { A: 0xf0ae5a, a: 0xb86d2c, L: 0xffd592, C: 0x8fe3ff }, cuadros: [[
+    '................',
+    '.KK..........KK.',
+    'KCCK..KKKK..KCCK',
+    'KCCK.KLLAAK.KCCK',
+    '.KK.KLAAAAaK.KK.',
+    '....KaaaaaaK....',
+    'KKKKLLAAAAAaKKKK',
+    'KCCKaaaaaaaaKCCK',
+    'KKKKLLAAAAAaKKKK',
+    '....KaaaaaaK....',
+    '.KK.KLAAAAaK.KK.',
+    'KCCK.KAAAaK.KCCK',
+    'KCCK..KKKK..KCCK',
+    '.KK..........KK.',
+    '................',
+    '................'
+  ]] },
   // Huella que sale disparada
   esquivar: { colores: { C: 0x8fe3ff, c: 0x3d8ec9, L: 0xffffff }, cuadros: [[
     '................',
@@ -87,13 +106,13 @@ function crearTexturasTactiles(escena) {
 }
 
 // Botón redondo. b: { x, y, r, color, apretado }. carga: 0 a 1 (1 = listo)
-function dibujarBotonTactil(g, b, carga, alfa) {
+function dibujarBotonTactil(g, b, carga, alfa, puede) {
   const y = b.y + (b.apretado ? 3 : 0);
-  const listo = carga >= 1;
+  const listo = puede === undefined ? carga >= 1 : puede;
   g.fillStyle(NOCHE_UI.tinta, Math.min(1, alfa + 0.3)).fillCircle(b.x, b.y + 4, b.r + 1).fillCircle(b.x, y, b.r + 1);
   g.fillStyle(listo ? b.color : NOCHE_UI.borde, Math.min(1, alfa + 0.4)).fillCircle(b.x, y, b.r - 1);
   g.fillStyle(b.apretado ? NOCHE_UI.panelClaro : 0x1b2148, Math.min(1, alfa + 0.45)).fillCircle(b.x, y, b.r - 5);
-  if (!listo) { // se va llenando como un reloj
+  if (carga < 1) { // se va llenando como un reloj
     g.fillStyle(b.color, 0.45).slice(b.x, y, b.r - 5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.max(0, carga), false).fillPath();
   }
 }

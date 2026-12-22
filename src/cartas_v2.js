@@ -107,6 +107,7 @@ function filasCartaV2(escena, op) {
       case 'sacudida': filas = [uno('Sujeta', s(E.AGARRE_MS)), uno('Sacude cada', s(E.SACUDIDA_CADA_MS)), uno('Daño sacudida', n(E.SACUDIDA_DANO) + ' x mord.'), uno('Área al soltar', E.EXPLOSION_RADIO + ' px')]; break;
       case 'embestida': filas = [uno('Daño', n(E.DANO) + ' x mordida'), uno('Ancho', '+' + E.ANCHO + ' px'), uno('Sprint', '+' + s(E.DURACION_EXTRA_MS))]; break;
       case 'marca': filas = [uno('Marca dura', s(E.MARCA_MS)), uno('Marcados', '+' + pct(E.DANO_EXTRA) + ' daño'), uno('Ladrido', '+' + E.RADIO_EXTRA + ' px')]; break;
+      case 'perroMojado': filas = [uno('Latigazos', String(1 + E.OLAS_EXTRA)), uno('Los extra', pct(E.DANO) + ' del daño'), uno('Por derrota', '+' + E.ARRUGAS_POR_DERROTA + ' arrugas')]; break;
       default: filas = [];
     }
     return filas.slice(0, 4);

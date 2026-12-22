@@ -210,6 +210,28 @@ const FONDOS_RAZA = {
     // farol apagado
     rect(ctx, '#0d1224', 6, suelo - 18, 1, 18);
     rect(ctx, '#0d1224', 5, suelo - 19, 4, 1);
+  },
+
+  // Shar pei: el portón que cuida, con la luz cálida de la casa detrás
+  sharpei(ctx, w, h) {
+    const suelo = Math.round(h * 0.7);
+    cieloFranjas(ctx, w, suelo, ['#1b1440', '#3a1f55', '#6d2f55', '#b2553f']);
+    circulo(ctx, 'rgba(255,180,90,0.22)', Math.round(w / 2), suelo - 8, 16);
+    circulo(ctx, 'rgba(255,200,120,0.35)', Math.round(w / 2), suelo - 8, 10);
+    // muro con tejas a los dos lados
+    const ancho = Math.round(w * 0.24);
+    [0, w - ancho].forEach((x) => {
+      rect(ctx, '#4a2836', x, suelo - 16, ancho, 16);
+      rect(ctx, '#5f3542', x, suelo - 16, ancho, 2);
+      for (let i = 0; i < ancho; i += 3) rect(ctx, i % 2 ? '#a5432f' : '#c9573a', x + i, suelo - 19, 3, 3);
+    });
+    // rejas del portón
+    for (let x = ancho + 2; x < w - ancho - 1; x += 4) rect(ctx, '#1a1030', x, suelo - 15, 1, 15);
+    rect(ctx, '#1a1030', ancho, suelo - 12, w - ancho * 2, 1);
+    // vereda
+    rect(ctx, '#3b2f4c', 0, suelo, w, h - suelo);
+    rect(ctx, '#54446a', 0, suelo, w, 1);
+    for (let x = 5; x < w; x += 14) rect(ctx, '#2c2340', x, suelo + 2, 1, h - suelo);
   }
 };
 

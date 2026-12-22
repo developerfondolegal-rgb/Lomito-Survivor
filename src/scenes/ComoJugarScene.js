@@ -28,7 +28,8 @@ const GUIA_RAZAS = {
   galgo: { tecla: 'Espacio', boton: 'SPRINT', frase: () => 'Rapidísimo y frágil. Esquiva con su Sprint, más largo.' },
   beagle: { frase: () => 'Atrae huesos de lejos y marca a los que no se ven.' },
   chowchow: { tecla: 'Espacio', boton: 'RUGIR', frase: () => 'Lento y duro. Su rugido espanta.' + enTactil('', ' Esquiva con Q (P2: Retroceso).') },
-  grandanes: { frase: () => 'Gigante, fácil de golpear. Su sombra frena a los de adelante.' }
+  grandanes: { frase: () => 'Gigante, fácil de golpear. Su sombra frena a los de adelante.' },
+  sharpei: { tecla: 'Espacio', boton: 'SACUDIR', frase: () => 'Guarda golpes en sus arrugas y los devuelve al sacudirse.' + enTactil('', ' Esquiva con Q (P2: Retroceso).') }
 };
 
 // que: lo que hace. consejo: cómo enfrentarlo
