@@ -232,7 +232,7 @@ def corona_rey(k=1):
 
 def estatua():
     p = Q['piedra']; o = Q['oro']; im = rey(.6); a = np.array(im)
-    lum = (a[..., :3] * [.3, .59, .11]).sum(-1); t = np.digitize(lum, (44, 84, 122, 172)); m = a[..., 3] > 0
+    lum = (a[..., :3] * [.3, .59, .11]).sum(-1); t = np.digitize(lum, (40, 74, 110, 158)); m = a[..., 3] > 0
     t[-7:] = np.minimum(t[-7:], 3)
     for i in range(5): a[m & (t == i) & (lum >= 24)] = h(MARMOL[i])
     a[m & (lum < 24)] = h(OSC); A = np.array(im)[..., :3]; a[(A == [255, 254, 1]).all(-1)] = h(o[4]); a[(A == [255, 254, 2]).all(-1)] = h(o[2]); cuerpo = Image.fromarray(a)

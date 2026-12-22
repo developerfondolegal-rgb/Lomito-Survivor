@@ -47,18 +47,20 @@ def marco(w, hh, q):
     return f
 
 
-def retrato():
+RETRATO = (5, 5, 22, 18)                                                             # hueco del marco: lo pinta el juego con tu perro
+
+
+def retrato(perro=True):
+    """perro=False: el cuadro sin nadie. En el juego se pinta encima el perro que estés usando"""
     import razas
-    from importlib import reload
     def f(c):
-        marco(26, 26, Q['oro'])(c); c.r(4, 4, 18, 18, Q['celeste'][1])
+        marco(30, 26, Q['oro'])(c); v = Q['celeste']
         for y in range(4, 22):
-            for x in range(4, 22):
-                d = math.hypot(x - 10, y - 9); c.p(x, y, Q['celeste'][2 if d < 7 else 1 if d < 12 else 0])
-        RIG.lienzo(48); im = Image.fromarray(RIG.perro(razas.B['quiltro'], 'idle', 0)); c.pon(im.crop((26, 6, 44, 24)), 4, 4)
-        for x, y in ((4, 4), (21, 4), (4, 21), (21, 21)): c.p(x, y, Q['oro'][0])
-        c.r(9, 23, 8, 3, Q['oro'][1]); c.r(9, 23, 8, 1, Q['oro'][4]); c.r(10, 24, 6, 1, Q['oro'][0])
-    a = obj(26, 26, f); c = C(28, 28); c.pon(a, 0, 0); return [a]
+            for x in range(4, 26):
+                d = math.hypot((x - 13) * .8, y - 10); c.p(x, y, v[3 if d < 4.5 else 2 if d < 8 or (d < 9 and (x + y) % 2) else 1])
+        if perro: RIG.lienzo(48); c.pon(Image.fromarray(RIG.perro(razas.B['quiltro'], 'idle', 0)).crop((24, 5, 46, 23)), 4, 4)
+        c.r(10, 23, 10, 3, Q['oro'][1]); c.r(10, 23, 10, 1, Q['oro'][4]); c.r(11, 24, 8, 1, Q['oro'][0])
+    return [obj(30, 26, f)]
 
 
 def reloj():
@@ -89,7 +91,7 @@ def letrero_micro():
         grande(c, 4, 3, 'FERIA', '#d89018'); grande(c, 3, 2, 'FERIA', '#14205c')                                      # destino en grande, con su sombra
         c.r(1, 10, 30, 1, Q['rojo'][2])
         c.r(1, 12, 10, 11, Q['rojo'][2]); c.r(1, 12, 10, 1, Q['rojo'][3]); c.r(1, 22, 10, 1, Q['rojo'][1]); grande(c, 3, 14, 'us', '#ffffff')           # número de la línea
-        c.t(12, 12, 'PLAZA', '#14205c'); c.r(12, 18, 19, 5, '#14205c'); c.t(15, 18, 'S', '#f8c430'); c.p(16, 17, '#14205c'); c.t(20, 18, '20', '#fff0a0')
+        c.t(12, 12, 'PLAZA', '#14205c'); c.t(14, 18, 'GUAU', Q['rojo'][2])
     return [mano(obj(32, 24, f), 7, 4, ('#c88a20', '#e0a428'))]
 
 

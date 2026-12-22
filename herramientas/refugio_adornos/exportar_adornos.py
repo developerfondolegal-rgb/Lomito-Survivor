@@ -55,6 +55,7 @@ CABEZA = '''// ===============================================================
 //  así parpadean muy de vez en cuando con un paso parejo.
 //  Los datos: w, h, cuadros, paleta (rrggbb, u rrggbbaa si trae alfa) y pares [cuántos, color] en base64.
 //  Color 0: transparente. Color 255: igual que en el cuadro anterior.
+//  El retrato viene sin perro: retratarPerro() pinta la cara de la raza que estés usando.
 // ===============================================================
 
 '''
@@ -98,6 +99,46 @@ function crearTexturasAdornos(escena) {
     textura.refresh();
     textura.setFilter(Phaser.Textures.FilterMode.NEAREST);
   });
+  retratarPerro(escena);
+}
+
+// El retrato es del perro que usas: se vuelve a pintar solo si cambiaste de raza
+function retratarPerro(escena) {
+  const clave = claveSpriteRaza(razaGuardada());
+  const d = PERSONAJES_HD[clave] || PERSONAJES_HD.raza_quiltro;
+  const textura = escena.textures.get('ref_retrato');
+  if (textura.perroRetratado === d) return;
+  textura.perroRetratado = d;
+  const [w, h] = ADORNOS_DATOS.retrato;
+  const hueco = { x: %d, y: %d, w: %d, h: %d }; // dentro del marco
+  const ctx = textura.getContext();
+  const imagen = ctx.createImageData(w, h);
+  pintarAdorno(ADORNOS_DATOS.retrato, imagen.data);
+
+  // Primer cuadro del perro: qué color va en cada píxel
+  const L = d.lado;
+  const b = atob(d.datos);
+  const cuadro = [];
+  for (let i = 0; cuadro.length < L * L; i += 2) for (let k = b.charCodeAt(i); k > 0; k--) cuadro.push(b.charCodeAt(i + 1));
+  const solido = (x, y) => parseInt(d.paleta.substr(cuadro[y * L + x] * 8 + 6, 2), 16) === 255; // la sombra del suelo no cuenta
+
+  // La cabeza: desde las orejas (mitad derecha, arriba) hasta la nariz (lo que más sale a la derecha)
+  let arriba = 0;
+  while (arriba < L - 1 && ![...Array(L / 2).keys()].some((i) => solido(L / 2 + i, arriba))) arriba++;
+  let nariz = L - 1;
+  while (nariz > 0 && ![...Array(hueco.h - 1).keys()].some((i) => arriba + i < L && solido(nariz, arriba + i))) nariz--;
+  for (let y = 0; y < hueco.h; y++) {
+    for (let x = 0; x < hueco.w; x++) {
+      const px = nariz + 1 - hueco.w + x;
+      const py = arriba - 1 + y;
+      if (px < 0 || py < 0 || px >= L || py >= L || !solido(px, py)) continue;
+      const c = cuadro[py * L + px] * 8;
+      const q = ((hueco.y + y) * w + hueco.x + x) * 4;
+      for (let j = 0; j < 4; j++) imagen.data[q + j] = parseInt(d.paleta.substr(c + j * 2, 2), 16);
+    }
+  }
+  ctx.putImageData(imagen, 0, 0);
+  textura.refresh();
 }
 '''
 
@@ -111,9 +152,10 @@ def main():
             if len(d[i]) > 1: t += ', anim: { cuadros: %d, ms: %d }' % (len(d[i]), MS[i])
             if i in partes: t += ', partes: [' + ', '.join('{ w: %d, h: %d }' % d['%s_p%d' % (i, k)][0].size for k in range(partes[i])) + ']'
             arte.append(t + ' }')
+    d['retrato'] = pared.retrato(False)                                      # sin perro: lo pinta el juego
     for k, c in d.items(): p, b, o = codificar(c); datos.append("  %s: [%d, %d, %d, '%s', '%s'%s]" % (k, *c[0].size, len(c), p, b, '' if o else ', 1'))
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'refugio_adornos_arte.js')
-    s = CABEZA + 'const ADORNOS_ARTE = {\n' + ',\n'.join(arte) + '\n};\n\nconst ADORNOS_DATOS = {\n' + ',\n'.join(datos) + '\n};\n' + PIE
+    s = CABEZA + 'const ADORNOS_ARTE = {\n' + ',\n'.join(arte) + '\n};\n\nconst ADORNOS_DATOS = {\n' + ',\n'.join(datos) + '\n};\n' + PIE.replace('hueco = { x: %d, y: %d, w: %d, h: %d }', 'hueco = { x: %d, y: %d, w: %d, h: %d }' % pared.RETRATO)
     open(ruta, 'w', encoding='utf-8').write(s); print(len(d), 'dibujos,', len(s) // 1024, 'KB')
 
 

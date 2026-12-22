@@ -24,14 +24,15 @@ def main(ruta, n=0):
     def fila(ids, y, sep):
         x = 3
         for i in ids: im = f(i); c.pon(im, x, y - im.height); x += im.width + sep
-    p = LUGAR['piso']; fila(p[:4] + ['alfombra', 'tele', 'sillon', 'radio', 'ropero', 'piano'], 58, 8); fila(['trono', 'victrola', 'lampara', 'gomero'] + ['victrola_p%d' % i for i in range(4)] + ['bicicleta_p%d' % i for i in range(4)] + ['estatua_p1', 'estatua_p2'], 118, 5)
+    p = LUGAR['piso']; fila(p[:4] + ['alfombra', 'tele', 'sillon', 'radio', 'ropero', 'piano'], 58, 8); fila(['trono', 'victrola', 'lampara', 'gomero'] + ['victrola_p%d' % i for i in range(4)] + ['bicicleta_p%d' % i for i in range(4)], 118, 7)
     x = 3
     for i in LUGAR['pared']: im = f(i); c.pon(im, x, 136 - im.height // 2); x += im.width + 5
     x += 2
     for k in range(6): im = f('neon_p%d' % k); c.pon(im, x, 126); x += im.width + 1
     x = 3
     for i in LUGAR['techo']: im = f(i); c.pon(im, x, 151); x += im.width + 8
-    x = 200; c.pon(f('estatua_p0'), x, 156)
+    x = 350
+    for i in (0, 1, 2): im = f('estatua_p%d' % i); c.pon(im, x, 176 - im.height); x += im.width + 8
     fila(LUGAR['patio'], 234, 3); c.im.resize((W, H), 0).crop((0, 0, W, 476)).convert('RGB').save(ruta)
 
 
