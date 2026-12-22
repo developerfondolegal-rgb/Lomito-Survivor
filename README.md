@@ -2,7 +2,7 @@
 
 Juego 2D con vista desde arriba (estilo Vampire Survivors). Controlas a un perro callejero que debe sobrevivir una noche en una plaza.
 
-Versión actual: **v0.75** — **esquive** para todas las razas (`src/esquive.js`), **desafío del día** (`src/diario.js`), **24 logros** con recompensa (`src/logros.js`) y **progreso en la nube** (`src/nube.js`; hay que correr una vez `supabase/migraciones/004_progreso.sql`, ver *Progreso en la nube*). v0.74: **cartas de nivel nuevas** en el estilo Noche mojada (`src/cartas_v2.js`) con **17 dibujos nuevos** de 48x48 (`src/iconos_cartas.js`, que también se ven en la pausa), y el perro **ya no se lanza hacia adelante** al morder. v0.73: **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
+Versión actual: **v0.76** — **El refugio** (una casona que reparas y adornas entre partidas), raza nueva **shar pei**, **Feria libre rehecha** con gente, carretones y su propia cumbia, **Rincón de apuestas** y **Ranking** rediseñados, **guía y primera partida** nuevas, combate más claro, avisos, zonas, pausa y controles táctiles con el estilo Noche mojada, y perros con más detalle (96x96) en los menús. Hay que correr una vez `supabase/migraciones/005_ranking_mapas.sql` (ver *Ranking online*). v0.75: **esquive** para todas las razas (`src/esquive.js`), **desafío del día** (`src/diario.js`), **24 logros** con recompensa (`src/logros.js`) y **progreso en la nube** (`src/nube.js`; hay que correr una vez `supabase/migraciones/004_progreso.sql`, ver *Progreso en la nube*). v0.74: **cartas de nivel nuevas** en el estilo Noche mojada (`src/cartas_v2.js`) con **17 dibujos nuevos** de 48x48 (`src/iconos_cartas.js`, que también se ven en la pausa), y el perro **ya no se lanza hacia adelante** al morder. v0.73: **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
 
 Versiones anteriores: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
 
@@ -155,10 +155,26 @@ Todos los personajes están dibujados en **pixel art estilo 8 bits** (ver más a
 | **Pitbull** | perro gris azulado, ancho, cabeza grande y pecho blanco | Lento, mucha vida, mordida fuerte | **Mandíbula de hierro** (cada 6 s): la siguiente mordida aturde al enemigo (queda quieto y morado) y hace daño extra |
 | **Galgo** | perro beige, muy delgado y de patas largas (el más chico) | Muy rápido y frágil | **Sprint** (tecla Espacio, cada 4 s): carrera corta muy rápida hacia donde te mueves, sin recibir daño |
 | **Beagle** | perro blanco con cabeza café y lomo negro (tricolor), chico | Mordida débil, gran olfato | **Rastreo** (pasivo): imán de huesos gigante y flechas naranjas en el borde que apuntan a enemigos fuera de la pantalla |
+| **Shar pei** (v0.76) | perro canela con pliegues y hocico ancho | Terco: poca vida, pero guarda parte de los golpes | **Arrugas y Sacudida** (Espacio; Enter para el jugador 2; botón SACUDIR): un tercio de cada golpe queda en sus arrugas, y al sacudirse lo devuelve multiplicado a todos los de cerca. Con las arrugas llenas queda sin defensa. Código en `src/sharpei.js` |
 
 Con las otras razas (no Quiltro), los enemigos sueltan hueso 3 de cada 4 veces.
 
+## El refugio (v0.76)
+
+Desde el menú (botón **Refugio** o tecla **R**) entras a la casona donde vive tu perro. Al principio está en ruinas.
+
+- **Obras:** seis piezas, cada una en 3 etapas. Cada etapa cuesta huesitos y casi todas piden una hazaña: derrotar a alguien, sobrevivir noches, durar más o jugar en la Terminal o la Feria.
+- **Trofeos:** tus tesoros del Álbum aparecen en las repisas.
+- **Adornar:** 30 adornos que se compran y 4 **tesoros por partes** (victrola, bicicleta, neón LOMITO y estatua de El Rey Completo). Cada parte se gana con una hazaña distinta y la pantalla final avisa cuando ganas una.
+- Toca el suelo para que tu perro camine, y tócalo a él para hacerle cariño. Teclas: flechas y Enter (piezas), A (adornar), T (tesoros), P (acariciar), N (salir a la noche), Esc.
+- **No da ventajas en la partida**, para que el ranking sea parejo. Se guarda en el navegador y en tu cuenta.
+
+Precios: `src/config.js`, sección `REFUGIO`. Qué pide cada cosa: `src/refugio.js` (los `id` son el guardado: no se cambian). Pantalla: `src/scenes/RefugioScene.js`. Los dibujos se generan con `herramientas/refugio/exportar.py` y `herramientas/refugio_adornos/exportar_adornos.py`; con una raza nueva hay que volver a correr el primero.
+
 ## Cómo se juega
+
+- **Primera partida (v0.76):** se aprende jugando. Los consejos salen de a uno, cuando hacen falta, sin pausar, y se pueden omitir (`src/tutorial.js`). La guía completa está en **Cómo jugar**.
+- **Combate más claro (v0.76):** los enemigos guardan su espacio y ya no forman una sola mancha. El ataque de los enemigos comunes avisa en color coral, por encima del montón, y se llena hasta que sale. Solo 7 avisan a la vez por perro; los demás esperan su turno. Se ajusta en `CONFIG.MULTITUD` y `CONFIG.CLARIDAD`.
 
 - **Enemigos**: aparecen desde fuera de la pantalla y con el tiempo llegan cada vez más seguido (ver tabla abajo).
 - **Mordida automática**: tu perro muerde solo al enemigo más cercano si está cerca. Lo verás como unos dientes blancos sobre el enemigo (amarillos y más grandes si es la Mandíbula de hierro).
@@ -188,6 +204,8 @@ El suelo está sucio de verdad: mugre en los bordes, orín seco, líquido que es
 **Multitudes (v0.65):** en el hall y el andén, cuando un bus se estaciona a veces **se baja una avalancha de pasajeros** que corre en grupo por un pasillo (el vertical más cercano a ese andén) hacia una salida al azar: las escaleras, el acceso poniente o el acceso oriente. Si no se estaciona ningún bus en 6 s, **sube gente desde las escaleras** hacia el andén. Desde el minuto 1, cada 22 a 38 s en la Medianoche (más seguido en las fases siguientes y × la dificultad de la Terminal); nunca más de 2 a la vez ni encima de una jauría. Avisan 1,5 s antes: una **franja ámbar** en el suelo marca el camino, el texto **"¡Se bajó un bus lleno!"** o **"¡Viene gente apurada!"** y una flecha en el borde si empieza fuera de pantalla. Corren a 150 (todas las razas son más rápidas: se puede escapar). Si te pillan te pasan por encima: **12 de daño** (× el multiplicador global) y un empujón, una vez por multitud. **Solo te dañan a ti:** los enemigos no reciben nada y la gente los atraviesa. Nunca pasan por el patio de buses. Son de 8 a 16 personas según la fase (menos en el celular). Números en `CONFIG.TERMINAL_GENTE` (src/terminal_gente.js). Tecla de prueba: **H**.
 
 **Fumones:** en la Terminal, la mayoría de los Drogadictos entra por las escaleras mecánicas o los accesos poniente y oriente, echando humo de cigarro.
+
+**La Feria (v0.76, rehecha):** pasillos techados con puestos por rubro (verduras, frutas, pescado, quesos, flores, ropa, cachureos), portal con luces, cocinería y escenario. Hay feriantes que atienden y pregonan, clientes, **carretones** que cruzan el pasillo con aviso y se llevan enemigos por delante, torres de cajones y la **yapa**. Tiene su propia cumbia. Plano y dibujos: `src/feria_generar.js`, `src/feria_puestos.js`, `src/feria_objetos.js`; la gente y los eventos: `src/feria_vida.js` y `CONFIG.FERIA_VIDA`.
 
 Cada ultra raro **solo cae en su mapa**. El Álbum tiene una página por mapa (← → o los botones ◀ ▶). Solo la plaza tiene pileta para tomar agua.
 
@@ -469,7 +487,7 @@ En la pantalla de inicio, el botón **Árbol** (o la tecla **G**) abre el árbol
 
 ### Rincón de apuestas
 
-Una mesita verde con dados en pixel art. Aparece en dos momentos:
+Un rincón de callejón con lluvia (rediseñado en v0.76). Atiende **el Guarén**, una rata con visera y diente de oro, y los dados ruedan en 3D. Los pagos y probabilidades no cambiaron. Aparece en dos momentos:
 
 1. **Al cambiar de fase la noche** (Medianoche, Madrugada y Antes del alba): la partida se congela y el rincón sale encima. Solo puedes apostar los **huesitos de la partida**. **Seguir jugando** (Esc) vuelve a la partida exactamente donde estaba.
 2. **Al terminar la partida**: en la pantalla final presiona **M**. Puedes apostar tu **total guardado** o **1 copia de un coleccionable** que tengas (Tab para cambiar; flechas izquierda/derecha para elegir cuál). **Salir** (Esc) va a la pantalla de inicio. (R sigue siendo "jugar de nuevo" directo.)
@@ -479,13 +497,13 @@ Eliges el monto con las flechas izquierda/derecha (de 5 en 5, mínimo 5 y máxim
 | Juego | Cómo se juega | Si ganas recibes |
 |---|---|---|
 | **Número exacto** | Eliges del 1 al 6 y se tira 1 dado. Ganas si sale tu número | 5 veces lo apostado |
-| **Contra la máquina** | Tú y la máquina tiran 2 dados. Gana la suma más alta. **Empate: gana la máquina** | 2 veces lo apostado |
+| **Contra el Guarén** | Tú y el Guarén tiran 2 dados. Gana la suma más alta. **Empate: gana él** | 2 veces lo apostado |
 | **Bajo o alto** | Eliges bajo (1-2-3) o alto (4-5-6). **Regla de la casa:** 1 de cada 12 veces el gato salta a la mesa y pierdes igual | 1,8 veces lo apostado |
 
-- "Recibes" incluye lo apostado (apuestas 10 en Contra la máquina y ganas: recibes 20, o sea +10). Se redondea hacia abajo.
-- Con un **coleccionable**: si ganas te quedas tu copia y recibes copias extra (Número exacto +4, Contra la máquina +1, Bajo o alto +1). Si pierdes, pierdes esa copia y **puede bajar su nivel** (con 0 copias deja de estar en tu álbum).
-- Al ganar, destello verde; al perder, la pantalla tiembla en rojo. El saldo se **guarda al instante** al tirar.
-- **La casa siempre gana un poquito**: los tres juegos están hechos para que, a la larga, pierdas más de lo que ganas (Número exacto −16,7%, Contra la máquina −11,3%, Bajo o alto −17,5%). Apostar es para divertirse, no para hacerse rico.
+- "Recibes" incluye lo apostado (apuestas 10 en Contra el Guarén y ganas: recibes 20, o sea +10). Se redondea hacia abajo.
+- Con un **coleccionable**: si ganas te quedas tu copia y recibes copias extra (Número exacto +4, Contra el Guarén +1, Bajo o alto +1). Si pierdes, pierdes esa copia y **puede bajar su nivel** (con 0 copias deja de estar en tu álbum).
+- El saldo se **guarda al instante** al tirar.
+- **La casa siempre gana un poquito**: los tres juegos están hechos para que, a la larga, pierdas más de lo que ganas (Número exacto −16,7%, Contra el Guarén −11,3%, Bajo o alto −17,5%). Apostar es para divertirse, no para hacerse rico.
 
 ### Álbum
 
@@ -557,7 +575,7 @@ Una noche especial distinta cada día e igual para todos: un perro, un lugar, **
 - **Reglas**: Barrio lleno, Cuero duro, Perro de cristal, Patas con alas, Puro reflejo y Estómago vacío.
 - **Objetivos**: aguantar 5 minutos, derrotar a 200 enemigos, llegar al nivel 11, esquivar 15 ataques o cumplir 2 mini desafíos.
 - **Premio**: 40 huesitos, una vez al día, y 5 más por cada día seguido (hasta 70). Se paga en el momento de cumplirlo.
-- Es de un jugador y **no va al ranking**. Las noches, los tesoros y los huesitos de la partida sí cuentan.
+- Es de un jugador. No va al ranking general: desde v0.76 tiene su propia tabla. Las noches, los tesoros y los huesitos de la partida sí cuentan.
 
 Los premios y las metas están en `src/config.js`, sección `DIARIO`. Las reglas y los objetivos, en `src/diario.js`.
 
@@ -591,7 +609,7 @@ Solo en la **versión online** (GitHub Pages). Si abres el juego con doble clic 
 - **Puntaje**: al terminar una partida (Game Over o victoria) aparece arriba a la derecha tu **PUNTAJE**. Si tienes sesión y apodo, se **envía solo** y dice *"Puntaje enviado ✓"* o el error.
   - Puntaje = segundos × 10 + nivel × 50 + enemigos × 5 + 2000 si derrotaste al jefe + 3000 si amaneció (sobreviviste la noche). Los números están en `src/config.js`, sección `ONLINE`, `PUNTAJE`.
   - **Las partidas donde usaste teclas de prueba (T, Y, U, J, K, Z, X, C, V, E), y las partidas en un mapa abierto con la tecla U de la pantalla de mapas, no se envían**: la pantalla final dice *"Partida de prueba: no se envía al ranking"*.
-- **Ranking** (botón o tecla **L**): top 20 **General** (la mejor partida de cada jugador) o por **raza**, en dos columnas (1-10 y 11-20). Los encabezados salen una sola vez sobre cada columna que tiene partidas. Tu fila se ve destacada en amarillo y abajo sale **tu posición** aunque no estés en el top 20. ⚔ = derrotó al jefe, ☀ = sobrevivió la noche.
+- **Ranking** (botón o tecla **L**), rediseñado en v0.76: podio con los tres primeros, lista y tu puesto siempre a la vista. Se filtra por raza y por lugar, y el **desafío del día** tiene su propia tabla. Si se corta internet, la partida queda guardada y se envía sola después. **Hay que correr una vez** `supabase/migraciones/005_ranking_mapas.sql` en el SQL Editor; después de la 005 no vuelvas a correr la 001, 002 ni 003.
 
 #### Progreso en la nube (v0.75)
 
@@ -881,7 +899,7 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `MINIMO`, `MAXIMO`, `PASO`: apuesta mínima, máxima y cuánto cambia con las flechas.
 - `EXACTO_PAGO`, `MAQUINA_PAGO`, `BAJO_ALTO_PAGO`, `GATO_PROBABILIDAD`: pagos y la probabilidad del gato. En los comentarios está calculado el **valor esperado** de cada juego: si cambias algo, revisa que siga siendo **negativo** (la casa gana).
 - `DADO_MS`: cuánto rato rueda el dado.
-- En `src/scenes/ApuestasScene.js` están los dibujos del **dado** (6 caras de 12 x 12) y del **gato** (16 x 16), en el mismo formato que `src/sprites.js`, y los mensajes del gato.
+- Los dibujos están en `src/apuestas_arte.js` y `src/apuestas_personajes.js`; los dados, en `src/apuestas_dados.js`.
 
 ### Celular (`src/config.js`, sección `MOVIL`, y `src/tactil.js`)
 
