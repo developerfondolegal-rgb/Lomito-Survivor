@@ -2115,8 +2115,8 @@ const CONFIG = {
     //  Coleccionable: +4 copias. VE = (1/6) × 4 − (5/6) × 1 = −0,167 copias
     EXACTO_PAGO: 5,
 
-    // Contra la máquina: tú y la máquina tiran 2 dados; gana la suma más alta.
-    //  EMPATE = gana la máquina. Empatan 146 de 1296 veces (11,3%),
+    // Contra el Guarén (antes "Contra la máquina"): tú y él tiran 2 dados; gana la suma más alta.
+    //  EMPATE = gana el Guarén. Empatan 146 de 1296 veces (11,3%),
     //  así que ganas 575/1296 = 44,4% de las veces.
     //  Valor esperado = 0,444 × 2 − 1 = −0,113 (−11,3%)
     //  Coleccionable: +1 copia. VE = 0,444 × 1 − 0,556 × 1 = −0,113 copias
@@ -2130,7 +2130,9 @@ const CONFIG = {
     BAJO_ALTO_PAGO: 1.8,
     GATO_PROBABILIDAD: 1 / 12,  // 1 de cada 12 tiradas el gato salta y pierdes
 
-    DADO_MS: 900                // cuánto rato rueda el dado antes de mostrar el resultado
+    AGITAR_MS: 620,             // cuánto rato se agita el vaso
+    DADO_MS: 1250,              // cuánto rato rueda el dado antes de mostrar el resultado (Espacio o un toque lo apura)
+    ESPERA_AL_ABRIR_MS: 450     // al abrirse no toma teclas ni toques por este rato (venías esquivando con Espacio)
   },
 
   // ---------------------------------------------------------------
@@ -2445,6 +2447,26 @@ const CONFIG = {
         { tipo: 'sierra', de: 130, a: 52, dura: 1.0, vol: 0.6, filtro: 0.6 },
         { tipo: 'sierra', de: 98, a: 41, dura: 1.0, inicio: 0.05, vol: 0.5, filtro: 0.6 },
         { tipo: 'ruido', dura: 0.7, vol: 0.4, filtro: 0.85 }] },
+      // Rincón de apuestas (src/scenes/ApuestasScene.js)
+      apuestaHueso: { VOL: 0.35, ESPERA: 30, VARIACION: 0.12, NOTAS: [
+        { tipo: 'triangulo', de: 900, a: 620, dura: 0.05, vol: 0.8 }, { tipo: 'ruido', dura: 0.03, vol: 0.4, filtro: 0.5 }] },
+      apuestaMarcar: { VOL: 0.4, ESPERA: 40, NOTAS: [
+        { tipo: 'triangulo', de: 420, a: 300, dura: 0.06, vol: 0.9 }, { tipo: 'ruido', dura: 0.02, vol: 0.4, filtro: 0.7 }] },
+      apuestaAgitar: { VOL: 0.5, ESPERA: 50, VARIACION: 0.25, NOTAS: [
+        { tipo: 'ruido', dura: 0.04, vol: 0.6, filtro: 0.45 }, { tipo: 'cuadrada', de: 1500, a: 900, dura: 0.025, vol: 0.25, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 1150, a: 700, dura: 0.03, inicio: 0.035, vol: 0.25, filtro: 0.3 }] },
+      apuestaGolpe: { VOL: 0.8, ESPERA: 40, VARIACION: 0.12, NOTAS: [
+        { tipo: 'triangulo', de: 260, a: 110, dura: 0.08, vol: 0.9 }, { tipo: 'ruido', dura: 0.04, vol: 0.6, filtro: 0.6 },
+        { tipo: 'cuadrada', de: 1300, a: 800, dura: 0.02, vol: 0.2, filtro: 0.3 }] },
+      apuestaGana: { VOL: 0.6, ESPERA: 300, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 523, dura: 0.1, vol: 0.35, filtro: 0.3 }, { tipo: 'cuadrada', de: 659, dura: 0.1, inicio: 0.08, vol: 0.35, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 784, dura: 0.1, inicio: 0.16, vol: 0.35, filtro: 0.3 }, { tipo: 'cuadrada', de: 1047, dura: 0.32, inicio: 0.24, vol: 0.35, filtro: 0.3 }] },
+      apuestaPierde: { VOL: 0.5, ESPERA: 300, IMPORTANTE: true, NOTAS: [
+        { tipo: 'sierra', de: 233, a: 226, dura: 0.2, vol: 0.4, filtro: 0.7 }, { tipo: 'sierra', de: 220, a: 212, dura: 0.2, inicio: 0.2, vol: 0.4, filtro: 0.7 },
+        { tipo: 'sierra', de: 207, a: 150, dura: 0.5, inicio: 0.4, vol: 0.45, filtro: 0.7 }] },
+      apuestaGato: { VOL: 0.9, ESPERA: 400, IMPORTANTE: true, NOTAS: [
+        { tipo: 'sierra', de: 520, a: 980, dura: 0.2, vol: 0.4, filtro: 0.5 }, { tipo: 'sierra', de: 980, a: 480, dura: 0.42, inicio: 0.15, vol: 0.5, filtro: 0.5 },
+        { tipo: 'triangulo', de: 1040, a: 960, dura: 0.12, inicio: 0.12, vol: 0.4 }] },
       victoria: { VOL: 0.7, ESPERA: 500, IMPORTANTE: true, NOTAS: [
         { tipo: 'cuadrada', de: 523, dura: 0.18, vol: 0.35, filtro: 0.3 },
         { tipo: 'cuadrada', de: 659, dura: 0.18, inicio: 0.15, vol: 0.35, filtro: 0.3 },
