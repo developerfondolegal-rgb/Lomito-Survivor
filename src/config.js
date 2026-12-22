@@ -1497,6 +1497,7 @@ const CONFIG = {
       FERIANTES_POOL_MOVIL: 12,
       PROB_ATENDIDO: 0.85,      // parte de los puestos que tiene feriante
       BUSTO: 0.72,              // puestos pegados unos a otros: se ve solo esta parte del feriante, de la cintura para arriba
+      CARTEL_AIRE: 22, CARTEL_BORDE: 18, // con cartel, a esta distancia de él y del borde del puesto (px)
       MESON_ABAJO: 60, MESON_ARRIBA: 54, MESON_LADO: 40, // y asoma a esta distancia del borde de la calle (px)
       PIES_DETRAS: 12,          // el feriante se para detrás del mesón: cuántos px de pies tapa el puesto
       PROFUNDIDAD_DETRAS: 1.9,  // detrás del dibujo del puesto (2)

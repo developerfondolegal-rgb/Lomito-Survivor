@@ -208,7 +208,7 @@ function generarFeriaNueva() {
       (isla.norte || []).forEach((rubro, i) => puestos.push({
         x: isla.x + U.ANCHO * (i + 0.5), y: isla.y - pies + (U.FONDO_NORTE + pies) / 2, w: U.ANCHO, h: U.FONDO_NORTE + pies, rubro, cara: 'arriba' }));
       (isla.sur || []).forEach((rubro, i) => puestos.push({
-        x: isla.x + U.ANCHO * (i + 0.5), y: isla.y + m.norte + techo + (U.FONDO_SUR - techo) / 2, w: U.ANCHO, h: U.FONDO_SUR - techo, rubro, cara: 'abajo' }));
+        x: isla.x + U.ANCHO * (i + 0.5), y: isla.y + m.norte + techo + (U.FONDO_SUR - techo) / 2, w: U.ANCHO, h: U.FONDO_SUR - techo, rubro, cara: 'abajo', cartel: feAnchoCartel(isla.id, 'sur', i, rubro) }));
     } else {
       choque('puesto', isla.x, isla.y, m.w, m.h);
       poner('isla', clave, isla.x, isla.y, m.w, m.h, { isla });

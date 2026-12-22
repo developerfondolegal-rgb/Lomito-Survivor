@@ -119,7 +119,12 @@ function iniciarVidaFeria(escena, plaza) {
     const quienes = FERIA_RUBROS[p.rubro] || FERIA_RUBROS.abarrotes;
     o.clave = quienes[i % quienes.length];
     if (v.puestos.length && v.puestos[v.puestos.length - 1].clave === o.clave) o.clave = quienes[(i + 1) % quienes.length];
-    const corre = rnd.between(-p.w / 5, p.w / 5);
+    let corre = rnd.between(-p.w / 5, p.w / 5);
+    if (p.cartel && !p.feriante) { // no tapa el cartel: se para al lado y, si no cabe, ese puesto queda solo
+      const lado = p.cartel / 2 + G.CARTEL_AIRE;
+      if (lado > p.w / 2 - G.CARTEL_BORDE) o.atiende = false;
+      else corre = corre < 0 ? -lado : lado;
+    }
     if (p.feriante) { o.fx = p.feriante.x; o.fy = p.feriante.y; if (p.feriante.profundidad !== undefined) o.prof = p.feriante.profundidad; }
     else if (hx) { o.fx = p.x + hx * (p.w / 2 - G.MESON_LADO); o.fy = p.y + p.h * 0.3; o.busto = true; o.flip = hx < 0; }
     else if (hy > 0 && plaza.libre(p.x, p.y - p.h / 2 - 14, 4)) { o.fx = p.x + corre / 2; o.fy = p.y - p.h / 2 + G.PIES_DETRAS; o.prof = G.PROFUNDIDAD_DETRAS; } // puesto suelto: de cuerpo entero, detrás

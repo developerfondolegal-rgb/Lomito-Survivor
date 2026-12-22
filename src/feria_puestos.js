@@ -45,6 +45,12 @@ function feEstilo(islaId, lado, i, rubro) {
   return { s, toldo: lista[(s + i) % lista.length], cartel: az.uno(FE_CARTELES[rubro]).replace('Í', 'I'), conCartel: az() < 0.62, frente: az.entre(0, 3) };
 }
 
+// Cuánto ocupa en el mapa el cartel de un puesto (0 = no tiene): el feriante se corre para no taparlo (src/feria_vida.js)
+function feAnchoCartel(islaId, lado, i, rubro) {
+  const e = feEstilo(islaId, lado, i, rubro);
+  return e.conCartel ? (feAnchoTexto(e.cartel) + 8) * 2 : 0;
+}
+
 // ---------------- Mercadería ----------------
 
 // Hielo picado
