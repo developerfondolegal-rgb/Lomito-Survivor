@@ -2,7 +2,7 @@
 
 Juego 2D con vista desde arriba (estilo Vampire Survivors). Controlas a un perro callejero que debe sobrevivir una noche en una plaza.
 
-Versión actual: **v0.74** — **cartas de nivel nuevas** en el estilo Noche mojada (`src/cartas_v2.js`) con **17 dibujos nuevos** de 48x48 (`src/iconos_cartas.js`, que también se ven en la pausa), y el perro **ya no se lanza hacia adelante** al morder. v0.73: **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
+Versión actual: **v0.75** — **esquive** para todas las razas (`src/esquive.js`), **desafío del día** (`src/diario.js`), **24 logros** con recompensa (`src/logros.js`) y **progreso en la nube** (`src/nube.js`; hay que correr una vez `supabase/migraciones/004_progreso.sql`, ver *Progreso en la nube*). v0.74: **cartas de nivel nuevas** en el estilo Noche mojada (`src/cartas_v2.js`) con **17 dibujos nuevos** de 48x48 (`src/iconos_cartas.js`, que también se ven en la pausa), y el perro **ya no se lanza hacia adelante** al morder. v0.73: **menús nuevos** en el estilo Noche mojada (`src/estilo.js`): **Inicio**, **Elegir perro** (`src/scenes/PerroScene.js`), **El barrio** para elegir el lugar (`src/scenes/MapaScene.js`), marcador, pausa con **Resumen**, fin de partida (`src/fin_partida.js`), **Vitrina de tesoros** (álbum) y **Mejora a tu perro** (árbol). Portada con el chow chow y el shar pei iluminados por los faroles, lluvia y calle mojada (`src/portada_noche.js`). Letras Silkscreen y Jersey 15; imágenes en `assets/img` (con doble clic en `index.html` el navegador no las carga y se ve un fondo liso). v0.72: estilo **Noche mojada** (`src/luces.js`, sección `LUCES`): faroles de pie, sombras proyectadas, borde iluminado, charcos con reflejos y lluvia. **Mordida básica** nueva (`src/mordida.js`, sección `MORDIDA_VISUAL`): una mandíbula se cierra sobre el enemigo. v0.71: corregidos los personajes nuevos y rehechos los 8 que faltaban. v0.70: personajes rehechos en pixel art de 48×48: las 6 razas, El Rey Completo (72×72), el perro del Malandra, el del limpiavidrios, el perrito de la señora y las palomas (`src/personajes_hd.js`; `PERSONAJES_HD: false` en `src/config.js` vuelve a los de antes). Solo cambia el dibujo. v0.69: efectos de sonido, impacto en los golpes (números de daño, chispas, retroceso y pausa mínima), contorno del perro y teclas de prueba apagadas para los jugadores (ver *Sonido e impacto* y *Modo de prueba*).
 
 Versiones anteriores: **v0.23** — sprites nuevos de las 4 razas jugables (pixel art 32×32 a escala 2, con animaciones quieto, correr, daño y ataque; `src/razas_sprites.js`, que también trae el chow chow y el shar pei para el futuro). v0.22: los enemigos vuelven a soltar huesos siempre, pero cada hueso da menos experiencia (`HUESOS.XP_MULT`); el perro hace 15% más daño (`JUGADOR.DANIO_BASE_MULT`); las bolsas de huesitos se atraen con el imán; y nueva mejora general **Colmillos afilados** en el Árbol (+5% de daño por nivel, 5 niveles, `ARBOL.COLMILLOS_*`). v0.21: balance: los enemigos comunes pegan 30% más (`DIFICULTAD.DANIO_MOBS_COMUNES_MULT`), sueltan huesos solo el 35% de las veces (`HUESOS.PROBABILIDAD_DROP`; jefes, élites y perrera siempre) y las recompensas ya al máximo se cambian por huesitos (`RECOMPENSAS.HUESOS_SI_MAXEADO`). v0.20: portada HD animada en pixel art (320 × 180 escalada en múltiplo entero): calle de noche con faroles, gato, estrella fugaz y un chow chow y un shar pei (`src/portada.js`, mapas de los perros en `src/portada_perros.js`, números en `CONFIG.PORTADA`). v0.19: **mucho más difícil**: el perro empieza con 25% menos vida, los enemigos pegan y aguantan más a medida que avanza la noche, más enemigos en la 2ª mitad, el curao al volante viene el doble de seguido (y de a 2 o 3 autos al final), la nueva **jauría**, dificultad por mapa, un enemigo propio en cada mapa y mapas que se desbloquean. (v0.18.1: Stats rediseñada; v0.18: mapas nuevos.)
 
@@ -74,7 +74,11 @@ Las teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, H) no tienen versión tácti
 | Modo de prueba: +100 huesitos guardados (pantalla de inicio) | **H** |
 | Sonido: música y efectos → solo efectos → silencio | botón del **parlante** |
 | Mover al perro | **W A S D** o **flechas** |
-| Sprint (solo Galgo) | **Espacio** |
+| Esquivar | **Espacio** o **Q** (el Chow chow solo con **Q**, porque ruge con Espacio) |
+| Esquivar, jugador 2 | **Enter** o **Retroceso** (el Chow chow solo con Retroceso); control: **A** o **B** (Chow chow: **B**) |
+| Sprint (solo Galgo) | **Espacio** o **Q** |
+| Desafío del día (pantalla de inicio) | botón **Desafío del día** o tecla **D** |
+| Logros (pantalla de inicio) | botón **Logros** o tecla **O** · **flechas** cambian de página |
 | Pausa (abrir y cerrar el menú) | **P** o **Esc** |
 | Cambiar pestaña del menú de pausa | **clic**, o **flechas izquierda / derecha** |
 | Reiniciar / volver al menú desde la pausa | **R** / **M** (o los botones) |
@@ -540,6 +544,27 @@ A los **9 minutos** (05:12 en el reloj) llega un perro enorme y oscuro con colla
 - **Impacto** (`src/config.js`, sección `IMPACTO`): números de daño (amarillos y grandes si el golpe es fuerte o crítico), chispas, retroceso corto del enemigo mordido (no a jefes, mini jefes ni a quien está atacando) y una pausa mínima en los golpes fuertes. La pausa no avanza el reloj ni cambia el puntaje.
 - **Contorno del perro**: claro en 1 jugador, amarillo y celeste en cooperativo. Con poca vida parpadea en rojo.
 
+### Esquive (v0.75)
+
+Una carrera corta (unos 120 píxeles) hacia donde te mueves. Mientras dura **no te pegan, no te mojan ni te atrapan**. Se recarga en 4,5 segundos: la barra celeste está bajo la vida (en celular, en el botón **ESQUIVAR**). No se puede usar si ya estás atrapado. El **Galgo** no lo tiene porque su Sprint hace lo mismo, más lejos y más seguido.
+
+Los números están en `src/config.js`, sección `ESQUIVE`.
+
+### Desafío del día (v0.75)
+
+Una noche especial distinta cada día e igual para todos: un perro, un lugar, **dos reglas** que cambian el juego y un **objetivo**. Sale de la fecha, así que funciona sin internet. Si todavía no abriste ese lugar, se juega en la plaza.
+
+- **Reglas**: Barrio lleno, Cuero duro, Perro de cristal, Patas con alas, Puro reflejo y Estómago vacío.
+- **Objetivos**: aguantar 5 minutos, derrotar a 200 enemigos, llegar al nivel 11, esquivar 15 ataques o cumplir 2 mini desafíos.
+- **Premio**: 40 huesitos, una vez al día, y 5 más por cada día seguido (hasta 70). Se paga en el momento de cumplirlo.
+- Es de un jugador y **no va al ranking**. Las noches, los tesoros y los huesitos de la partida sí cuentan.
+
+Los premios y las metas están en `src/config.js`, sección `DIARIO`. Las reglas y los objetivos, en `src/diario.js`.
+
+### Logros (v0.75)
+
+Son 24 y dan huesitos (de 20 a 400). Se cobran solos: sale un aviso en la partida. Cuentan todas las partidas, menos las de prueba. Los amaneceres, tesoros y mejoras de antes de v0.75 también cuentan. La lista, con sus metas y premios, está en `src/logros.js`.
+
 ### Pantalla de bienvenida
 
 Es lo primero que aparece al abrir el juego: el título **LOMITO SURVIVOR** en pixel art y la portada animada (`src/portada.js`): un **chow chow** negro y un **shar pei** canela sentados hombro con hombro, como hermanos, en estilo chibi. El chow chow mueve la cola, jadea con la lengua morada siempre afuera, a veces mueve una oreja y ladra; el shar pei respira, parpadea y le cuelga un hilo de baba que se balancea. Cada tanto se miran un momento y sale un corazoncito. Todo en una calle de noche con faroles que titilan, basureros, edificios con ventanas que se prenden y apagan, estrellas y luna, y una **frase perruna al azar** (distinta a la de la vez anterior). Si ya entraste con Google, te saluda: *"¡Guau, bienvenido de vuelta, [apodo]!"*. Toca la pantalla o presiona cualquier tecla para ir a la pantalla de inicio.
@@ -551,7 +576,7 @@ Las frases, el texto de abajo, el tamaño del título y cada cuánto ladra el pe
 - Arriba de todo: barra de experiencia y tu **nivel**.
 - Arriba a la izquierda: barra de **vida**, tu **raza** y su poder. Si el poder tiene espera (Pitbull y Galgo), una barrita muestra cuánto falta; cuando se pone amarilla dice **¡Listo!** Debajo, los **huesitos de la partida**.
 - Arriba a la derecha: **hora de la noche**, y debajo la fase y el tiempo jugado.
-- En celular: botón de **pausa** a la derecha (debajo del reloj), **SPRINT** abajo a la derecha (solo Galgo) y el **joystick** donde pongas el dedo a la izquierda.
+- En celular: botón de **pausa** a la derecha (debajo del reloj), **ESQUIVAR** abajo a la derecha (Galgo: SPRINT; Chow chow: RUGIR y ESQUIVAR) y el **joystick** donde pongas el dedo a la izquierda.
 - Arriba al centro (solo con el jefe vivo): nombre y **barra de vida del jefe**.
 - Arriba al centro, en dorado (solo durante un desafío): el **desafío**, su progreso y los segundos que quedan. Se pone rojo y parpadea los últimos 10 segundos.
 - Abajo al centro: **inventario** de objetos y fusiones logradas.
@@ -567,6 +592,19 @@ Solo en la **versión online** (GitHub Pages). Si abres el juego con doble clic 
   - Puntaje = segundos × 10 + nivel × 50 + enemigos × 5 + 2000 si derrotaste al jefe + 3000 si amaneció (sobreviviste la noche). Los números están en `src/config.js`, sección `ONLINE`, `PUNTAJE`.
   - **Las partidas donde usaste teclas de prueba (T, Y, U, J, K, Z, X, C, V, E), y las partidas en un mapa abierto con la tecla U de la pantalla de mapas, no se envían**: la pantalla final dice *"Partida de prueba: no se envía al ranking"*.
 - **Ranking** (botón o tecla **L**): top 20 **General** (la mejor partida de cada jugador) o por **raza**, en dos columnas (1-10 y 11-20). Los encabezados salen una sola vez sobre cada columna que tiene partidas. Tu fila se ve destacada en amarillo y abajo sale **tu posición** aunque no estés en el top 20. ⚔ = derrotó al jefe, ☀ = sobrevivió la noche.
+
+#### Progreso en la nube (v0.75)
+
+Con la sesión de Google iniciada, los huesitos, tesoros, mejoras, noches, mejores puntajes, logros y la racha del desafío del día se guardan en tu cuenta y te siguen a otro teléfono o PC. El menú dice *"Progreso guardado en tu cuenta"*.
+
+- **Hay que correr una vez** `supabase/migraciones/004_progreso.sql` en el SQL Editor (igual que la 001). Sin esa tabla el juego funciona igual y guarda solo en el navegador.
+- La primera vez que entras en un equipo se queda **lo mayor** de cada lado. Después, lo que cambie en cada equipo se junta.
+- Se guarda en los menús y al terminar la noche, nunca en medio de una partida. Sin internet, se guarda después.
+- Si usas dos cuentas en el mismo navegador, cada una tiene su progreso.
+- **Borrar progreso** (en el Álbum) también lo borra de la cuenta.
+- Cada persona solo puede leer y cambiar su propia fila (RLS). Los datos los manda el navegador, así que alguien podría cambiar sus propios huesitos; el ranking no depende de esto.
+
+Se apaga con `NUBE: false` en `src/config.js`, sección `ONLINE`.
 
 #### Preparar la base de datos (una sola vez)
 
@@ -911,6 +949,11 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - `src/main.js` — configuración del motor del juego.
 - `src/scenes/MenuScene.js` — la pantalla de inicio: Jugar, Mejorar perro, Álbum, Apuestas, Ranking y Entrar con Google / Salir.
 - `src/scenes/RankingScene.js` — el Ranking online: top 20 general y por raza, y tu posición.
+- `src/esquive.js` — v0.75: el esquive y qué tecla hace qué en cada raza.
+- `src/diario.js` y `src/scenes/DiarioScene.js` — v0.75: el desafío del día y su pantalla.
+- `src/logros.js` y `src/scenes/LogrosScene.js` — v0.75: los logros y su pantalla.
+- `src/nube.js` — v0.75: copia el progreso a la cuenta y junta lo de varios equipos.
+- `supabase/migraciones/004_progreso.sql` — v0.75: la tabla del progreso y sus reglas de seguridad.
 - `supabase/migraciones/001_ranking.sql` — tablas, reglas de seguridad y vistas del ranking (se pega en el SQL Editor de Supabase).
 - `src/scenes/ArbolScene.js` — la pantalla del Árbol de habilidades: pestañas de raza, las 3 ramas, el panel de la mejora y el botón Reiniciar.
 - `src/scenes/AlbumScene.js` — el Álbum de coleccionables y el botón Borrar progreso.
@@ -931,4 +974,4 @@ El dibujo del jefe (24 x 18 píxeles) está al principio de `src/jefe.js`, con e
 - Dice "Ranking disponible en la versión online": abriste el juego con doble clic o sin internet. Ábrelo desde GitHub Pages.
 - "Falta crear las tablas del ranking en Supabase": aplica `supabase/migraciones/001_ranking.sql` (ver *Ranking online*).
 - Al entrar con Google vuelve a otra página o da error de redirección: en Supabase → Authentication → URL Configuration, la *Site URL* y la *Redirect URL* deben ser exactamente la dirección del juego en GitHub Pages (con la `/` final).
-- La colección no se guarda: revisa que no estés en una ventana privada/incógnito. Cada navegador guarda su propia colección.
+- La colección no se guarda: revisa que no estés en una ventana privada/incógnito. Sin sesión de Google, cada navegador guarda su propia colección.

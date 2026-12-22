@@ -29,6 +29,12 @@ class GameScene extends Phaser.Scene {
     const id = datos && datos.raza;
     this.razaId = CONFIG.RAZAS[id] ? id : Object.keys(CONFIG.RAZAS)[0];
     this.mapaId = buscarMapa(datos && datos.mapa).id; // mapa actual (src/mapas.js)
+    // v0.75: desafío del día (src/diario.js): él pone el perro, el lugar y las reglas
+    this.diario = datos && datos.diario ? desafioDelDia() : null;
+    if (this.diario) {
+      this.razaId = this.diario.raza;
+      this.mapaId = this.diario.mapa;
+    }
     // v0.28: raza de J2 en cooperativo (src/coop.js). Si no viene, la misma de J1
     const id2 = datos && datos.razaJ2;
     this.razaJ2 = CONFIG.RAZAS[id2] ? id2 : this.razaId;
@@ -43,6 +49,7 @@ class GameScene extends Phaser.Scene {
   datosReinicio() {
     const datos = { raza: this.razaId, mapa: this.mapaId };
     if (this.coop) datos.razaJ2 = this.razaJ2;
+    if (this.diario) datos.diario = true;
     return datos;
   }
 
@@ -59,7 +66,7 @@ class GameScene extends Phaser.Scene {
     iniciarArbol(this);           // árbol de habilidades de la raza (src/arbol.js)
     iniciarChow(this);            // v0.35: Rugido, Trono y nubes de pelo del Chow chow (src/chowchow.js)
     iniciarGranDanes(this);       // v0.36: Sombra larga y árbol del Gran danés (src/grandanes.js)
-    this.vidaMax = this.base.VIDA + bonusColeccion('sweater', 'VIDA') + bonusArbol(this, 'VIDA');
+    this.vidaMax = Math.round((this.base.VIDA + bonusColeccion('sweater', 'VIDA') + bonusArbol(this, 'VIDA')) * reglaDiario(this, 'VIDA_PERRO'));
     this.vida = this.vidaMax;
     this.tiempoSobrevivido = 0;   // reloj del juego en ms (se detiene en pausa)
     this.invulnerableHasta = 0;
@@ -67,6 +74,8 @@ class GameScene extends Phaser.Scene {
     this.danoVisualHasta = 0;       // sprite de daño hasta este momento
     this.ataqueVisualHasta = 0;     // sprite de ataque hasta este momento
     this.sprintHasta = 0;
+    Object.assign(this, estadoEsquive()); // v0.75 (src/esquive.js)
+    this.esquivesLogrados = 0;
     this.atrapadoHasta = 0;       // la Perrera te deja quieto hasta este momento
     this.ultimaDireccion = new Phaser.Math.Vector2(1, 0);
     this.gameOver = false;
@@ -201,6 +210,7 @@ class GameScene extends Phaser.Scene {
     this.teclaR = this.input.keyboard.addKey('R');
     this.teclaM = this.input.keyboard.addKey('M');
     this.teclaEspacio = this.input.keyboard.addKey('SPACE');
+    this.teclaQ = this.input.keyboard.addKey('Q'); // v0.75: esquivar (src/esquive.js)
     this.teclaT = this.input.keyboard.addKey('T'); // modo de prueba: enemigos
     this.teclaY = this.input.keyboard.addKey('Y'); // modo de prueba: objetos
     this.teclaU = this.input.keyboard.addKey('U'); // modo de prueba: +5 niveles
@@ -248,6 +258,8 @@ class GameScene extends Phaser.Scene {
     iniciarMordida(this); // v0.72: la mordida básica (src/mordida.js; antes que el contorno, que sigue al perro)
     iniciarLuces(this);   // v0.72: Noche mojada: luz, sombras, charcos y clima (src/luces.js)
     iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
+    iniciarLogros(this);  // v0.75: lo que suma esta partida a los logros (src/logros.js)
+    iniciarDiario(this);  // v0.75: presenta el desafío del día, si es uno (src/diario.js)
   }
 
   update(time, delta) {
@@ -300,17 +312,12 @@ class GameScene extends Phaser.Scene {
 
     this.cargarPoder(delta);
 
-    // Sprint del Galgo (no se puede si la Perrera lo atrapó)
-    const sprintTactil = pidioSprintTactil(this); // botón SPRINT del celular (se lee siempre)
-    const pidioSprint = Phaser.Input.Keyboard.JustDown(this.teclaEspacio) || sprintTactil;
-    if (this.poder === 'sprint' && pidioSprint &&
-        this.poderListo() && !this.estaAtrapado()) {
-      this.iniciarSprint();
-    }
-    // v0.35: Rugido del Chow chow (la misma tecla / botón que el Sprint)
-    if (this.poder === 'melena' && pidioSprint && this.poderListo() && !this.perro.caido) {
-      rugirChow(this);
-    }
+    // Sprint del Galgo, Rugido del Chow chow y esquive de todos (src/esquive.js). Se leen siempre los dos botones.
+    const tocoPoder = pidioSprintTactil(this);
+    const tocoEsquive = pidioEsquiveTactil(this);
+    const espacio = Phaser.Input.Keyboard.JustDown(this.teclaEspacio);
+    const q = Phaser.Input.Keyboard.JustDown(this.teclaQ);
+    usarBotonesPerro(this, espacio || tocoPoder, q || tocoEsquive);
 
     // Teclas de prueba: solo para las cuentas de prueba (MODO_PRUEBA, src/config.js)
     const prueba = (tecla) => MODO_PRUEBA && Phaser.Input.Keyboard.JustDown(tecla);
@@ -415,6 +422,9 @@ class GameScene extends Phaser.Scene {
     this.actualizarEstampida(delta);
     this.dibujarJaula();
     this.dibujarEscudo();
+
+    actualizarLogros(this, delta);        // v0.75 (src/logros.js)
+    actualizarDiario(this, delta);        // v0.75 (src/diario.js)
 
     // Mini desafíos (src/desafios.js)
     actualizarDesafios(this, delta);
@@ -643,7 +653,7 @@ class GameScene extends Phaser.Scene {
   velocidadPerro() {
     const suma = this.base.VELOCIDAD + this.instintos.patasLigeras * CONFIG.PATAS_VELOCIDAD +
       this.nivelObjeto('pelota') * CONFIG.OBJETOS.pelota.VELOCIDAD;
-    return suma * (1 + bonusSinergias(this, 'VELOCIDAD') + bonusColeccion('capa', 'VELOCIDAD') + bonusArbol(this, 'VELOCIDAD'));
+    return suma * (1 + bonusSinergias(this, 'VELOCIDAD') + bonusColeccion('capa', 'VELOCIDAD') + bonusArbol(this, 'VELOCIDAD')) * reglaDiario(this, 'VELOCIDAD');
   }
 
   // Regeneración (poder Calle y Hueso de caracú): 1.2 = se cura 20% más rápido
@@ -675,7 +685,7 @@ class GameScene extends Phaser.Scene {
 
   danoMordida() {
     const suma = this.base.MORDIDA_DANO + this.instintos.colmillos * CONFIG.COLMILLOS_DANO;
-    return suma * (1 + bonusSinergias(this, 'DANO') + this.bonusDanoArbol());
+    return suma * (1 + bonusSinergias(this, 'DANO') + this.bonusDanoArbol()) * reglaDiario(this, 'MORDIDA');
   }
 
   // Daño extra del árbol: Quijada fuerte, Sangre caliente (poca vida) y Manada (enemigos cerca)
@@ -709,7 +719,7 @@ class GameScene extends Phaser.Scene {
   // v0.22: HUESOS.XP_MULT baja la experiencia de todos los huesos
   xpPorHueso() {
     const mult = CONFIG.HUESOS && CONFIG.HUESOS.XP_MULT !== undefined ? CONFIG.HUESOS.XP_MULT : 1;
-    return CONFIG.HUESO_XP * mult * (1 + this.nivelObjeto('placa') * CONFIG.OBJETOS.placa.XP_EXTRA +
+    return CONFIG.HUESO_XP * mult * reglaDiario(this, 'XP') * (1 + this.nivelObjeto('placa') * CONFIG.OBJETOS.placa.XP_EXTRA +
       bonusColeccion('cascabel', 'XP_EXTRA') + bonusArbol(this, 'XP'));
   }
 
@@ -756,11 +766,13 @@ class GameScene extends Phaser.Scene {
   // Cargar el poder (si tiene espera). No carga mientras está en sprint.
   // Capa de superhéroe: se recarga más rápido
   cargarPoder(delta) {
+    cargarEsquive(this, delta); // v0.75
     if (this.poderEsperaTotal > 0 && !this.enSprint()) {
       // Árbol: Mandíbula ansiosa (Pitbull) y Pulmones de atleta (Galgo)
       const rapidez = 1 + bonusColeccion('capa', 'RECARGA') + bonusArbol(this, 'MANDIBULA_RECARGA') + bonusArbol(this, 'SPRINT_RECARGA') +
         bonusArbol(this, 'RUGIDO_RECARGA'); // v0.35: Sacudida de pelo (Chow chow)
-      this.poderCarga = Math.min(this.poderEsperaTotal, this.poderCarga + delta * rapidez);
+      const regla = this.poder === 'sprint' ? reglaDiario(this, 'ESQUIVE') : 1; // v0.75: el Sprint es el esquive del Galgo
+      this.poderCarga = Math.min(this.poderEsperaTotal, this.poderCarga + delta * rapidez * regla);
     }
   }
 
@@ -856,6 +868,14 @@ class GameScene extends Phaser.Scene {
     // En el barro se mueve más lento (src/zonas.js). Gorro de lana: menos lento
     // v0.30: mojado por el agua jabonosa del limpiavidrios, también más lento
     const barro = (this.efectoZona.barro ? this.factorBarroPerro() : 1) * this.factorMojado();
+
+    // v0.75: esquive (src/esquive.js), corto y en línea recta
+    if (enEsquive(this)) {
+      const v = CONFIG.ESQUIVE.VELOCIDAD * barro;
+      this.perro.body.setVelocity(this.direccionEsquive.x * v, this.direccionEsquive.y * v);
+      this.dejarEstela();
+      return;
+    }
 
     // Durante el sprint va muy rápido en línea recta
     if (this.enSprint()) {
@@ -1195,7 +1215,8 @@ class GameScene extends Phaser.Scene {
   // Deja mojado (lento) a ese perro. Devuelve true si lo mojó.
   mojarPerro(perro, c) {
     return this.conPerro(perro, () => {
-      if (this.perro.caido || this.enSprint() || this.amaneciendo) return false; // en el sprint no lo alcanzan
+      if (this.perro.caido || this.amaneciendo) return false;
+      if (escapando(this)) { contarEsquive(this); return false; } // en el sprint o esquivando no lo alcanzan
       // Gorro de lana: menos rato mojado (igual que con el barro y la Perrera)
       const ms = c.AGUA_LENTO_MS * Math.max(0, 1 - bonusColeccion('gorro', 'MENOS_LENTITUD'));
       this.perro.mojadoHasta = this.tiempoSobrevivido + ms;
@@ -1417,7 +1438,8 @@ class GameScene extends Phaser.Scene {
   // La red pilló a ese perro: queda inmóvil (el mismo "atrapado" de la Perrera)
   atraparConRed(perro, c) {
     this.conPerro(perro, () => {
-      if (this.perro.caido || this.enSprint() || this.amaneciendo) return; // en el sprint no lo pillan
+      if (this.perro.caido || this.amaneciendo) return;
+      if (escapando(this)) { contarEsquive(this); return; } // en el sprint o esquivando no lo pillan
       if (bonusArbol(this, 'INAMOVIBLE') > 0) return; // Inamovible (Pitbull): no lo pueden atrapar
       // Gorro de lana: menos rato atrapado (igual que con la Perrera)
       const ms = c.RED_ATRAPA_MS * Math.max(0, 1 - bonusColeccion('gorro', 'MENOS_LENTITUD'));
@@ -1558,6 +1580,7 @@ class GameScene extends Phaser.Scene {
       sprintExtraEvolucion(this); // Embestida de galgo (src/ataques.js)
     this.poderCarga = 0;
     this.numeroSprint++;          // Rayo gris: cada enemigo recibe daño 1 vez por sprint
+    this.esquiveContado = false;  // v0.75: el sprint también cuenta como esquive
     if (bonusArbol(this, 'LEBREL_MULTIPLICADOR') > 0) this.lebrelListo = true; // Lebrel: la próxima mordida es fuerte
   }
 
@@ -1648,7 +1671,7 @@ class GameScene extends Phaser.Scene {
     let multiplicador = datosFase(faseDeLaNoche(this.tiempoSobrevivido)).APARICION;
     if (this.jefeVivo()) multiplicador *= CONFIG.JEFE.APARICION_MIENTRAS;
     multiplicador *= multiplicadorAparicionDesafio(this); // desafío "Aguanta": más enemigos
-    multiplicador /= factorDificultad(this.mapaId, 'CANTIDAD'); // dificultad del mapa y global (src/mapas.js)
+    multiplicador /= factorDificultad(this.mapaId, 'CANTIDAD') * reglaDiario(this, 'CANTIDAD'); // dificultad del mapa y global (src/mapas.js)
     if (this.coop) multiplicador /= CONFIG.COOP.SPAWN_MULT || 1; // v0.27: con 2 jugadores aparecen más
     return Math.max(CONFIG.APARICION_MINIMA_MS, intervalo) * multiplicador;
   }
@@ -1767,10 +1790,10 @@ class GameScene extends Phaser.Scene {
     // La fase de la noche les da más vida, daño y velocidad; el mapa y
     // DIFICULTAD.MULTIPLICADOR_GLOBAL, más vida y daño (src/mapas.js)
     const fase = datosFase(faseDeLaNoche(this.tiempoSobrevivido));
-    enemigo.vida = cfg.VIDA * (elite ? CONFIG.ELITE_VIDA : 1) * fase.VIDA * factorDificultad(this.mapaId, 'VIDA');
+    enemigo.vida = cfg.VIDA * (elite ? CONFIG.ELITE_VIDA : 1) * fase.VIDA * factorDificultad(this.mapaId, 'VIDA') * reglaDiario(this, 'VIDA');
     if (this.coop) enemigo.vida *= CONFIG.COOP.VIDA_ENEMIGOS_MULT || 1; // v0.27: con 2 jugadores tienen más vida
     // v0.21: los enemigos comunes pegan más (el jefe pone su propio multDano en src/jefe.js)
-    enemigo.multDano = (fase.DANO || 1) * factorDificultad(this.mapaId, 'DANO') *
+    enemigo.multDano = (fase.DANO || 1) * factorDificultad(this.mapaId, 'DANO') * reglaDiario(this, 'DANO') *
       (CONFIG.DIFICULTAD.DANIO_MOBS_COMUNES_MULT || 1);
     enemigo.velocidad = cfg.VELOCIDAD * fase.VELOCIDAD;
     enemigo.huyendoHasta = 0;     // huyendo del Aullido hasta este momento
@@ -2228,6 +2251,7 @@ class GameScene extends Phaser.Scene {
   // ---------------- Comida y agua ----------------
 
   soltarComida(x, y) {
+    if (reglaDiario(this, 'COMIDA') <= 0) return; // v0.75: desafío del día "Estómago vacío"
     // Si ya hay demasiada, se quita la que está más lejos del perro
     const lista = this.comidas.getChildren();
     if (lista.length >= CONFIG.COMIDA_MAXIMA) {
@@ -2898,7 +2922,12 @@ class GameScene extends Phaser.Scene {
   recibirGolpe(perro, enemigo) {
     if (this.gameOver || this.eligiendo || this.pausado || this.amaneciendo) return; // al amanecer ya nadie ataca
     if (this.perro.caido) return; // cooperativo: ya está caído (src/coop.js)
-    if (this.enSprint()) return; // el Galgo no recibe daño ni lo atrapan durante el sprint
+    if (escapando(this)) { // en el sprint (Galgo) o esquivando no recibe daño ni lo atrapan
+      const pega = this.danoAtaqueEnemigo !== undefined ? this.danoAtaqueEnemigo
+        : enemigo.danoContacto !== undefined ? enemigo.danoContacto : enemigo.cfg.DANO;
+      if (pega > 0 && this.tiempoSobrevivido >= this.invulnerableHasta) contarEsquive(this);
+      return;
+    }
     if (this.agarre && this.agarre.enemigo === enemigo) return; // lo tiene sujeto en el hocico (Agarre de pitbull)
 
     const cfg = enemigo.cfg;
@@ -3054,7 +3083,8 @@ class GameScene extends Phaser.Scene {
     const fijo = (o, prof) => o.setScrollFactor(0).setDepth(prof || 1000);
     const w = this.scale.width;
     const conPoder = this.poderEsperaTotal > 0;
-    const altoPanel = conPoder ? 100 : 82;
+    this.conEsquiveHUD = tieneEsquive(this) && !modoTactil(); // en celular la carga se ve en el botón
+    const altoPanel = 82 + (conPoder ? 18 : 0) + (this.conEsquiveHUD ? 18 : 0);
     this.panelesHUD = fijo(this.add.graphics(), 999);
     panelNoche(this.panelesHUD, m - 6, 20 + e, 224, altoPanel, true, 0.86);       // perro: vida, poder y huesitos
     panelNoche(this.panelesHUD, w - m - 172, 20 + e, 178, 56, true, 0.86);    // reloj
@@ -3065,7 +3095,8 @@ class GameScene extends Phaser.Scene {
     this.textoNivel = fijo(this.add.text(w / 2, 30 + e, '', { fontFamily: FUENTE_TITULO, fontSize: '12px', color: '#ffc46e' }).setOrigin(0.5));
 
     if (!modoTactil()) { // en celular está el botón de pausa
-      fijo(this.add.text(12, this.scale.height - 10, 'P / Esc: pausa', {
+      const esquive = tieneEsquive(this) ? teclaEsquive(this, 1) + ': esquivar     ' : '';
+      fijo(this.add.text(12, this.scale.height - 10, esquive + 'P / Esc: pausa', {
         ...estilo, fontSize: '14px', color: '#d5d2f5', stroke: '#08061a', strokeThickness: 3
       }).setOrigin(0, 1));
     }
@@ -3084,6 +3115,11 @@ class GameScene extends Phaser.Scene {
     // Indicador de carga del poder (solo si tiene espera)
     this.barraPoder = fijo(this.add.graphics());
     this.textoPoder = fijo(this.add.text(m + 118, 77 + e, '', { ...estilo, fontSize: '14px' }).setOrigin(0, 0.5));
+
+    // v0.75: carga del esquive (src/esquive.js)
+    this.yEsquive = 73 + e + (conPoder ? 18 : 0);
+    this.barraEsquive = fijo(this.add.graphics());
+    this.textoEsquive = fijo(this.add.text(m + 118, this.yEsquive + 4, '', { ...estilo, fontSize: '14px' }).setOrigin(0, 0.5));
 
     // Huesitos de la partida (src/huesitos.js) y el parlante (src/musica.js), última fila del panel
     const yFila = 20 + e + altoPanel - 17;
@@ -3207,6 +3243,15 @@ class GameScene extends Phaser.Scene {
         this.textoPoder.setText(faltan.toFixed(1) + ' s');
         this.textoPoder.setColor('#cfcaf5');
       }
+    }
+
+    // Esquive (v0.75)
+    if (this.conEsquiveHUD) {
+      const carga = this.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS;
+      this.barraEsquive.clear();
+      barraNoche(this.barraEsquive, m + 4, this.yEsquive, 106, 8, carga, carga >= 1 ? 0x8fe3ff : 0x5d7fb0);
+      this.textoEsquive.setText('Esquivar' + (carga >= 1 ? '' : ' ' + ((1 - carga) * CONFIG.ESQUIVE.ESPERA_MS / 1000).toFixed(1) + ' s'))
+        .setColor(carga >= 1 ? '#a8e6ff' : '#cfcaf5');
     }
 
     this.textoHuesitos.setText(huesitosDePartida(this) + ' huesitos');

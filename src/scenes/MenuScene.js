@@ -63,13 +63,24 @@ class MenuScene extends Phaser.Scene {
     // Botones. Uno solo principal
     const jugar = () => this.scene.start('PerroScene');
     botonNoche(this, x0 + 150, 206 + e / 2, 300, 60, 'Jugar', true, jugar, 28);
+    // v0.75: desafío del día (src/diario.js), con un punto de luz si hoy falta cumplirlo
+    const yDia = 206 + e / 2;
+    botonNoche(this, x0 + 387, yDia, 142, 60, 'Desafío\ndel día', false, () => this.scene.start('DiarioScene'), 15);
+    if (!diarioCumplidoHoy()) {
+      const punto = this.add.graphics();
+      punto.fillStyle(NOCHE_UI.tinta, 1).fillRect(x0 + 446, yDia - 38, 18, 18);
+      punto.fillStyle(NOCHE_UI.ambar, 1).fillRect(x0 + 449, yDia - 35, 12, 12);
+      this.tweens.add({ targets: punto, alpha: 0.45, duration: 800, yoyo: true, repeat: -1 });
+    }
     const chicos = [
       ['Mejorar perro', () => this.scene.start('ArbolScene')],
       ['Álbum', () => this.scene.start('AlbumScene')],
+      ['Logros', () => this.scene.start('LogrosScene')],
       ['Apuestas', () => this.scene.start('ApuestasScene', { modo: 'fin' })],
-      ['Ranking', () => this.scene.start('RankingScene')]
+      ['Ranking', () => this.scene.start('RankingScene')],
+      ['Cómo jugar', () => this.scene.start('ComoJugarScene')]
     ];
-    chicos.forEach(([t, f], i) => botonNoche(this, x0 + 71 + (i % 2) * 158, 278 + e / 2 + Math.floor(i / 2) * 58, 142, 44, t, false, f, 15));
+    chicos.forEach(([t, f], i) => botonNoche(this, x0 + 71 + (i % 3) * 158, 278 + e / 2 + Math.floor(i / 3) * 58, 142, 44, t, false, f, 15));
 
     // Huesitos guardados (la moneda del juego)
     this.add.image(x0 + 16, 392 + e / 2, 'hueso', 0).setScale(2.6);
@@ -81,16 +92,13 @@ class MenuScene extends Phaser.Scene {
     this.coopPermitidoAntes = coopPermitido();
     this.dibujarCoop();
 
-    if (modoTactil()) {
-      botonNoche(this, x0 + 71, h - 40 - e, 142, 40, 'Cómo jugar', false, () => this.scene.start('ComoJugarScene'), 13);
-      // Celular: pantalla completa (src/tactil.js). En iPhone no se puede: muestra cómo agregarlo a inicio
-      if (!esModoApp()) {
-        botonNoche(this, x0 + 229, h - 40 - e, 142, 40, 'Pantalla llena', false, () => {
-          alternarPantallaCompleta(() => avisoBreve(this, w / 2, h - 84 - e, AVISO_IPHONE));
-        }, 13);
-      }
+    // Celular: pantalla completa (src/tactil.js). En iPhone no se puede: muestra cómo agregarlo a inicio
+    if (modoTactil() && !esModoApp()) {
+      botonNoche(this, x0 + 71, h - 40 - e, 142, 40, 'Pantalla llena', false, () => {
+        alternarPantallaCompleta(() => avisoBreve(this, w / 2, h - 84 - e, AVISO_IPHONE));
+      }, 13);
     }
-    leyendaTeclas(this, [['Enter', 'Jugar'], [CONFIG.COOP.TECLA_MENU, coopActivo() ? 'Un jugador' : 'Dos jugadores'], ['I', 'Cómo jugar'], ['G A B L', 'Atajos']]);
+    leyendaTeclas(this, [['Enter', 'Jugar'], [CONFIG.COOP.TECLA_MENU, coopActivo() ? 'Un jugador' : 'Dos jugadores'], ['D', 'Desafío del día'], ['G A O B L I', 'Atajos']]);
 
     botonMusica(this, w - 24 - e, h - 46 - e); // v0.42 (src/musica.js)
     this.add.text(w - 10 - e, h - 8 - e, 'v' + VERSION_JUEGO, { fontFamily: FUENTE, fontSize: '13px', color: '#8d98d8' }).setOrigin(1, 1);
@@ -98,7 +106,7 @@ class MenuScene extends Phaser.Scene {
     // Cuenta: "Entrar con Google" / "Salir" y el apodo (se redibuja cuando cambia la sesión)
     this.capaCuenta = [];
     this.dibujarCuenta();
-    const desuscribir = alCambiarOnline(() => this.dibujarCuenta());
+    const desuscribir = alCambiarOnline(() => { this.dibujarCuenta(); this.actualizarHuesitos(); });
     this.events.once('shutdown', desuscribir);
 
     const teclado = this.input.keyboard;
@@ -112,6 +120,16 @@ class MenuScene extends Phaser.Scene {
     this.teclaRanking = teclado.addKey('L');
     this.teclaApodo = teclado.addKey('N'); // cambiar apodo (con sesión)
     this.teclaComoJugar = teclado.addKey('I'); // v0.34: cartas "Cómo jugar"
+    this.teclaDiario = teclado.addKey('D');    // v0.75
+    this.teclaLogros = teclado.addKey('O');
+
+    // v0.75: logros que se cumplieron fuera de una partida (tesoros, mejoras o lo de antes de v0.75)
+    const logros = revisarLogros(null);
+    if (logros.length) {
+      this.actualizarHuesitos();
+      sonido(this, 'logro');
+      avisoBreve(this, w / 2, h - 66 - e, textoLogrosNuevos(logros) + ' huesitos');
+    }
   }
 
   // Línea del cooperativo, debajo de los huesitos. En PC se cambia con la tecla COOP.TECLA_MENU o tocándola
@@ -161,7 +179,7 @@ class MenuScene extends Phaser.Scene {
       boton(derecha - 98, 196, 'Entrar con Google', () => {
         entrarConGoogle().catch((err) => avisoBreve(this, this.scale.width / 2, 120, 'No se pudo entrar: ' + mensajeError(err)));
       });
-      texto('Así tu puntaje queda en el ranking', y + 34, NOCHE_UI.texto);
+      texto('Guarda tu progreso y tu puntaje', y + 34, NOCHE_UI.texto);
       return;
     }
     boton(derecha - 40, 80, 'Salir', () => salirOnline());
@@ -174,6 +192,13 @@ class MenuScene extends Phaser.Scene {
     } else {
       texto('...', y + 34, NOCHE_UI.suave);
     }
+    // v0.75: progreso en la nube (src/nube.js)
+    const nube = {
+      guardando: ['Guardando tu progreso...', NOCHE_UI.suave],
+      lista: ['Progreso guardado en tu cuenta', '#8dffb0'],
+      error: ['Sin conexión: tu progreso se guardará después', NOCHE_UI.suave]
+    }[NUBE.estado];
+    if (nube) texto(nube[0], y + 62, nube[1], 14);
   }
 
   actualizarHuesitos() {
@@ -198,6 +223,8 @@ class MenuScene extends Phaser.Scene {
     else if (J(this.teclaArbol)) this.scene.start('ArbolScene');
     else if (J(this.teclaRanking)) this.scene.start('RankingScene');
     else if (J(this.teclaComoJugar)) this.scene.start('ComoJugarScene');
+    else if (J(this.teclaDiario)) this.scene.start('DiarioScene');
+    else if (J(this.teclaLogros)) this.scene.start('LogrosScene');
     if (J(this.teclaApodo)) pedirApodo(true);
     // Modo de prueba: H da huesitos guardados (cuánto, en CONFIG.HUESITOS.PRUEBA_TECLA_H)
     if (MODO_PRUEBA && J(this.teclaH)) {

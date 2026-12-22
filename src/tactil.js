@@ -193,6 +193,7 @@ function revisarOrientacion() {
 function crearControlesTactiles(escena) {
   escena.joy = { activo: false, id: null, bx: 0, by: 0, x: 0, y: 0, dx: 0, dy: 0, fuerza: 0 };
   escena.pidioSprint = false;
+  escena.pidioEsquive = false;
   escena.tactil = null;
   if (!modoTactil()) return;
 
@@ -206,7 +207,14 @@ function crearControlesTactiles(escena) {
   // v0.35: el Chow chow usa el mismo botón para rugir ("RUGIR")
   if (escena.poder === 'sprint' || escena.poder === 'melena') {
     t.sprint = botonTactil(escena, escena.poder === 'melena' ? 'RUGIR' : 'SPRINT', 0xffe082, () => { escena.pidioSprint = true; });
+    t.sprint.carga = () => escena.poderCarga / escena.poderEsperaTotal;
     t.botones.push(t.sprint);
+  }
+  // v0.75: esquive (src/esquive.js). Con el Chow chow va al lado de RUGIR; con los demás, en el lugar grande
+  if (tieneEsquive(escena)) {
+    t.esquive = botonTactil(escena, 'ESQUIVAR', 0x8fe3ff, () => { escena.pidioEsquive = true; });
+    t.esquive.carga = () => escena.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS;
+    t.botones.push(t.esquive);
   }
   t.pausa = botonTactil(escena, 'II', 0xffffff, () => {
     if (escena.gameOver || escena.eligiendo) return;
@@ -278,6 +286,12 @@ function pidioSprintTactil(escena) {
   return pidio;
 }
 
+function pidioEsquiveTactil(escena) {
+  const pidio = !!escena.pidioEsquive;
+  escena.pidioEsquive = false;
+  return pidio;
+}
+
 // Botón redondo semitransparente
 function botonTactil(escena, etiqueta, color, alTocar) {
   const b = {
@@ -308,10 +322,13 @@ function colocarControlesTactiles(escena) {
     b.x = x(b.r);
     b.y = y(b.r);
     b.zona.setPosition(b.x, b.y).setSize(b.r * 2, b.r * 2);
-    b.texto.setPosition(b.x, b.y).setFontSize(Math.max(14, Math.round(b.r * 0.42)));
+    b.texto.setPosition(b.x, b.y).setFontSize(Math.max(14, Math.round(b.r * 0.42))).setScale(1);
+    if (b.texto.width > b.r * 1.7) b.texto.setScale((b.r * 1.7) / b.texto.width);
   };
   // Sprint: abajo a la derecha. Pausa: a la derecha, debajo del reloj.
   if (t.sprint) ubicar(t.sprint, M.BOTON_SPRINT_REAL, (r) => w - margen - r, (r) => h - margen - r);
+  if (t.esquive && !t.sprint) ubicar(t.esquive, M.BOTON_SPRINT_REAL, (r) => w - margen - r, (r) => h - margen - r);
+  else if (t.esquive) ubicar(t.esquive, M.BOTON_SPRINT_REAL, (r) => w - margen - r * 3 - pxReales(escena, 14), (r) => h - margen - r);
   ubicar(t.pausa, M.BOTON_PAUSA_REAL, (r) => w - margen - r, (r) => 82 + margenExtra() + r);
 }
 
@@ -348,12 +365,12 @@ function actualizarControlesTactiles(escena) {
     g.strokeCircle(borde, escena.scale.height - borde, r);
   }
 
-  // Botones (el de Sprint muestra la carga del poder)
+  // Botones (Sprint, Rugir y Esquivar muestran su carga)
   t.botones.forEach((b) => {
     let listo = true;
-    if (b === t.sprint && escena.poderEsperaTotal > 0) {
-      const carga = escena.poderCarga / escena.poderEsperaTotal;
-      listo = escena.poderListo();
+    if (b.carga) {
+      const carga = b.carga();
+      listo = carga >= 1;
       if (!listo) {
         g.lineStyle(5, b.color, alfa + 0.2);
         g.beginPath();

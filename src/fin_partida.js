@@ -50,7 +50,7 @@ function pantallaFin(g, victoria) {
   const datos = datosPartida(g, victoria);
   texto(x0, 104, 'Puntaje', 15, NOCHE_UI.suave);
   const cifra = texto(x0, 116, numero(datos.puntaje), 46, '#ffffff');
-  if (!g.partidaDePrueba && !g.coop) {
+  if (!g.partidaDePrueba && !g.coop && !g.diario) {
     const antes = mejorNoche(g.mapaId, datos.puntaje);
     const mejor = datos.puntaje > antes;
     texto(x1, 146, mejor ? (antes ? 'Tu mejor noche: +' + numero(datos.puntaje - antes) : '¡Tu primera marca!') : 'Tu mejor: ' + numero(antes),
@@ -66,9 +66,14 @@ function pantallaFin(g, victoria) {
   if (g.jefeAparecido) filas.push([NOMBRE_JEFE, g.jefeDerrotado ? 'Derrotado' : 'Sigue vivo', g.jefeDerrotado ? NOCHE_UI.titulo : '#ff9a8a']);
   filas.push(['Desafíos', g.desafiosCompletados.length + (g.desafiosFallidos ? ' (fallidos: ' + g.desafiosFallidos + ')' : '')]);
   if (g.ultrasPartida.length) filas.push(['Ultra raros', g.ultrasPartida.length, '#f8bbd0']);
+  if (g.diario) { // v0.75: desafío del día (src/diario.js)
+    revisarDiario(g);
+    filas.push(['Desafío del día', g.diarioListo ? 'Cumplido' : textoProgresoDiario(g), g.diarioListo ? '#8dffb0' : undefined]);
+  }
+  const alto = filas.length > 6 ? 25 : 28;
   const lineas = fijo(g.add.graphics());
   filas.forEach(([n, v, color], i) => {
-    const y = 214 + i * 28;
+    const y = 214 + i * alto;
     lineas.fillStyle(0x36407a, 1).fillRect(x0, y, x1 - x0, 1);
     texto(x0, y + 5, n, 15, NOCHE_UI.suave);
     texto(x1, y + 5, String(v), 15, color || NOCHE_UI.texto).setOrigin(1, 0);
@@ -79,6 +84,7 @@ function pantallaFin(g, victoria) {
   const pw = 278;
   const huesitos = cobrarHuesitos(g, victoria);
   const nuevos = victoria && !g.partidaDePrueba ? registrarNocheSobrevivida(g.mapaId) : []; // desbloqueo de lugares (src/mapas.js)
+  const logros = cerrarLogros(g, victoria); // v0.75: suma la partida y paga los logros nuevos (src/logros.js)
   const panel = fijo(g.add.graphics());
   fijo(tituloNoche(g, px + 14, 114, 'Ganaste', 16), 2002);
   fijo(g.add.image(px + 30, 152, 'hueso', 0).setScale(2.4), 2002);
@@ -86,6 +92,14 @@ function pantallaFin(g, victoria) {
   texto(px + pw - 14, 146, 'Tienes ' + huesitosGuardados(), 14, NOCHE_UI.suave).setOrigin(1, 0).setDepth(2002);
   const det = texto(px + 14, 170, textoDesgloseHuesitos(huesitos), 11, NOCHE_UI.suave, { wordWrap: { width: pw - 28 } }).setDepth(2002);
   let abajo = det.y + det.height + 8;
+  // v0.75: premios aparte (ya sumados al total)
+  const premios = [];
+  if (g.premioDiario) premios.push('Desafío del día +' + g.premioDiario);
+  if (logros.length) premios.push(textoLogrosNuevos(logros));
+  if (premios.length) {
+    const t = texto(px + 14, abajo - 2, premios.join('\n'), 14, '#8dffb0', { wordWrap: { width: pw - 28 } }).setDepth(2002);
+    abajo += t.height + 6;
+  }
   if (nuevos.length) {
     const t = texto(px + 24, abajo + 7, 'Nuevo lugar: ' + nuevos.map((id) => buscarMapa(id).nombre).join(' y '), 16, NOCHE_UI.oscuro, { wordWrap: { width: pw - 48 } }).setDepth(2003);
     fijo(g.add.graphics(), 2002).fillStyle(NOCHE_UI.ambar, 1).fillRect(px + 14, abajo, pw - 28, t.height + 14);
@@ -146,6 +160,7 @@ function pantallaFin(g, victoria) {
     botonNoche(g, bx + ancho / 2, 478 - e / 2, ancho, 42, t, principal, f, principal ? 19 : 14).objetos.forEach((o) => fijo(o, 2002));
     bx += ancho + 16;
   });
+  if (typeof vigilarNube === 'function') setTimeout(vigilarNube, 400); // v0.75: sube lo ganado (src/nube.js)
   leyendaTeclas(g, [['R', 'Otra noche'], ['M', apuestas ? 'Apuestas' : 'Menú']]).forEach((o) => fijo(o, 2002));
 }
 
@@ -157,6 +172,7 @@ function estadoRanking(g, datos, cifra, texto, xBoton, fijo) {
     texto.setText(estado).setColor(color);
   };
   if (g.partidaDePrueba) poner('Partida de prueba: no va al ranking', '#ffb74d');
+  else if (g.diario) poner('Desafío del día: no va al ranking', NOCHE_UI.suave);
   else if (g.coop) poner('Partida de dos: todavía no va al ranking', NOCHE_UI.suave); // así no se mezcla con el de 1 jugador
   else if (!onlineDisponible()) poner(TEXTO_SOLO_ONLINE, NOCHE_UI.suave);
   else if (!ONLINE.usuario) {

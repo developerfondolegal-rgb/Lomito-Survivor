@@ -326,7 +326,7 @@ function tmGenteGolpe(escena, m) {
   if (sDog < 0 || sDog > c.largo) return; // la parte del óvalo que todavía no sale (o ya llegó) no pega
   const ea = da / (G.LARGO_GRUPO / 2 + r), el = dl / (G.ANCHO / 2 + r);
   if (ea * ea + el * el > 1) return;
-  if (!escena.enSprint() && escena.tiempoSobrevivido < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
+  if (!escapando(escena) && escena.tiempoSobrevivido < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
   m[clave] = true;
   // como golpearPerroJauria: lo arrastran hacia adelante y lo tiran hacia el lado donde estaba
   const lado = dl >= 0 ? 1 : -1;

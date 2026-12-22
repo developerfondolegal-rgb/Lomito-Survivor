@@ -57,6 +57,8 @@ function cartasComoJugar(t) {
         [t ? 'Muévete con el joystick: toca y arrastra en la mitad izquierda de la pantalla.'
           : 'Muévete con WASD o con las flechas.', blanco],
         ['Tu perro muerde solo cuando hay un enemigo cerca.', verde],
+        [(t ? 'Esquiva con el botón ESQUIVAR' : 'Esquiva con Espacio o Q') +
+          ': una carrera corta en la que no te pegan. Se recarga en ' + String(CONFIG.ESQUIVE.ESPERA_MS / 1000).replace('.', ',') + ' segundos.', celeste], // v0.75
         ['La barra verde de arriba es tu vida (se pone roja cuando queda poca).', rojo]
       ]
     },
@@ -68,10 +70,10 @@ function cartasComoJugar(t) {
         ['Quiltro: equilibrado. "Calle" es pasivo: te curas de a poco.', amarillo],
         ['Pitbull: más vida y mordida fuerte, pero lento. La Mandíbula de hierro se carga sola ' +
           '(cada ' + (CONFIG.RAZAS.pitbull.PODER_ESPERA_MS / 1000) + ' s) y la siguiente mordida aturde.', amarillo],
-        ['Galgo: rapidísimo pero frágil. Sprint con ' + (t ? 'el botón SPRINT' : 'Espacio') + '.', amarillo],
-        ['Beagle: atrae huesos desde lejos y marca con flechas a los enemigos que no se ven.', amarillo],
+        ['Galgo: rapidísimo pero frágil. Su esquive es el Sprint, más largo (' + (t ? 'botón SPRINT' : 'Espacio') + ').', amarillo],
+        ['Beagle: atrae huesos desde lejos y marca a los enemigos que no se ven.', amarillo],
         ['Chow chow: lento pero duro, recibe menos daño. Ruge con ' + (t ? 'el botón RUGIR' : 'Espacio') +
-          ' y los enemigos cercanos huyen.', amarillo],
+          ' y los enemigos cercanos huyen' + (t ? '' : '; esquiva con Q') + '.', amarillo],
         ['Gran danés: gigante y fácil de golpear. Su sombra (pasiva) frena a los enemigos que tiene delante.', amarillo]
       ]
     },
@@ -98,15 +100,14 @@ function cartasComoJugar(t) {
       titulo: 'Peligros de la noche',
       iconos: ['nuevo_perrera', 'nuevo_tipoR', 'nuevo_limpiavidrios', 'nuevo_cuchilla'], // v0.61: los mini jefes pasan a su carta
       lineas: [
-        ['La noche se pone más difícil por fases: ' + fases + '.', blanco],
-        ['El curao al volante (aviso rojo; Plaza y Feria) y la jauría (carril amarillo): ¡sal del camino!', rojo],
+        ['Fases, cada vez más difíciles: ' + fases + '.', blanco],
+        ['Curao al volante (aviso rojo) y jauría (carril amarillo): ¡sal del camino!', rojo],
         ['En la Terminal los buses atropellan a todos y la gente apurada solo a ti.', rojo], // v0.65 (junta la frase de los buses de v0.64)
-        ['El Personal de la Perrera tira una red que te deja quieto y llama a la manada con el silbato.', amarillo],
-        ['El Borracho tira botellas de lejos y pega botellazos de cerca: muévete cuando levante la botella.', rojo],
-        ['Después llegan otros: el Limpiavidrios y su perro te mojan y te dejan lento (Plaza y Terminal); ' +
-          'El Malandra corta con su cuchilla, aléjate cuando brille el filo (Feria); ' +
-          'la Señora da carterazos y su perrito te embiste (Plaza). ' +
-          'Y los mini jefes, como El Tripa Seca (en la carta siguiente).', amarillo] // v0.61
+        ['La Perrera tira una red que te deja quieto y llama a la manada.', amarillo],
+        ['El Borracho tira botellas y pega botellazos: muévete cuando la levante.', rojo],
+        ['El Limpiavidrios y su perro te mojan y te dejan lento.', amarillo],
+        ['El Malandra corta con su cuchilla: aléjate cuando brille el filo.', rojo],
+        ['La Señora da carterazos y su perrito te embiste.', amarillo] // v0.61
       ]
     },
     {
@@ -126,10 +127,10 @@ function cartasComoJugar(t) {
       titulo: 'Cuenta, ranking y cooperativo',
       iconos: ['raza:pitbull', 'raza:galgo'],
       lineas: [
-        ['Entra con Google y elige un apodo para quedar en el Ranking. Sin sesión, el puntaje no se guarda.', celeste],
+        ['Entra con Google y elige un apodo para quedar en el Ranking. Tu progreso te sigue a otros equipos.', celeste],
         [t ? 'El cooperativo local es para PC (teclado o control).'
           : 'Cooperativo local: en el menú presiona ' + coopTecla + '. Cada jugador elige su raza. ' +
-            'J1 juega con WASD + Espacio y J2 con flechas + Enter (o un control).', verde],
+            'J1 juega con WASD + Espacio y J2 con flechas + Enter (o un control). El Chow chow esquiva con Q (J1) o Retroceso (J2).', verde],
         ['Si tu compañero cae, quédate cerca ' + CONFIG.COOP.REVIVIR_SEGUNDOS + ' segundos para revivirlo.', amarillo],
         ['Las partidas en cooperativo todavía no van al ranking.', '#b0bec5']
       ]
@@ -143,6 +144,7 @@ function cartasComoJugar(t) {
         ['Los huesitos se guardan y se usan en el Árbol' + (t ? '' : ' (G)') +
           ' y en el Rincón de apuestas' + (t ? '' : ' (B)') + '.', amarillo],
         ['El Álbum' + (t ? '' : ' (A)') + ' guarda los ultra raros que encuentres.', '#ce93d8'],
+        ['Cada día hay un desafío nuevo' + (t ? '' : ' (D)') + ', y los logros' + (t ? '' : ' (O)') + ' dan huesitos.', celeste], // v0.75
         ['Elige tu raza y a cuidar la plaza.', verde]
       ]
     }

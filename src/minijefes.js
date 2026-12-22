@@ -298,8 +298,7 @@ function moverNubesGas(escena, delta) {
       if (!escena.amaneciendo) {
         escena.perrosEnJuego().forEach((perro) => {
           if (perro.caido) return;
-          const enSprint = escena.conPerro(perro, () => escena.enSprint());
-          if (enSprint) return; // en el sprint no lo alcanza
+          if (escena.conPerro(perro, () => escapando(escena))) return; // en el sprint o esquivando no lo alcanza
           const rp = perro.body ? perro.body.halfWidth : 16;
           if (Phaser.Math.Distance.Between(n.x, n.y, perro.x, perro.y) <= c.NUBE_RADIO + rp * 0.5) {
             escena.golpearPerro(perro, n.golpe, c.NUBE_DANO);

@@ -231,7 +231,9 @@ function pestanaResumen(e, capa, area) {
   const rw = ancho - ancho * 0.52 - 40;
   poner(tituloNoche(e, rx, y + 2, 'Esta noche', 15));
   [['Lugar', buscarMapa(e.mapaId).nombre], ['Tiempo', e.formatearTiempo(e.tiempoSobrevivido)], ['Derrotados', e.derrotados],
-    ['Desafíos cumplidos', e.desafiosCompletados.length], ['Ahora', e.desafio ? buscarDesafio(e.desafio.id).nombre + ': ' + textoProgresoDesafio(e, e.desafio) : 'Sin desafío']
+    ['Desafíos cumplidos', e.desafiosCompletados.length],
+    e.diario ? ['Objetivo del día', e.diarioListo ? 'Cumplido' : textoProgresoDiario(e)] // v0.75 (src/diario.js)
+      : ['Ahora', e.desafio ? buscarDesafio(e.desafio.id).nombre + ': ' + textoProgresoDesafio(e, e.desafio) : 'Sin desafío']
   ].forEach(([n, v], i) => {
     const yy = y + 30 + i * 28;
     g.fillStyle(0x2a3162, 1).fillRect(rx, yy, rw, 1);

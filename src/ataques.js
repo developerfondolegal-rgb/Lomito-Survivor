@@ -599,8 +599,8 @@ function golpearPerroEvento(escena, op) {
   const ahora = escena.tiempoSobrevivido;
   if (escena.gameOver || escena.amaneciendo) return 0;
   if (escena.perro.caido) return 0; // cooperativo: ya está caído (src/coop.js)
-  if (escena.enSprint()) { // Sprint del Galgo: pasa justo al lado sin tocarlo
-    escena.textoFlotante('¡Esquivado por un pelo!', '#e1bee7');
+  if (escapando(escena)) { // Sprint del Galgo o esquive (src/esquive.js): pasa justo al lado sin tocarlo
+    contarEsquive(escena, '¡Esquivado por un pelo!');
     return 0;
   }
   if (ahora < escena.invulnerableHasta) return 0;
@@ -916,7 +916,7 @@ function golpearPerroCurao(escena, cu, hx, hy, pos) {
   const C = CONFIG.CURAO;
   const ahora = escena.tiempoSobrevivido;
   if (escena.gameOver || escena.amaneciendo) return;
-  if (!escena.enSprint() && ahora < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
+  if (!escapando(escena) && ahora < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
   cu[claveGolpeCoop(escena, 'golpeoPerro')] = true;
 
   // Empujón: hacia adelante del auto y hacia el lado donde estaba el perro
@@ -1127,7 +1127,7 @@ function avanzarJaurias(escena, delta) {
 function golpearPerroJauria(escena, ja) {
   const J = CONFIG.JAURIA;
   const ahora = escena.tiempoSobrevivido;
-  if (!escena.enSprint() && ahora < escena.invulnerableHasta) return;
+  if (!escapando(escena) && ahora < escena.invulnerableHasta) return;
   escena[claveGolpeCoop(escena, 'jauriaGolpeo')] = true;
   // Lo arrastran hacia adelante y lo tiran hacia el lado del carril donde estaba
   const lado = (escena.perro.x - ja.inicio.x) * ja.perp.x + (escena.perro.y - ja.inicio.y) * ja.perp.y >= 0 ? 1 : -1;

@@ -43,7 +43,9 @@ const COOP_CLAVES = [
   // v0.35: Trono y Bostezo real del Chow chow (src/chowchow.js; las nubes de pelo son de los dos)
   'tronoEscudo', 'tronoQuietoMs', 'tronoEspera', 'esperaBostezo', 'graficoChow',
   // v0.36: Gran danés (src/grandanes.js)
-  'estatuaHasta', 'estatuaListaEn', 'esperaEsquina', 'tocandoPaso', 'ladridoGrave', 'graficoSombra'
+  'estatuaHasta', 'estatuaListaEn', 'esperaEsquina', 'tocandoPaso', 'ladridoGrave', 'graficoSombra',
+  // v0.75: esquive (src/esquive.js)
+  'esquiveHasta', 'esquiveCarga', 'direccionEsquive', 'esquiveContado'
 ];
 
 // ¿El cooperativo está activado? (lo cambia la tecla del menú o ?coop=1)
@@ -116,7 +118,7 @@ function marcarAvisoSesionVisto() {
 
 // ---------------- Control (gamepad) de J2 ----------------
 
-// Lee el control: { dx, dy, fuerza, sprint } (sprint = se apretó recién el botón A)
+// Lee el control: { dx, dy, fuerza, sprint, esquive } (sprint / esquive = se apretó recién el botón A / B)
 function leerControlJ2() {
   const pad = controlConectado();
   if (!pad) return null;
@@ -135,8 +137,11 @@ function leerControlJ2() {
   const a = boton(0);
   const sprint = a && !COOP_ESTADO.padAnterior.a;
   COOP_ESTADO.padAnterior.a = a;
+  const b = boton(1);
+  const esquive = b && !COOP_ESTADO.padAnterior.b;
+  COOP_ESTADO.padAnterior.b = b;
   const largo = Math.hypot(dx, dy);
-  return { dx: largo ? dx / largo : 0, dy: largo ? dy / largo : 0, fuerza: largo ? (fuerza - (fuerza < 1 ? zona : 0)) / (1 - zona) : 0, sprint };
+  return { dx: largo ? dx / largo : 0, dy: largo ? dy / largo : 0, fuerza: largo ? (fuerza - (fuerza < 1 ? zona : 0)) / (1 - zona) : 0, sprint, esquive };
 }
 
 // Dirección pedida por un jugador. control: undefined (1 jugador: WASD, flechas
@@ -179,13 +184,14 @@ function direccionJugador(escena, control) {
 
 // Lo llama GameScene.create (al final). En 1 jugador no hace nada.
 function iniciarCoop(escena) {
-  escena.coop = coopActivo();
+  escena.coop = coopActivo() && !escena.diario; // v0.75: el desafío del día es de a uno
   escena.jugador2 = null;
   if (!escena.coop) return;
   const C = CONFIG.COOP;
 
   escena.controlJugador = 1;
   escena.teclaSprintJ2 = escena.input.keyboard.addKey('ENTER');
+  escena.teclaEsquiveJ2 = escena.input.keyboard.addKey('BACKSPACE'); // v0.75
   escena.padJ2 = null;
 
   // v0.28: la raza de J2 (la eligió en el menú; si no viene, la misma de J1)
@@ -233,7 +239,8 @@ function iniciarCoop(escena) {
     estatuaHasta: 0, estatuaListaEn: 0, esperaEsquina: 0, tocandoPaso: [], ladridoGrave: null, graficoSombra: null, // v0.36 (Gran danés)
     // v0.28: su raza, su poder y el árbol de su raza
     razaId: razaJ2, base: base2, textosRaza: RAZAS.find((r) => r.id === razaJ2) || { nombre: razaJ2, poder: '' },
-    poder: base2.PODER || '', poderEsperaTotal: espera2, arbol: arbol2
+    poder: base2.PODER || '', poderEsperaTotal: espera2, arbol: arbol2,
+    ...estadoEsquive() // v0.75
   };
   escena.enJ2 = false;
   escena.turnoCartas = 1;       // v0.27: quién elige la próxima carta (1 o 2)
@@ -260,6 +267,9 @@ function iniciarCoop(escena) {
     fontFamily: FUENTE, fontSize: '15px', color: '#4fc3f7', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
   }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
   escena.textoPoderJ2 = escena.add.text(0, 0, '', {
+    fontFamily: FUENTE, fontSize: '13px', color: '#bbbbbb', stroke: '#000000', strokeThickness: 3
+  }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
+  escena.textoEsquiveJ2 = escena.add.text(0, 0, '', {
     fontFamily: FUENTE, fontSize: '13px', color: '#bbbbbb', stroke: '#000000', strokeThickness: 3
   }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(1001);
   // v0.70: el nombre de J1 va en su panel (GameScene.crearHUD)
@@ -340,12 +350,11 @@ function moverJugador2(escena, delta) {
   escena.padJ2 = leerControlJ2();
   conJugador2(escena, () => {
     escena.cargarPoder(delta);
-    const pidio = Phaser.Input.Keyboard.JustDown(escena.teclaSprintJ2) || (escena.padJ2 && escena.padJ2.sprint);
-    if (escena.poder === 'sprint' && pidio && escena.poderListo() && !escena.estaAtrapado() && !escena.perro.caido) {
-      escena.iniciarSprint();
-    }
-    // v0.35: Rugido del Chow chow (misma tecla que el Sprint: Enter o botón A)
-    if (escena.poder === 'melena' && pidio && escena.poderListo() && !escena.perro.caido) rugirChow(escena);
+    // Sprint, Rugido o esquive (src/esquive.js): Enter o A para el poder, Retroceso o B para esquivar
+    const enter = Phaser.Input.Keyboard.JustDown(escena.teclaSprintJ2);
+    const retroceso = Phaser.Input.Keyboard.JustDown(escena.teclaEsquiveJ2);
+    const pad = escena.padJ2 || {};
+    usarBotonesPerro(escena, enter || pad.sprint, retroceso || pad.esquive);
     escena.moverPerro();
   });
   aplicarCorrea(escena);
@@ -563,6 +572,13 @@ function actualizarHUDCoop(escena) {
   } else {
     escena.textoPoderJ2.setPosition(x + ancho, yp + 6).setText(nombrePoder ? nombrePoder + ' (pasivo)' : '')
       .setColor('#ffe082');
+  }
+
+  // v0.75: esquive de J2 (src/esquive.js)
+  if (tieneEsquive(j2)) {
+    const parte = Math.min(1, j2.esquiveCarga / CONFIG.ESQUIVE.ESPERA_MS);
+    barraNoche(g, x, yp + 18, ancho, 6, parte, parte >= 1 ? 0x8fe3ff : 0x5d7fb0);
+    escena.textoEsquiveJ2.setPosition(x - 6, yp + 21).setText('Esquivar [' + teclaEsquive(j2, 2) + ']').setColor(parte >= 1 ? '#a8e6ff' : '#bbbbbb');
   }
 }
 

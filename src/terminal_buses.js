@@ -584,7 +584,7 @@ function tmBusAtropellar(escena, bt, bus) {
     if (bus[claveGolpeCoop(escena, 'golpeoPerro')] || p.caido) return;
     if (Math.abs(p.x - k.x) > alcance || Math.abs(p.y - k.y) > alcance) return;
     if (!tmBusToca(k.x, k.y, k.angVis, p.x, p.y, Math.max(4, escena.base.RADIO))) return;
-    if (!escena.enSprint() && escena.tiempoSobrevivido < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
+    if (!escapando(escena) && escena.tiempoSobrevivido < escena.invulnerableHasta) return; // sigue pudiendo pegarle después
     bus[claveGolpeCoop(escena, 'golpeoPerro')] = true;
     // empujón: hacia donde va el bus y hacia el lado donde estaba el perro (hacia afuera)
     const lado = -(p.x - k.x) * k.my + (p.y - k.y) * k.mx >= 0 ? 1 : -1;

@@ -7,7 +7,7 @@
 // ===============================================================
 
 // Versión del juego (se ve en pantalla y se guarda con cada partida del ranking)
-const VERSION_JUEGO = '0.74';
+const VERSION_JUEGO = '0.75';
 
 // Teclas de prueba (T, Y, U, J, K, Z, X, C, V, E, B y H): solo funcionan
 //  - con la sesión de Google de una cuenta de CUENTAS_DE_PRUEBA (revisarModoPrueba, src/online.js), o
@@ -476,6 +476,18 @@ const CONFIG = {
   },
 
   // --- Cosas que comparten todas las razas ---
+  // ---------------------------------------------------------------
+  //  ESQUIVE (v0.75, src/esquive.js): carrera corta sin recibir daño, para todas las razas.
+  //  El Galgo usa su Sprint (sección RAZAS), que llega más lejos y se recarga antes.
+  // ---------------------------------------------------------------
+  ESQUIVE: {
+    ACTIVO: true,
+    VELOCIDAD: 620,             // qué tan rápido va mientras esquiva
+    DURACION_MS: 200,           // cuánto dura (620 x 0,2 s = unos 120 px)
+    RESPIRO_MS: 100,            // al terminar, este rato más sin recibir daño
+    ESPERA_MS: 4500             // cuánto tarda en recargarse
+  },
+
   PERRO_INVULNERABLE_MS: 500,   // tiempo sin recibir daño después de un golpe
   MORDIDA_ALCANCE: 90,          // qué tan cerca debe estar el enemigo para morderlo
 
@@ -1856,6 +1868,24 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
+  //  DESAFÍO DEL DÍA (v0.75, src/diario.js): reglas y objetivos se escriben allá
+  // ---------------------------------------------------------------
+  DIARIO: {
+    METAS: { tiempo: 5, enemigos: 200, nivel: 11, esquives: 15, desafios: 2 }, // cuánto pide cada objetivo
+    PREMIO: 40,                 // huesitos por cumplirlo (una vez al día)
+    PREMIO_POR_RACHA: 5,        // huesitos extra por cada día seguido...
+    RACHA_TOPE: 7,              // ...hasta este día (7 días: 40 + 30 = 70)
+    GUARDADO: 'lomitoSurvivor_diario' // nombre del guardado en el navegador (no lo cambies o se pierde la racha)
+  },
+
+  // ---------------------------------------------------------------
+  //  LOGROS (v0.75): la lista, con sus metas y premios, está en src/logros.js
+  // ---------------------------------------------------------------
+  LOGROS: {
+    GUARDADO: 'lomitoSurvivor_logros' // nombre del guardado en el navegador (no lo cambies o se pierden los logros)
+  },
+
+  // ---------------------------------------------------------------
   //  ÁRBOL DE HABILIDADES (src/arbol.js y src/scenes/ArbolScene.js)
   //  Mejoras permanentes por raza que se compran con huesitos guardados.
   //  Cada raza tiene 3 ramas con 4 mejoras. Para comprar una mejora hay
@@ -2402,6 +2432,12 @@ const CONFIG = {
       sprint: { VOL: 0.55, ESPERA: 120, NOTAS: [
         { tipo: 'ruido', dura: 0.28, vol: 0.7, filtro: 0.75 },
         { tipo: 'triangulo', de: 240, a: 880, dura: 0.2, vol: 0.4 }] },
+      esquive: { VOL: 0.45, ESPERA: 120, NOTAS: [
+        { tipo: 'ruido', dura: 0.16, vol: 0.6, filtro: 0.6 },
+        { tipo: 'triangulo', de: 420, a: 760, dura: 0.12, vol: 0.35 }] },
+      logro: { VOL: 0.6, ESPERA: 500, IMPORTANTE: true, NOTAS: [
+        { tipo: 'cuadrada', de: 659, dura: 0.12, vol: 0.3, filtro: 0.3 },
+        { tipo: 'cuadrada', de: 988, dura: 0.35, inicio: 0.1, vol: 0.3, filtro: 0.3 }] },
       aviso: { VOL: 0.5, ESPERA: 400, IMPORTANTE: true, NOTAS: [
         { tipo: 'cuadrada', de: 440, dura: 0.14, vol: 0.4, filtro: 0.4 },
         { tipo: 'cuadrada', de: 349, dura: 0.3, inicio: 0.15, vol: 0.4, filtro: 0.4 }] },
@@ -2442,6 +2478,13 @@ const CONFIG = {
     // Apodo: se elige la primera vez que entras (letras, números, espacio, _ . -)
     APODO_MIN: 3,
     APODO_MAX: 16,
+
+    // Progreso en la nube (v0.75, src/nube.js): huesitos, tesoros, mejoras y logros siguen a la cuenta.
+    // Necesita la tabla de supabase/migraciones/004_progreso.sql; sin ella se apaga solo.
+    NUBE: true,
+    NUBE_CADA_MS: 5000,         // cada cuánto revisa si hay algo nuevo que guardar (nunca en medio de una partida)
+    NUBE_REINTENTO_MS: 60000,   // si falla (sin internet), vuelve a intentar después de este rato
+    NUBE_REVISAR_MS: 60000,     // al volver a la pestaña después de este rato, mira si guardaste en otro equipo
 
     RANKING_CANTIDAD: 20,       // cuántos puestos muestra el ranking
 

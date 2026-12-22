@@ -98,10 +98,10 @@ function crearJefe(escena) {
   jefe.cfg = { DANO: J.DANO, HUESOS: J.HUESOS, VELOCIDAD: J.VELOCIDAD, COMPORTAMIENTO: 'jefe' };
   jefe.radio = J.RADIO;
   // Dificultad del mapa y global (src/mapas.js): más vida y más daño
-  jefe.vida = J.VIDA * factorDificultad(escena.mapaId, 'VIDA');
+  jefe.vida = J.VIDA * factorDificultad(escena.mapaId, 'VIDA') * reglaDiario(escena, 'VIDA');
   if (escena.coop) jefe.vida *= CONFIG.COOP.VIDA_ENEMIGOS_MULT || 1; // v0.27: cooperativo, más vida (src/coop.js)
   jefe.vidaMax = jefe.vida;
-  jefe.multDano = factorDificultad(escena.mapaId, 'DANO');
+  jefe.multDano = factorDificultad(escena.mapaId, 'DANO') * reglaDiario(escena, 'DANO');
   jefe.velocidad = J.VELOCIDAD;
   jefe.elite = false;
   jefe.borde = null;
