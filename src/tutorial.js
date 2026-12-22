@@ -203,7 +203,7 @@ function actualizarTutorial(g, delta) {
   if (T.panel) T.panel.raiz.setVisible(seVe);
   T.teclas && T.teclas.forEach((k) => k.cont.setVisible(seVe));
   if (g.pausado) return;
-  const ms = Math.min(delta, 60);
+  const ms = Math.min(delta, 120);
   T.t += ms;
   medirAvance(g, T);
   if (T.saliendo) return;
@@ -213,13 +213,15 @@ function actualizarTutorial(g, delta) {
   if (!c) {
     T.espera -= ms;
     const urgente = T.pendientes.find((x) => x.urgente && puedeSalir(g, T, x));
-    const otro = urgente || (T.espera <= 0 && T.pendientes.find((x) => !x.urgente && puedeSalir(g, T, x)));
+    const otro = urgente || ((T.espera <= 0 || g.eligiendo) && T.pendientes.find((x) => !x.urgente && puedeSalir(g, T, x)));
     if (otro) mostrarConsejo(g, T, otro);
     return;
   }
   if (!c.urgente) { // un peligro no espera su turno
     const urgente = T.pendientes.find((x) => x.urgente && puedeSalir(g, T, x));
     if (urgente) { quitarConsejo(g, T, false, true); mostrarConsejo(g, T, urgente); return; }
+    // Se abrieron las cartas y su consejo está pendiente: el actual le deja el lugar y vuelve después
+    if (g.eligiendo && !c.enCartas && T.pendientes.some((x) => x.enCartas)) { quitarConsejo(g, T, false, true); return; }
   }
   if (!seVe) return; // las cartas lo taparon: sigue después
   T.ms += ms;
@@ -270,7 +272,10 @@ function quitarConsejo(g, T, aprendido, alTiro) {
     if (!d.hechos.includes(c.id)) d.hechos.push(c.id);
     guardarConsejos(d);
     if (!T.pendientes.length || T.pendientes.every((x) => x.id === 'poder')) marcarTutorialVisto();
-  } else T.vuelve[c.id] = T.t + (alTiro ? 0 : CONFIG.TUTORIAL.REPETIR_MS);
+  } else {
+    T.vuelve[c.id] = T.t + (alTiro ? 0 : CONFIG.TUTORIAL.REPETIR_MS);
+    if (alTiro) T.veces[c.id]--; // interrumpido: no cuenta como una de sus veces
+  }
   quitarTeclas(T);
   const cerrar = () => {
     T.actual = T.panel = null;
@@ -315,7 +320,7 @@ function panelConsejo(g, c) {
   const alto = 62;
   const caja = 62; // espacio del dibujo
   const [titulo, linea] = c.texto(g);
-  const raiz = g.add.container(g.scale.width / 2, 0).setScrollFactor(0).setDepth(c.enCartas ? 3500 : 1450);
+  const raiz = g.add.container(g.scale.width / 2 + (c.enCartas ? CONFIG.TUTORIAL.CARTAS_CORRER : 0), 0).setScrollFactor(0).setDepth(c.enCartas ? 3500 : 1450);
   const fondo = g.add.graphics();
   const barra = g.add.graphics();
   const cajaDibujo = g.add.container(0, 0);
@@ -338,7 +343,8 @@ function panelConsejo(g, c) {
     dibujo.omitir = [tecla.cont, que];
   }
 
-  const ancho = anchoDibujo + 14 + Math.max(t1.width, t2.width) + 18 + omitir;
+  // En las cartas, tan ancho que tape entera la frase de "Tu equipo"
+  const ancho = Math.max(c.enCartas ? CONFIG.TUTORIAL.CARTAS_ANCHO : 0, anchoDibujo + 14 + Math.max(t1.width, t2.width) + 18 + omitir);
   const x0 = -ancho / 2;
   const xOmitir = x0 + ancho - omitir;
   cajaDibujo.setX(x0 + anchoDibujo / 2);

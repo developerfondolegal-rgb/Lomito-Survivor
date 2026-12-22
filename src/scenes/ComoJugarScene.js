@@ -57,10 +57,20 @@ const GUIA_ENEMIGOS = {
   jefe: { que: 'Embiste y aúlla para llamar a su manada. A media vida se enfurece.', consejo: 'Sal de la franja roja y muérdelo cuando quede cansado.' }
 };
 
+// Fusiones y evoluciones en pocas palabras (sin frase aquí, se usa la de siempre)
+const GUIA_FUSIONES = {
+  frenesi: 'Mordida muy rápida, a 2 enemigos a la vez',
+  aullido: 'Ladrido más grande que los hace huir',
+  estampida: 'Dejas un rastro de huellas que daña',
+  cuero: 'Tras un golpe, recibes la mitad de daño',
+  rebote: 'La mordida rebota a otros cercanos',
+  sacudida: 'Sujeta, sacude y daña en área',
+  embestida: 'Tu Sprint daña y aparta a todos',
+  marca: 'Los marcados reciben más daño'
+};
+
 // "4,5 s"
 function segundosGuia(ms) { return String(Math.round(ms / 100) / 10).replace('.', ',') + ' s'; }
-// Segundos de partida -> "2:30"
-function minutoGuia(seg) { return Math.floor(seg / 60) + ':' + String(Math.round(seg % 60)).padStart(2, '0'); }
 
 // Hora del reloj en que llega el Jefe (por ejemplo "05:12")
 function horaJefeTutorial() {
@@ -390,7 +400,7 @@ class ComoJugarScene extends Phaser.Scene {
     });
 
     // Curarse
-    v = de(3, 'Come para curarte', 'Sopaipillas y pan. En La plaza, también la pileta');
+    v = de(3, 'Come para curarte', 'Sopaipillas, pan o la pileta de La plaza');
     const comida = this.add.image(v.ancho * 0.66, suelo - 14, 'sopaipilla', 0);
     comida.setScale(Math.max(1, Math.round(34 / comida.height)));
     const pan = this.add.image(v.ancho * 0.84, suelo - 14, 'pan', 0);
@@ -454,7 +464,7 @@ class ComoJugarScene extends Phaser.Scene {
     this.linea(r.x + 14, r.y + 77, '¿Quieres practicar?', 18, NOCHE_UI.titulo, r.ancho - 28);
     const listo = leerConsejos().pedido;
     const aviso = this.linea(r.x + 14, r.y + 98, listo ? 'Listos para tu próxima partida' : 'Consejos en tu próxima partida', 14, listo ? '#8dffb0' : NOCHE_UI.texto, r.ancho - 28);
-    const b = botonNoche(this, r.x + r.ancho / 2, r.y + r.alto - 25, r.ancho - 32, T ? 36 : 30, listo ? 'Activados' : 'Activar consejos', false, () => {
+    const b = botonNoche(this, r.x + r.ancho / 2, r.y + r.alto - (T ? 27 : 25), r.ancho - 32, T ? 34 : 30, listo ? 'Activados' : 'Activar consejos', false, () => {
       if (!pedirConsejos()) return;
       b.cambiar('Activados');
       b.activar(false);
@@ -619,10 +629,10 @@ class ComoJugarScene extends Phaser.Scene {
       const tecla = guia.tecla || (/\[(.+)\]/.exec(raza.poder) || [])[1];
       if (tecla) {
         const k = teclaNoche(this, 0, v.alto / 2 + 14, this.tactil ? guia.boton || 'PODER' : tecla, 20);
-        k.cont.setX(xt + k.ancho / 2);
+        k.cont.setScale(Math.min(1, at / (k.ancho + 4))).setX(xt + k.ancho * k.cont.scaleX / 2);
         v.add(k.cont);
         this.animaciones.push((t) => k.apretar(t % 1600 > 1250));
-      } else v.add(this.add.text(xt, v.alto / 2 + 11, 'Actúa solo, sin tecla', { fontFamily: FUENTE, fontSize: '13px', color: '#8dffb0', stroke: '#0b0d20', strokeThickness: 4 }).setOrigin(0, 0.5));
+      } else v.add(this.add.text(xt, v.alto / 2 + 11, 'Actúa solo', { fontFamily: FUENTE, fontSize: '13px', color: '#8dffb0', stroke: '#0b0d20', strokeThickness: 4 }).setOrigin(0, 0.5));
     });
   }
 
@@ -757,17 +767,17 @@ class ComoJugarScene extends Phaser.Scene {
       });
       const xt = xi - 8;
       this.linea(xt, yc + 2, nombre, 16, color, xc + col - xt - 6);
-      this.texto(xt, yc + 21, frase, 12, NOCHE_UI.texto, xc + col - xt - 6, alto - 25);
+      this.texto(xt, yc + 21, frase, 14, NOCHE_UI.texto, xc + col - xt - 6, alto - 25);
     };
     this.linea(x, y, 'Fusiones', 19, CARTAS_V2_TIPOS.fusion.c, col);
     this.linea(x, y + 22, 'Carta en nivel ' + CONFIG.INSTINTO_NIVEL_MAX + ' y objeto en nivel ' + CONFIG.OBJETO_NIVEL_MAX + ' (MAX)', 14, NOCHE_UI.suave, col);
-    fusiones.forEach((f, i) => receta(x, yLista + i * alto, [[iInst(f.instinto)], [f.objeto]], f.nombre, f.frase, CARTAS_V2_TIPOS.fusion.c));
+    fusiones.forEach((f, i) => receta(x, yLista + i * alto, [[iInst(f.instinto)], [f.objeto]], f.nombre, GUIA_FUSIONES[f.id] || f.frase, CARTAS_V2_TIPOS.fusion.c));
     const x2 = x + col + 16;
     this.linea(x2, y, 'Evoluciones', 19, CARTAS_V2_TIPOS.evolucion.c, col);
     this.linea(x2, y + 22, 'Tu raza, su carta en nivel ' + CONFIG.INSTINTO_NIVEL_MAX + ' y su objeto', 14, NOCHE_UI.suave, col);
     evoluciones.forEach((ev, i) => {
       const c = cfgEvolucion(ev.id);
-      receta(x2, yLista + i * alto, [[claveSpriteRaza(c.RAZA), true], [iInst(c.INSTINTO)], [c.OBJETO]], ev.nombre, ev.frase, CARTAS_V2_TIPOS.evolucion.c);
+      receta(x2, yLista + i * alto, [[claveSpriteRaza(c.RAZA), true], [iInst(c.INSTINTO)], [c.OBJETO]], ev.nombre, GUIA_FUSIONES[ev.id] || ev.frase, CARTAS_V2_TIPOS.evolucion.c);
     });
 
     // Objetos del suelo
@@ -921,13 +931,13 @@ class ComoJugarScene extends Phaser.Scene {
     const R = CONFIG.COOP.REVIVIR_SEGUNDOS;
     v = de(5, 'De a dos', T ? 'En el computador, con teclado o control' : 'Si tu compañero cae, quédate cerca ' + R + ' s. No va al ranking', T ? null : [CONFIG.COOP.TECLA_MENU]);
     const v5 = v;
-    const suelo = v5.alto - 30;
-    [['P1', 'WASD, Espacio', 'quiltro', '#ffc46e', 0.27], ['P2', 'Flechas, Enter o control', 'chowchow', '#7cc4ff', 0.73]].forEach(([quien, teclas, raza, color, f]) => {
+    const suelo = v5.alto - 38;
+    [['P1', 'WASD y Espacio', 'quiltro', '#ffc46e', 0.27], ['P2', 'Flechas y Enter\no un control', 'chowchow', '#7cc4ff', 0.73]].forEach(([quien, teclas, raza, color, f]) => {
       const x = v5.ancho * f;
       const s = this.bicho(v5, x, suelo, claveSpriteRaza(raza), 56, 'correr');
       if (f > 0.5) s.setFlipX(true);
       v5.add(this.add.text(x, suelo - 60, quien, { fontFamily: FUENTE, fontSize: '14px', color, stroke: '#0b0d20', strokeThickness: 4 }).setOrigin(0.5));
-      const t = this.add.text(x, v5.alto - 15, teclas, { fontFamily: FUENTE, fontSize: '14px', color: NOCHE_UI.texto, stroke: '#0b0d20', strokeThickness: 4 }).setOrigin(0.5);
+      const t = this.add.text(x, suelo + 2, teclas, { fontFamily: FUENTE, fontSize: '14px', color: NOCHE_UI.texto, stroke: '#0b0d20', strokeThickness: 4, align: 'center', lineSpacing: -7 }).setOrigin(0.5, 0);
       if (t.width > v5.ancho / 2 - 6) t.setScale((v5.ancho / 2 - 6) / t.width);
       v5.add(t);
     });

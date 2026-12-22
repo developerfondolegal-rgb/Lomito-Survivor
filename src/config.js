@@ -2146,6 +2146,8 @@ const CONFIG = {
     REPETIR_MS: 20000,          // ...y puede volver después de este otro
     REPETIR_MAX: 2,             // cuántas veces sale como máximo si nunca se cumple
     CARTAS_ABAJO: 39,           // mientras se eligen cartas, a esta distancia del borde de abajo (sobre "Tu equipo")
+    CARTAS_CORRER: 50,          // ...corrido hacia la derecha, al centro de "Tu equipo"
+    CARTAS_ANCHO: 400,          // ...y con este ancho como mínimo
 
     // Cuándo sale y cuándo se cumple cada uno
     MOVER_PX: 260,              // moverse: hay que caminar esto
