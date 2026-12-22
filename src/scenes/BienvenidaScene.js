@@ -13,7 +13,7 @@ class BienvenidaScene extends Phaser.Scene {
     super('BienvenidaScene');
   }
 
-  // v0.42: música de La Plaza y v0.44: del menú (src/musica.js). Si no carga, el juego sigue sin música
+  // v0.42: música (src/musica.js). v0.76: se baja por detrás, la portada no la espera
   preload() {
     cargarMusica(this);
     cargarImagenesMenu(this); // v0.73 (src/estilo.js)
