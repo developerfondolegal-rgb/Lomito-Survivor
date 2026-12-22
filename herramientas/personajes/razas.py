@@ -6,7 +6,7 @@ Q['tigre']=['#4a3a48','#6a5560','#8f7880','#b39ba0','#d6c2c2']
 Q['fuego']=['#5c1a1c','#8a2a1e','#bc4422','#e2682e','#ffa257'];Q['naranja']=['#8a3a1c','#b85a24','#e8843a','#ffab5c','#ffd498']
 Q['bravo']=['#2a1a1c','#452a26','#654032','#8a5c42','#b88660'];Q['humo']=['#17161f','#282631','#3d3a48','#5a5667','#868197']
 B['quiltro']=dict(pelaje=Q['miel'],punta=Q['crema'],linea='#5a2a1c',cont='#2a1220',cad=(14.5,28.2),pecho=(27.5,27.6),rc=5.6,rp=6.7,lomo=[(.5,.5,5.5)],cab=(33.2,17.2),rh=6.2,pata=(3.3,1.75),calcetin=4.2,
- cola=[(0,0,2.1),(-3.6,-4.6,2.3),(-3.4,-10,2.2),(.2,-13,1.5)],colan=5.4,panza=(Q['crema'],[(.1,6.2,1.8),(.6,6.8,2.4)]),marcas=[(lambda x,y:(y<25.4+np.sin(x*.9)*.9)&(x<29),'miel2')],
+ cola=[(0,0,2.1),(-3.6,-4.6,2.3),(-3.4,-10,2.2),(.2,-13,1.5)],colan=5.4,panza=(Q['crema'],[(.1,6.7,1.6),(.6,7.4,2.1)]),marcas=[(lambda x,y:(y<25.4+np.sin(x*.9)*.9)&(x<29),'miel2')],
  cuellom=lambda hx_,hy:[(xx>hx_+.6,Q['crema'])],collar=('panuelo','rojo'),oreja=dict(t='caida',x=-2.6,y=-3.6,l=5.6,r=2.3,p=Q['miel2']),oreja2=dict(t='punta',x=-3.6,y=-3.4,l=6.6,r=3.3,p=Q['miel2'],d=-.05),hocico=dict(l=5.6,a=.10,r0=3.5,r1=2.5,y=1.9,p=Q['crema']),
  cabm=[(lambda x,y:(x>2.2)&(y>1.2),'crema'),(lambda x,y:(np.abs(x-3.0)<1.3)&(y<0),'crema'),(lambda x,y:(x<.4)&(y<-1.5),'miel2')],ojo=(1.9,-1.2),cejac='#ffe9b8',iris='#7a3a12',parp=1,boca=1)
 B['pitbull']=dict(pelaje=Q['azulado'],punta=Q['blanco'],linea='#1d2136',cont='#0e1020',cad=(14,29.6),pecho=(27.6,28.4),rc=5.8,rp=8.0,lomo=[(.5,.4,6.2)],cab=(34.4,18.6),rh=6.8,craneo=[(-1.8,.6,6.6),(.8,2.6,5.8)],pata=(3.7,2.2),calcetin=2.4,cuello=(7.0,6.4),sepd=4.4,atrasd=2.4,
@@ -58,7 +58,7 @@ def corona(L,hx_,hy,px_,py,b):
     for i in range(7):
         t=i/6;L.sello(px_+3.6+t*6.6-0,py-1.6+math.sin(t*3.14)*5.6,['oy','do'],dict(o='#f2b21e',y='#fff2a0',d='#a8620f'))
     L.sello(px_+5.4,py+6,['.yyyy.','yoooyo','yodddo','.oooo.'],dict(y='#fff2a0',o='#f2b21e',d='#c8323c'))
-def rayas(x,y):return (np.sin(x*.8+np.sin(y*.5)*.9)>.35)&(y<46)&(x<37)
+def rayas(x,y):return (np.sin(x*.8+np.sin(y*.5)*.9)>.35+np.clip(y-35,0,99)*.075)&(x<37)   # se afinan hacia el costado
 B['jefe']=dict(jefe=1,n=72,pelaje=['#4a2418','#74401f','#a8672c','#cf9040','#f2c26a'],punta=Q['crema'],patas=['#4a2418','#74401f','#a8672c','#cf9040','#f2c26a'],linea='#2c1410',cont='#1c0c12',cad=(20.5,44),pecho=(39.5,41),rc=9.6,rp=13,lomo=[(.42,-1,9.4)],cab=(47.5,25.6),rh=10.4,craneo=[(-2,3,9)],pata=(6.4,3.6),calcetin=5,cuello=(11,8.8),pelo=.9,sep=4.4,zanc=.5,
  cola=[(0,0,3.2),(-6,-6,3.4),(-6.6,-13.6,2.8),(-3.4,-18,1.6)],panza=(Q['crema'],[(.3,10.4,3.0),(.7,11.4,3.2),(1.12,5.6,7.4)]),marcas=[(rayas,'choco')],collar=('panuelo','rojo'),oreja=dict(t='punta',x=-4.6,y=-6.8,l=9.4,r=4.0,p=Q['choco'],d=-.5),
  hocico=dict(l=10.6,a=.13,r0=5.8,r1=3.9,y=2.6,p=Q['jef']),hocm=[(lambda x,y:y>4.4,'crema')],cabm=[(lambda x,y:(x>1)&(y>4.6),'crema'),(lambda x,y:(np.sin(x*1.1+y*.5)>.45)&(x<1),'choco')],ojo=(2.4,-1.6),iris='#ff4a2a',ceja='#2c1410',boca=3,extra=corona)

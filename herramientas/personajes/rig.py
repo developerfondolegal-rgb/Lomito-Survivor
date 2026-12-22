@@ -100,7 +100,7 @@ def perro(b,pose='idle',f=0):
     """b: datos de la raza. pose: idle/correr/ataque/dano"""
     L=Lienzo(b.get('cont','#1c0f1c'));q=b['pelaje'];lin=b['linea'];q2=b.get('patas',q);pn=b.get('punta',q2)
     cx,cy=b['cad'];px_,py=b['pecho'];suelo=W-2.6;dy=0;incl=0;hx_,hy=b['cab'];boca=b.get('boca',0);an=[0,0,0,0];lev=[0,0,0,0];cola=0;parp=False;est=0;arco=0
-    if pose=='idle':dy=[0,.0,.7,.7][f];hy+=[0,-.3,.3,.6][f];cola=[0,.12,.2,.08][f];parp=(f==3 and b.get('parp',0))
+    if pose=='idle':dy=[0,.0,.7,.7][f];hy+=[0,-.3,.3,.6][f];cola=[0,.12,.2,.08][f];parp=f==3 and bool(b.get('parp'))   # True: párpado; 2: ojos en cruz (daño)
     if pose=='correr':
         t=f/6*2*math.pi;am=b.get('zanc',.62)
         fases=[t,t+.55,t+math.pi*.95,t+math.pi*.95+.55]                      # galope: atrás cerca, atrás lejos, adelante cerca, adelante lejos
