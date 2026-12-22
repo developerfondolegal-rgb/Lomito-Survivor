@@ -1,7 +1,7 @@
 // ===============================================================
 //  CARTAS DE RAZA "COLECCIONABLES" (v0.38) para el menú (src/scenes/MenuScene.js)
-//  Marco dorado con rombos en las esquinas, placa con el nombre, ventana con
-//  el perro sobre un fondo propio de cada raza, pergamino con frase y stats,
+//  Marco neón con rombos en las esquinas, placa con el nombre, ventana con
+//  el perro sobre un fondo propio de cada raza, recuadro con frase y stats,
 //  y placa del poder abajo. Solo es dibujo: no cambia nada de la partida.
 //
 //  Los fondos se dibujan con código en un canvas chico (1 píxel del canvas =
@@ -9,9 +9,6 @@
 //  agrega su función en FONDOS_RAZA (si no tiene, usa la de 'quiltro').
 // ===============================================================
 
-// Letra de los nombres: Cinzel (Google Fonts, en index.html). Si no carga, una serif del equipo
-const FUENTE_CARTA = 'Cinzel, Georgia, "Times New Roman", serif';
-const FUENTE_FRASE = 'Georgia, "Times New Roman", serif';
 
 // v0.40: resolución de los textos (según la pantalla, mínimo 2) y filtro suave para que la
 // letra se vea nítida aunque la carta se achique (pixelArt pone todo en "pixelado").
@@ -24,14 +21,15 @@ function textoNitido(obj) {
   return obj;
 }
 
+// v0.70: mismos colores que las cartas de nivel (antes: marco dorado y pergamino)
 const CARTA_COLORES = {
-  borde: 0x120c06,        // borde oscuro de afuera
-  oro: 0xd4a537,          // marco dorado
-  oroClaro: 0xffe9a0,     // brillo del marco
-  oroOscuro: 0x7a5414,    // sombra del marco
-  placa: 0x1d1510,        // placas oscuras (nombre y poder)
-  pergamino: 0xf1e3c0,    // fondo crema
-  pergaminoSombra: 0xd9c49a
+  borde: 0x08061a,        // borde oscuro de afuera
+  oro: 0x2f7bff,          // marco azul neón
+  oroClaro: 0x8fd4ff,     // brillo del marco
+  oroOscuro: 0x173a9e,    // sombra del marco
+  placa: 0x1b1450,        // placas (nombre y poder)
+  pergamino: 0x0d0a2a,    // fondo del texto
+  pergaminoSombra: 0x3a3488
 };
 
 // ---------------- Fondos por raza ----------------
@@ -248,18 +246,18 @@ function marcoCarta(g, ancho, alto, s, encendido) {
   const grueso = Math.max(4, Math.round(6 * s));
   g.clear();
   if (encendido) { // halo
-    g.fillStyle(0xffe08a, 0.28);
+    g.fillStyle(0xff2e93, 0.45);
     g.fillRoundedRect(x - 5, y - 5, ancho + 10, alto + 10, 10);
   }
   g.fillStyle(C.borde, 1);
   g.fillRoundedRect(x - 2, y - 2, ancho + 4, alto + 4, 8);
-  g.fillStyle(encendido ? 0xf0c24a : C.oro, 1);
+  g.fillStyle(encendido ? NEON.amarillo : C.oro, 1);
   g.fillRoundedRect(x, y, ancho, alto, 7);
   // brillo arriba/izquierda y sombra abajo/derecha
-  g.fillStyle(encendido ? 0xfff6cf : C.oroClaro, encendido ? 1 : 0.85);
+  g.fillStyle(encendido ? 0xfff3a0 : C.oroClaro, encendido ? 1 : 0.85);
   g.fillRect(x + 5, y + 1, ancho - 10, 2);
   g.fillRect(x + 1, y + 5, 2, alto - 10);
-  g.fillStyle(C.oroOscuro, 0.9);
+  g.fillStyle(encendido ? 0xd97a00 : C.oroOscuro, 0.9);
   g.fillRect(x + 5, y + alto - 3, ancho - 10, 2);
   g.fillRect(x + ancho - 3, y + 5, 2, alto - 10);
   // interior
@@ -337,7 +335,7 @@ function armarCartaRaza(escena, cx, cy, ancho, alto, raza, op, s) {
   g.fillStyle(C.oro, 0.6);
   g.fillRect(izq, arriba + altoPlaca - 1, anchoIn, 1);
   const nombre = texto(0, arriba + altoPlaca / 2, raza.nombre.toUpperCase(), {
-    fontFamily: FUENTE_CARTA, fontSize: px(14), color: '#f2cf63', fontStyle: 'bold', stroke: '#000000', strokeThickness: 2
+    fontFamily: FUENTE, fontSize: px(17), color: '#ffffff', fontStyle: 'bold', stroke: '#000000', strokeThickness: 2
   }).setOrigin(0.5);
   if (nombre.width > anchoIn - 6) nombre.setScale((anchoIn - 6) / nombre.width, 1); // nombres largos
   let y = arriba + altoPlaca + Math.round(4 * s);
@@ -346,10 +344,10 @@ function armarCartaRaza(escena, cx, cy, ancho, alto, raza, op, s) {
   const espera = cfg.PODER_ESPERA_MS > 0 ? 'cada ' + (cfg.PODER_ESPERA_MS / 1000) + ' s' : 'pasivo';
   const padPoder = Math.round(5 * s);
   const tPoder = texto(0, 0, 'Poder · ' + sinTeclas(raza.poder) + ' · ' + espera, {
-    fontFamily: FUENTE, fontSize: px(10.5), color: '#f2cf63', fontStyle: 'bold', align: 'center', wordWrap: { width: anchoIn - 8 }
+    fontFamily: FUENTE, fontSize: px(11), color: '#ffe14d', fontStyle: 'bold', align: 'center', wordWrap: { width: anchoIn - 8 }
   }).setOrigin(0.5, 0);
   const tPoderTexto = texto(0, 0, raza.poderTexto, {
-    fontFamily: FUENTE, fontSize: px(10), color: '#f1e3c0', align: 'center', wordWrap: { width: anchoIn - 8 }
+    fontFamily: FUENTE, fontSize: px(10.5), color: '#e8ecff', align: 'center', wordWrap: { width: anchoIn - 8 }
   }).setOrigin(0.5, 0);
   const altoPoder = padPoder * 2 + tPoder.height + 2 + tPoderTexto.height;
   const yPoder = abajo - altoPoder;
@@ -360,20 +358,20 @@ function armarCartaRaza(escena, cx, cy, ancho, alto, raza, op, s) {
   const padP = Math.round(5 * s);
   const anchoTexto = anchoIn - padP * 2;
   const frase = texto(0, 0, raza.frase, {
-    fontFamily: FUENTE_FRASE, fontSize: px(11), color: '#4a3420', fontStyle: 'italic', align: 'center', wordWrap: { width: anchoTexto }
+    fontFamily: FUENTE, fontSize: px(11), color: '#9ae9ff', align: 'center', wordWrap: { width: anchoTexto }
   }).setOrigin(0.5, 0);
   const stats = [['VIDA', cfg.VIDA], ['VELOCIDAD', cfg.VELOCIDAD], ['MORDIDA', cfg.MORDIDA_DANO]];
   const numeros = stats.map(([, n]) => texto(0, 0, String(n), {
-    fontFamily: FUENTE_CARTA, fontSize: px(16), color: '#2a1a0c', fontStyle: 'bold'
+    fontFamily: FUENTE_NUMEROS, fontSize: px(21), color: '#fff078'
   }).setOrigin(0.5, 0));
   const etiquetas = stats.map(([t]) => texto(0, 0, t, {
-    fontFamily: FUENTE, fontSize: px(7.5), color: '#7a5a30', fontStyle: 'bold'
+    fontFamily: FUENTE, fontSize: px(8.5), color: '#b3aef0', fontStyle: 'bold'
   }).setOrigin(0.5, 0));
   const mas = texto(izq + padP, 0, '+ ' + raza.fortalezas, {
-    fontFamily: FUENTE, fontSize: px(10), color: '#2f7a1c', fontStyle: 'bold', wordWrap: { width: anchoTexto }
+    fontFamily: FUENTE, fontSize: px(10), color: '#7dff9a', fontStyle: 'bold', wordWrap: { width: anchoTexto }
   });
   const menos = texto(izq + padP, 0, '− ' + raza.debilidades, {
-    fontFamily: FUENTE, fontSize: px(10), color: '#b0302a', fontStyle: 'bold', wordWrap: { width: anchoTexto }
+    fontFamily: FUENTE, fontSize: px(10), color: '#ff9aa8', fontStyle: 'bold', wordWrap: { width: anchoTexto }
   });
   const sep = Math.round(4 * s);
   const altoStats = numeros[0].height + etiquetas[0].height;
@@ -480,28 +478,4 @@ function armarCartaRaza(escena, cx, cy, ancho, alto, raza, op, s) {
     fijar(si) { fija = si; ponerEncendida(si); },
     encender(si) { ponerEncendida(si); } // v0.40: brillo del marco (bloqueada: nunca)
   };
-}
-
-// Cinzel se pide a Google Fonts (index.html) sin frenar la carga del juego. Si todavía no
-// llegó cuando se dibujan las cartas, se espera un poco y se llama alCargar una vez
-// (para redibujarlas). Sin internet nunca llega y quedan con la serif de respaldo.
-let fuenteCartaLista = false;
-function esperarFuenteCarta(escena, alCargar) {
-  if (fuenteCartaLista || !document.fonts || !document.fonts.load) return;
-  let intentos = 0;
-  let activa = true;
-  escena.events.once('shutdown', () => { activa = false; });
-  const probar = () => {
-    if (!activa) return;
-    document.fonts.load('bold 16px Cinzel').then((caras) => {
-      if (!activa) return;
-      if (caras && caras.length) {
-        fuenteCartaLista = true;
-        alCargar();
-      } else if (++intentos < 8) {
-        setTimeout(probar, 1000); // la hoja de estilos de la letra todavía no llega
-      }
-    }).catch(() => {});
-  };
-  probar();
 }

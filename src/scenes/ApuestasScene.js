@@ -187,7 +187,7 @@ class ApuestasScene extends Phaser.Scene {
 
     this.add.rectangle(480, 270, 960, 540, 0x000000, this.modo === 'fase' ? 0.72 : 1).setInteractive();
     const g = this.add.graphics();
-    marcoPixel(g, 20, 8, 920, 524, 0xf2d64b, 0x1d1b2e);
+    marcoPixel(g, 20, 8, 920, 524, 0xf2d64b, 0x0d0a2a);
 
     // Mesa verde donde caen los dados
     this.mesa = { x: 180, y: 318, ancho: 600, alto: 100 };
@@ -334,12 +334,12 @@ class ApuestasScene extends Phaser.Scene {
     const g = this.add.graphics();
     const pintar = (encima) => {
       g.clear();
-      const borde = !activo ? 0x55556a : encima ? 0xffffff : color;
-      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, borde, encima && activo ? 0x4a3a2a : 0x2b2333);
+      const borde = !activo ? 0x3f388a : encima ? 0xffffff : color;
+      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, borde, encima && activo ? 0x2a2070 : 0x120e36);
     };
     pintar(false);
     const etiqueta = this.add.text(cx, cy, texto, {
-      fontFamily: FUENTE, fontSize: (tam || 16) + 'px', color: activo ? colorTextoCol(color) : '#77778a',
+      fontFamily: FUENTE, fontSize: (tam || 16) + 'px', color: activo ? colorTextoCol(color) : '#a09bd0',
       fontStyle: 'bold', align: 'center'
     }).setOrigin(0.5);
     this.capa.push(g, etiqueta);
@@ -360,7 +360,7 @@ class ApuestasScene extends Phaser.Scene {
     this.ajustarMonto();
     if (this.apostarColeccionable && !this.coleccionableElegido()) this.apostarColeccionable = false;
 
-    this.texto(cx, 22, 'Rincón de apuestas', 28, '#ffe082', { fontStyle: 'bold' }).setOrigin(0.5, 0);
+    this.texto(cx, 22, 'Rincón de apuestas', 28, '#ffe14d', { fontStyle: 'bold' }).setOrigin(0.5, 0);
     const saldo = this.modo === 'fase'
       ? 'Huesitos de la partida: ' + this.disponibleHuesitos() + '   (solo se apuestan estos)'
       : 'Huesitos guardados: ' + huesitosGuardados();
@@ -388,7 +388,7 @@ class ApuestasScene extends Phaser.Scene {
         () => { this.apostarColeccionable = true; this.dibujar(); }, 15);
       if (this.apostarColeccionable) this.marcarElegido(cx + 150, y, 280, 30, 0xce93d8);
       else this.marcarElegido(cx - 150, y, 280, 30, 0xf2d64b);
-      if (!modoTactil()) this.texto(cx, y + 18, 'Tab: cambiar', 11, '#9e9e9e').setOrigin(0.5, 0);
+      if (!modoTactil()) this.texto(cx, y + 18, 'Tab: cambiar', 11, '#b5b1de').setOrigin(0.5, 0);
     } else {
       this.texto(cx, y, 'La noche cambió de fase. ¿Una apuestita antes de seguir?', 15, '#b3e5fc').setOrigin(0.5);
     }
@@ -399,7 +399,7 @@ class ApuestasScene extends Phaser.Scene {
       const x = cx + (i - 1) * 296;
       const elegido = i === this.juego;
       const g = this.add.graphics();
-      marcoPixel(g, x - 140, y - 38, 280, 76, elegido ? 0xffd54f : 0x666680, elegido ? 0x3a3020 : 0x24223a);
+      marcoPixel(g, x - 140, y - 38, 280, 76, elegido ? 0xffd54f : 0x5a50b8, elegido ? 0x3a3020 : 0x17124a);
       this.capa.push(g);
       this.texto(x, y - 30, '[' + (i + 1) + '] ' + j.nombre + '  ·  paga x' + numeroApuesta(j.pago()), 15,
         elegido ? '#ffd54f' : '#dddddd', { fontStyle: 'bold' }).setOrigin(0.5, 0);
@@ -467,7 +467,7 @@ class ApuestasScene extends Phaser.Scene {
     this.boton(cx - 150, 490, 260, 40, 'Tirar' + (modoTactil() ? '' : ' (Espacio)'), 0x9ccc65, this.puedeApostar(), () => this.tirar(), 18);
     this.boton(cx + 150, 490, 260, 40, textoSalir, 0xffd54f, true, () => this.salir(), 18);
     if (!modoTactil()) this.texto(cx, 516, '1-2-3: juego  ·  ↑ ↓: elección  ·  ← →: ' + (this.apostarColeccionable ? 'coleccionable' : 'monto') +
-      (this.modo === 'fin' ? '  ·  Tab: huesitos o coleccionable' : ''), 11, '#9e9e9e').setOrigin(0.5, 0);
+      (this.modo === 'fin' ? '  ·  Tab: huesitos o coleccionable' : ''), 11, '#b5b1de').setOrigin(0.5, 0);
   }
 
   // Recuadro brillante alrededor de lo elegido

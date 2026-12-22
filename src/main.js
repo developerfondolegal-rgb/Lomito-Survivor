@@ -25,7 +25,7 @@ const config = {
   parent: 'game',
   width: 960,
   height: 540,
-  backgroundColor: '#333333', // gris oscuro
+  backgroundColor: '#08061a', // casi negro (v0.70; antes gris)
   pixelArt: true, // sin suavizado: los píxeles se ven nítidos (estilo 8 bits)
   physics: {
     default: 'arcade',
@@ -47,4 +47,6 @@ const config = {
     : [BienvenidaScene, MenuScene, MapaScene, GameScene, AlbumScene, ApuestasScene, ArbolScene, RankingScene, ComoJugarScene] // la primera de la lista es la que se muestra al abrir
 };
 
-const game = new Phaser.Game(config);
+// v0.70: espera las letras (assets/fuentes) para que ningún texto salga con otra; máximo 2,5 s
+let game;
+esperarFuentes(() => { game = new Phaser.Game(config); }, 2500);

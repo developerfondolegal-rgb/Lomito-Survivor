@@ -245,6 +245,7 @@ class GameScene extends Phaser.Scene {
       actualizarCamaraCoop(this, true);
       this.actualizarHUD();
     }
+    iniciarAmbiente(this); // v0.70: halos de los faroles, lluvia y niebla (src/ambiente.js)
     iniciarImpacto(this); // v0.69: números de daño, pedacitos y contorno del perro (src/impacto.js; después del cooperativo)
   }
 
@@ -292,6 +293,7 @@ class GameScene extends Phaser.Scene {
 
     if (enPausaDeGolpe(this, delta)) return; // v0.69: pausa mínima en los golpes fuertes (src/impacto.js)
     this.tiempoSobrevivido += delta;
+    actualizarAmbiente(this, delta);         // v0.70: halos y clima (src/ambiente.js)
     actualizarImpacto(this, delta);          // v0.69: números de daño y pedacitos
 
     this.cargarPoder(delta);
@@ -616,7 +618,7 @@ class GameScene extends Phaser.Scene {
     const cx = this.scale.width / 2;
     const cy = this.scale.height / 2 - 90;
     const grande = this.add.text(cx, cy, titulo, {
-      fontFamily: FUENTE, fontSize: '54px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
+      fontFamily: FUENTE_TITULO, fontSize: '34px', color, fontStyle: 'bold', stroke: '#000000', strokeThickness: 6
     }).setOrigin(0.5);
     const chico = this.add.text(cx, cy + 46, subtitulo || '', {
       fontFamily: FUENTE, fontSize: '22px', color: '#ffffff', stroke: '#000000', strokeThickness: 4
@@ -3209,48 +3211,50 @@ class GameScene extends Phaser.Scene {
     this.margenHud = m;
     this.margenHudExtra = e;
 
-    // Barra de experiencia arriba de todo
-    this.barraXP = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoNivel = this.add.text(this.scale.width / 2, 20 + e, '', { ...estilo, fontStyle: 'bold' })
-      .setOrigin(0.5, 0).setScrollFactor(0).setDepth(1000);
+    // v0.70: marcador con el estilo de las cartas (panelNeon y barraNeon, src/estilo.js)
+    const fijo = (o, prof) => o.setScrollFactor(0).setDepth(prof || 1000);
+    const w = this.scale.width;
+    const conPoder = this.poderEsperaTotal > 0;
+    const altoPanel = conPoder ? 100 : 82;
+    this.panelesHUD = fijo(this.add.graphics(), 999);
+    panelNeon(this.panelesHUD, m - 6, 20 + e, 224, altoPanel, NEON.cian);       // perro: vida, poder y huesitos
+    panelNeon(this.panelesHUD, w - m - 172, 20 + e, 178, 56, NEON.amarillo);    // reloj
+    panelNeon(this.panelesHUD, w / 2 - 62, 16 + e, 124, 26, NEON.rosa);         // nivel
 
-    const textoVersion = this.add.text(m, 20 + e, 'Lomito Survivor - v' + VERSION_JUEGO, estilo)
-      .setScrollFactor(0).setDepth(1000);
-    // v0.42: botón de la música (src/musica.js), a la derecha de la versión
-    botonMusica(this, m + textoVersion.width + 24, 31 + e, 26)
-      .forEach((o) => o.setScrollFactor(0).setDepth(1000));
+    // Barra de experiencia arriba de todo
+    this.barraXP = fijo(this.add.graphics());
+    this.textoNivel = fijo(this.add.text(w / 2, 30 + e, '', { fontFamily: FUENTE_TITULO, fontSize: '12px', color: '#ffe14d' }).setOrigin(0.5));
+
     if (!modoTactil()) { // en celular está el botón de pausa
-      this.add.text(12, this.scale.height - 10, 'P / Esc: pausa', { ...estilo, fontSize: '13px', color: '#9e9e9e' })
-        .setOrigin(0, 1).setScrollFactor(0).setDepth(1000);
+      fijo(this.add.text(12, this.scale.height - 10, 'P / Esc: pausa', {
+        ...estilo, fontSize: '14px', color: '#d5d2f5', stroke: '#08061a', strokeThickness: 3
+      }).setOrigin(0, 1));
     }
 
-    this.barraVida = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoVida = this.add.text(m + 100, 57 + e, '', { ...estilo, fontSize: '14px' })
-      .setOrigin(0.5).setScrollFactor(0).setDepth(1001);
-
     // Raza y poder
-    const espera = this.poderEsperaTotal > 0 ? '' : ' (pasivo)';
+    const espera = conPoder ? '' : ' (pasivo)';
     const poder = this.textosRaza.poder ? ' · ' + sinTeclas(this.textosRaza.poder) + espera : '';
-    this.add.text(m, 74 + e, this.textosRaza.nombre + poder, { ...estilo, fontSize: '15px', color: '#ffe082' })
-      .setScrollFactor(0).setDepth(1000);
+    this.textoRaza = fijo(this.add.text(m + 4, 26 + e, this.textosRaza.nombre + poder, { ...estilo, fontSize: '16px', color: '#ffe14d' }));
+    if (this.textoRaza.width > 204) this.textoRaza.setScale(204 / this.textoRaza.width, 1);
 
-    // Huesitos de la partida (src/huesitos.js), debajo del poder
-    this.textoHuesitos = this.add.text(m, 108 + e, '', {
-      ...estilo, fontSize: '15px', color: '#f2d64b', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3
-    }).setScrollFactor(0).setDepth(1000);
+    this.barraVida = fijo(this.add.graphics());
+    this.textoVida = fijo(this.add.text(m + 106, 57 + e, '', {
+      ...estilo, fontSize: '15px', fontStyle: 'bold', stroke: '#08061a', strokeThickness: 3
+    }).setOrigin(0.5), 1001);
 
     // Indicador de carga del poder (solo si tiene espera)
-    this.barraPoder = this.add.graphics().setScrollFactor(0).setDepth(1000);
-    this.textoPoder = this.add.text(m + 148, 96 + e, '', { ...estilo, fontSize: '14px' })
-      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(1000);
+    this.barraPoder = fijo(this.add.graphics());
+    this.textoPoder = fijo(this.add.text(m + 118, 77 + e, '', { ...estilo, fontSize: '14px' }).setOrigin(0, 0.5));
+
+    // Huesitos de la partida (src/huesitos.js) y el parlante (src/musica.js), última fila del panel
+    const yFila = 20 + e + altoPanel - 17;
+    fijo(this.add.image(m + 14, yFila, 'hueso', 0).setScale(2));
+    this.textoHuesitos = fijo(this.add.text(m + 28, yFila, '', { fontFamily: FUENTE_NUMEROS, fontSize: '22px', color: '#ffe14d' }).setOrigin(0, 0.5));
+    botonMusica(this, m + 194, yFila - 1, 22).forEach((o) => fijo(o));
 
     // Reloj de la noche (hora grande) y debajo la fase y el tiempo jugado
-    this.textoTiempo = this.add.text(this.scale.width - m, 18 + e, '', {
-      ...estilo, fontSize: '30px', color: '#ffe082', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1000);
-    this.textoFase = this.add.text(this.scale.width - m, 56 + e, '', {
-      ...estilo, fontSize: '14px', color: '#cfd8dc', stroke: '#000000', strokeThickness: 3
-    }).setOrigin(1, 0).setScrollFactor(0).setDepth(1000);
+    this.textoTiempo = fijo(this.add.text(w - m - 83, 38 + e, '', { fontFamily: FUENTE_TITULO, fontSize: '20px', color: '#ffe14d' }).setOrigin(0.5));
+    this.textoFase = fijo(this.add.text(w - m - 83, 62 + e, '', { ...estilo, fontSize: '15px', color: '#9ae9ff' }).setOrigin(0.5));
 
     // Barra de vida del jefe (src/jefe.js), arriba al centro
     this.barraJefe = this.add.graphics().setScrollFactor(0).setDepth(1000);
@@ -3288,8 +3292,9 @@ class GameScene extends Phaser.Scene {
       const id = this.inventario[i];
       const nivel = id ? this.objetos[id] : 0;
       const alMaximo = id && nivel >= max;
-      capa.push(this.add.rectangle(x, y, lado, lado, 0x000000, 0.6)
-        .setStrokeStyle(2, alMaximo ? 0xffd54f : 0x888899, id ? 1 : 0.5));
+      const casilla = this.add.graphics().setAlpha(id ? 1 : 0.65);
+      panelNeon(casilla, x - lado / 2, y - lado / 2, lado, lado, alMaximo ? NEON.amarillo : id ? NEON.cian : NEON.borde, id ? 0.85 : 0.6);
+      capa.push(casilla);
       if (!id) continue;
       capa.push(this.add.image(x, y - 4, id, 0).setScale(2));
       capa.push(this.add.text(x + lado / 2 - 3, y + lado / 2 - 1, alMaximo ? 'MAX' : 'Nv' + nivel, {
@@ -3333,54 +3338,39 @@ class GameScene extends Phaser.Scene {
     }
     const w = this.scale.width;
 
-    // Experiencia
-    const porcentajeXP = Math.min(1, this.xp / this.xpParaSubir());
+    // Experiencia (con una marca cada 10%)
     this.barraXP.clear();
-    this.barraXP.fillStyle(0x000000, 0.7);
-    this.barraXP.fillRect(0, 0, w, 12);
-    this.barraXP.fillStyle(COLOR_XP, 1);
-    this.barraXP.fillRect(0, 0, w * porcentajeXP, 12);
-    this.textoNivel.setText('Nivel ' + this.nivel);
+    barraNeon(this.barraXP, 0, 0, w, 11, this.xp / this.xpParaSubir(), NEON.cian);
+    this.barraXP.fillStyle(NEON.tinta, 0.6);
+    for (let i = 1; i < 10; i++) this.barraXP.fillRect(Math.round((w * i) / 10) - 1, 0, 2, 11);
+    this.textoNivel.setText('NIVEL ' + this.nivel);
 
     // Vida
-    const ancho = 200;
-    const alto = 18;
     const m = this.margenHud;
-    const y = 48 + this.margenHudExtra;
     const porcentaje = this.vida / this.vidaMax;
     this.barraVida.clear();
-    this.barraVida.fillStyle(0x000000, 0.6);
-    this.barraVida.fillRect(m, y, ancho, alto);
-    this.barraVida.fillStyle(porcentaje > 0.3 ? 0x4caf50 : 0xe53935, 1);
-    this.barraVida.fillRect(m, y, ancho * porcentaje, alto);
-    this.barraVida.lineStyle(2, COLOR_BLANCO, 0.8);
-    this.barraVida.strokeRect(m, y, ancho, alto);
-    this.textoVida.setText(this.vida + ' / ' + this.vidaMax);
+    barraNeon(this.barraVida, m + 4, 48 + this.margenHudExtra, 204, 18, porcentaje,
+      porcentaje > 0.5 ? NEON.verde : porcentaje > 0.3 ? 0xffa726 : NEON.rojo);
+    this.textoVida.setText(Math.ceil(this.vida) + ' / ' + this.vidaMax);
 
     // Poder con espera
     if (this.poderEsperaTotal > 0) {
       const carga = this.poderCarga / this.poderEsperaTotal;
       const listo = this.poderListo();
       this.barraPoder.clear();
-      this.barraPoder.fillStyle(0x000000, 0.6);
-      const yp = 91 + this.margenHudExtra;
-      this.barraPoder.fillRect(m, yp, 140, 10);
-      this.barraPoder.fillStyle(listo ? COLOR_HUESO : 0x9e9e9e, 1);
-      this.barraPoder.fillRect(m, yp, 140 * carga, 10);
-      this.barraPoder.lineStyle(1, COLOR_BLANCO, 0.6);
-      this.barraPoder.strokeRect(m, yp, 140, 10);
+      barraNeon(this.barraPoder, m + 4, 73 + this.margenHudExtra, 106, 8, carga, listo ? NEON.amarillo : 0x9a96c4);
 
       if (listo) {
         this.textoPoder.setText(this.poder === 'sprint' || this.poder === 'melena' ? sinTeclas('¡Listo! [Espacio]') : '¡Listo!');
-        this.textoPoder.setColor('#ffe082');
+        this.textoPoder.setColor('#ffe14d');
       } else {
         const faltan = (this.poderEsperaTotal - this.poderCarga) / 1000;
         this.textoPoder.setText(faltan.toFixed(1) + ' s');
-        this.textoPoder.setColor('#bbbbbb');
+        this.textoPoder.setColor('#cfcaf5');
       }
     }
 
-    this.textoHuesitos.setText('Huesitos: ' + huesitosDePartida(this));
+    this.textoHuesitos.setText(huesitosDePartida(this) + ' huesitos');
 
     this.textoTiempo.setText(horaDeLaNoche(this.tiempoSobrevivido));
     const fase = datosFase(Math.max(0, this.faseActual)).NOMBRE;

@@ -9,6 +9,7 @@ class AlbumScene extends Phaser.Scene {
   }
 
   create() {
+    fondoNeon(this, 0.65);
     crearTexturasColeccionables(this);
     this.mapas = listaMapas();
     this.mapaId = mapaGuardado(); // empieza en el último mapa elegido
@@ -56,9 +57,7 @@ class AlbumScene extends Phaser.Scene {
     const lista = listaColeccionables(this.mapaId);
     const capa = this.capa;
 
-    capa.push(this.add.text(w / 2, 24, 'Álbum: ' + buscarMapa(this.mapaId).nombre, {
-      fontFamily: FUENTE, fontSize: '30px', color: '#ffe082', fontStyle: 'bold'
-    }).setOrigin(0.5));
+    capa.push(tituloNeon(this, w / 2, 24, 'Álbum: ' + buscarMapa(this.mapaId).nombre, 20, 500));
     // Botones para cambiar de mapa
     if (this.mapas.length > 1) {
       this.boton(w / 2 - 290, 24, 64, '◀', 0xce93d8, () => this.cambiarMapa(-1));
@@ -102,7 +101,7 @@ class AlbumScene extends Phaser.Scene {
     const capa = this.capa;
 
     const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, !tiene ? 0x55556a : info.max ? 0xffd54f : 0xce93d8, tiene ? 0x2a1f3a : 0x1d1b2e);
+    marcoPixel(g, x, y, ancho, alto, !tiene ? 0x3f388a : info.max ? 0xffd54f : 0xce93d8, tiene ? 0x120e36 : 0x0d0a2a);
     capa.push(g);
 
     const ix = x + 36;
@@ -125,10 +124,10 @@ class AlbumScene extends Phaser.Scene {
     const anchoDerecha = ancho - 78;
 
     if (!tiene) {
-      texto(derecha, y + 12, '???', 18, '#8a8a99', { fontStyle: 'bold' });
-      texto(derecha, y + 38, 'No encontrado', 12, '#77778a');
-      texto(x + 10, y + 74, 'Mapa: ' + buscarMapa(mapaDeColeccionable(c.id)).nombre, 11, '#6d6d80');
-      texto(x + 10, y + 92, '¿Qué será? Sigue buscando...', 11, '#6d6d80', { fontStyle: 'italic' });
+      texto(derecha, y + 12, '???', 18, '#aaa6d8', { fontStyle: 'bold' });
+      texto(derecha, y + 38, 'No encontrado', 12, '#a09bd0');
+      texto(x + 10, y + 74, 'Mapa: ' + buscarMapa(mapaDeColeccionable(c.id)).nombre, 11, '#938ec6');
+      texto(x + 10, y + 92, '¿Qué será? Sigue buscando...', 11, '#938ec6', { fontStyle: 'italic' });
       return;
     }
 
@@ -150,7 +149,7 @@ class AlbumScene extends Phaser.Scene {
     const g = this.add.graphics();
     const pintar = (encima) => {
       g.clear();
-      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x4a3a2a : 0x2b2333);
+      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : color, encima ? 0x2a2070 : 0x120e36);
     };
     pintar(false);
     const etiqueta = this.add.text(cx, cy, texto, {

@@ -244,7 +244,7 @@ function botonMusica(escena, x, y, lado) {
   const g = escena.add.graphics();
   const pintar = (encima) => {
     g.clear();
-    marcoPixel(g, x - L / 2, y - L / 2, L, L, encima ? 0xffffff : 0xffd54f, encima ? 0x4a3a2a : 0x2b2333);
+    marcoPixel(g, x - L / 2, y - L / 2, L, L, encima ? 0xffffff : 0xffd54f, encima ? 0x2a2070 : 0x120e36);
     const suena = MUSICA.activada || efectosActivados();
     const c = suena ? 0xffe082 : 0x9e9e9e;
     const p = L / 15; // "píxel" del dibujo

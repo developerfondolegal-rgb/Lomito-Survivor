@@ -12,7 +12,7 @@
 //          R reiniciar el árbol de la raza · Esc o G volver
 
 const ARBOL_COMPRADO = 0xffd54f;   // borde de las mejoras compradas
-const ARBOL_BLOQUEADO = 0x55556a;  // borde de las mejoras bloqueadas
+const ARBOL_BLOQUEADO = 0x3f388a;  // borde de las mejoras bloqueadas
 const ARBOL_COLMILLOS = 0xe0e0e0;  // color de Colmillos afilados (mejora general)
 
 class ArbolScene extends Phaser.Scene {
@@ -26,6 +26,7 @@ class ArbolScene extends Phaser.Scene {
   }
 
   create() {
+    fondoNeon(this, 0.8);
     this.e = margenExtra(); // en celular, todo se aleja un poco más de los bordes (0 en PC)
     this.capa = [];
     this.capaConfirmar = [];
@@ -175,9 +176,9 @@ class ArbolScene extends Phaser.Scene {
 
     // Arriba: huesitos, título y ayuda de teclas
     texto(14 + e, 12 + e / 2, 'Huesitos: ' + huesitosGuardados(), 18, '#f2d64b', { fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 });
-    texto(w / 2, 26 + e / 2, 'Árbol de habilidades', 28, '#ffe082', { fontStyle: 'bold' }).setOrigin(0.5);
+    texto(w / 2, 26 + e / 2, 'Árbol de habilidades', 28, '#ffe14d', { fontStyle: 'bold' }).setOrigin(0.5);
     if (!tactil) {
-      texto(w - 14 - e, 12 + e / 2, '◄ ► ▲ ▼ elegir · Q / E raza\nEnter comprar · R reiniciar', 12, '#9e9e9e', { align: 'right' }).setOrigin(1, 0);
+      texto(w - 14 - e, 12 + e / 2, '◄ ► ▲ ▼ elegir · Q / E raza\nEnter comprar · R reiniciar', 12, '#b5b1de', { align: 'right' }).setOrigin(1, 0);
     }
 
     // Pestañas de raza
@@ -190,10 +191,10 @@ class ArbolScene extends Phaser.Scene {
       const cx = inicioP + i * sepP;
       const elegida = i === this.razaIndice;
       const g = this.add.graphics();
-      marcoPixel(g, cx - anchoP / 2, yP - 17, anchoP, 34, elegida ? PAUSA_DORADO : 0x6d6a8a, elegida ? 0x4a3a12 : 0x2b2940);
+      marcoPixel(g, cx - anchoP / 2, yP - 17, anchoP, 34, elegida ? PAUSA_DORADO : 0x5a50b8, elegida ? 0x4a3a12 : 0x17124a);
       capa.push(g);
       const etiqueta = (tactil ? '' : (i + 1) + '. ') + r.nombre + '  ' + mejorasCompradas(r.id) + '/' + ramasDeRaza(r.id).length * ARBOL_NODOS;
-      texto(cx, yP, etiqueta, sepP < 160 ? 14 : 15, elegida ? '#ffe082' : '#cfd8dc', { fontStyle: elegida ? 'bold' : 'normal' }).setOrigin(0.5);
+      texto(cx, yP, etiqueta, sepP < 160 ? 14 : 15, elegida ? '#ffe14d' : '#cfd8dc', { fontStyle: elegida ? 'bold' : 'normal' }).setOrigin(0.5);
       const zona = this.add.zone(cx, yP, anchoP, 34).setInteractive({ useHandCursor: true });
       zona.on('pointerdown', () => { if (i !== this.razaIndice) this.cambiarRaza(i - this.razaIndice); });
       capa.push(zona);
@@ -258,9 +259,9 @@ class ArbolScene extends Phaser.Scene {
 
       // Cuadro del nodo
       const borde = estado === 'comprado' ? ARBOL_COMPRADO : estado === 'disponible' ? rama.color : ARBOL_BLOQUEADO;
-      const fondo = estado === 'comprado' ? 0x4a3a12 : estado === 'disponible' ? 0x2b2940 : 0x1d1b2e;
+      const fondo = estado === 'comprado' ? 0x4a3a12 : estado === 'disponible' ? 0x17124a : 0x0d0a2a;
       marcoPixel(g, cx - lado / 2, cy - lado / 2, lado, lado, borde, fondo);
-      const colorIcono = estado === 'bloqueado' ? 0x77778a : estado === 'comprado' ? 0xffffff : rama.color;
+      const colorIcono = estado === 'bloqueado' ? 0x5a50b8 : estado === 'comprado' ? 0xffffff : rama.color;
       dibujarIconoArbol(g, cx - 16, cy - 16, rama.icono, 4, colorIcono, estado === 'bloqueado' ? 0.5 : 1);
       if (estado === 'bloqueado') dibujarIconoArbol(g, cx + 10, cy + 8, 'candado', 2, 0xb0bec5);
       if (especial) dibujarIconoArbol(g, cx + 12, cy - 26, 'estrella', 2, estado === 'comprado' ? ARBOL_COMPRADO : 0xb0bec5);
@@ -279,7 +280,7 @@ class ArbolScene extends Phaser.Scene {
       const anchoTexto = x0 + ancho - 10 - tx;
       const nombre = this.add.text(tx, cy - 22, rama.nodos[i].nombre, {
         fontFamily: FUENTE, fontSize: '13px', fontStyle: 'bold', wordWrap: { width: anchoTexto },
-        color: estado === 'bloqueado' ? '#8a8a99' : '#ffffff'
+        color: estado === 'bloqueado' ? '#aaa6d8' : '#ffffff'
       });
       capa.push(nombre);
       let detalle;
@@ -288,7 +289,7 @@ class ArbolScene extends Phaser.Scene {
       else {
         const costo = costoNodo(i);
         detalle = costo + ' huesitos';
-        colorDetalle = estado === 'bloqueado' ? '#6d6d80' : huesitosGuardados() >= costo ? '#9ccc65' : '#ef9a9a';
+        colorDetalle = estado === 'bloqueado' ? '#938ec6' : huesitosGuardados() >= costo ? '#9ccc65' : '#ef9a9a';
       }
       capa.push(this.add.text(tx, Math.max(cy + 6, nombre.y + nombre.height + 2), detalle, {
         fontFamily: FUENTE, fontSize: '12px', color: colorDetalle
@@ -309,7 +310,7 @@ class ArbolScene extends Phaser.Scene {
     const costo = costoColmillos();
     const g = this.add.graphics();
     capa.push(g);
-    marcoPixel(g, x, cy - alto / 2, ancho, alto, nivel >= total ? ARBOL_COMPRADO : ARBOL_COLMILLOS, 0x23213a);
+    marcoPixel(g, x, cy - alto / 2, ancho, alto, nivel >= total ? ARBOL_COMPRADO : ARBOL_COLMILLOS, 0x17124a);
     dibujarIconoArbol(g, x + 12, cy - 16, 'mordida', 4, nivel > 0 ? 0xffffff : ARBOL_COLMILLOS);
     capa.push(this.add.text(x + 54, cy - 20, 'Colmillos afilados', {
       fontFamily: FUENTE, fontSize: '15px', color: '#ffffff', fontStyle: 'bold'
@@ -321,7 +322,7 @@ class ArbolScene extends Phaser.Scene {
     const lado = 18;
     const x0 = x + ancho - 150 - total * (lado + 6);
     for (let i = 0; i < total; i++) {
-      marcoPixel(g, x0 + i * (lado + 6), cy - lado / 2 - 8, lado, lado, i < nivel ? ARBOL_COMPRADO : ARBOL_BLOQUEADO, i < nivel ? 0x4a3a12 : 0x1d1b2e);
+      marcoPixel(g, x0 + i * (lado + 6), cy - lado / 2 - 8, lado, lado, i < nivel ? ARBOL_COMPRADO : ARBOL_BLOQUEADO, i < nivel ? 0x4a3a12 : 0x0d0a2a);
     }
     capa.push(this.add.text(x0, cy + 6, 'Nivel ' + nivel + ' / ' + total, { fontFamily: FUENTE, fontSize: '12px', color: '#ffd54f' }));
     const detalle = costo === null ? '✔ Al máximo' : 'Siguiente: ' + costo + ' huesitos';
@@ -354,7 +355,7 @@ class ArbolScene extends Phaser.Scene {
       return obj;
     };
     const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, ARBOL_COLMILLOS, 0x1d1b2e);
+    marcoPixel(g, x, y, ancho, alto, ARBOL_COLMILLOS, 0x0d0a2a);
     g.fillStyle(0x000000, 0.4);
     g.fillRect(x + 14, y + 14, 52, 52);
     dibujarIconoArbol(g, x + 20, y + 20, 'mordida', 5, ARBOL_COLMILLOS);
@@ -383,12 +384,12 @@ class ArbolScene extends Phaser.Scene {
     const pintar = (encima) => {
       bg.clear();
       if (alcanza) marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, encima ? 0xffffff : 0x9ccc65, encima ? 0x3d5a2a : 0x26381c);
-      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x232232);
+      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x120e36);
     };
     pintar(false);
     capa.push(bg);
     const etiqueta = costo === null ? 'Al máximo' : 'Comprar nivel ' + (nivel + 1) + (modoTactil() ? '' : ' (Enter)');
-    texto(bx, by, etiqueta, 17, alcanza ? '#c5e1a5' : '#77778a', { fontStyle: 'bold' }).setOrigin(0.5);
+    texto(bx, by, etiqueta, 17, alcanza ? '#c5e1a5' : '#a09bd0', { fontStyle: 'bold' }).setOrigin(0.5);
     const zona = this.add.zone(bx, by, anchoB, altoB).setInteractive({ useHandCursor: alcanza });
     zona.on('pointerover', () => pintar(true));
     zona.on('pointerout', () => pintar(false));
@@ -414,14 +415,14 @@ class ArbolScene extends Phaser.Scene {
     };
 
     const g = this.add.graphics();
-    marcoPixel(g, x, y, ancho, alto, especial ? ARBOL_COMPRADO : rama.color, 0x1d1b2e);
+    marcoPixel(g, x, y, ancho, alto, especial ? ARBOL_COMPRADO : rama.color, 0x0d0a2a);
     capa.push(g);
 
     // Ícono grande y rama
     const ig = this.add.graphics();
     ig.fillStyle(0x000000, 0.4);
     ig.fillRect(x + 14, y + 14, 52, 52);
-    dibujarIconoArbol(ig, x + 20, y + 20, rama.icono, 5, estado === 'bloqueado' ? 0x77778a : rama.color);
+    dibujarIconoArbol(ig, x + 20, y + 20, rama.icono, 5, estado === 'bloqueado' ? 0x5a50b8 : rama.color);
     capa.push(ig);
     texto(x + 76, y + 16, this.raza().nombre + ' · ' + rama.nombre, 14, colorTextoCol(rama.color), { fontStyle: 'bold' });
     texto(x + 76, y + 36, especial ? '★ Habilidad especial' : 'Mejora ' + (i + 1) + ' de ' + ARBOL_NODOS, 13,
@@ -457,12 +458,12 @@ class ArbolScene extends Phaser.Scene {
     const pintar = (encima) => {
       bg.clear();
       if (puede) marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, encima ? 0xffffff : 0x9ccc65, encima ? 0x3d5a2a : 0x26381c);
-      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x232232);
+      else marcoPixel(bg, bx - anchoB / 2, by - altoB / 2, anchoB, altoB, ARBOL_BLOQUEADO, 0x120e36);
     };
     pintar(false);
     capa.push(bg);
     const etiqueta = estado === 'comprado' ? 'Comprada' : 'Comprar' + (modoTactil() ? '' : ' (Enter)');
-    texto(bx, by, etiqueta, 17, puede ? '#c5e1a5' : '#77778a', { fontStyle: 'bold' }).setOrigin(0.5);
+    texto(bx, by, etiqueta, 17, puede ? '#c5e1a5' : '#a09bd0', { fontStyle: 'bold' }).setOrigin(0.5);
     const zona = this.add.zone(bx, by, anchoB, altoB).setInteractive({ useHandCursor: puede });
     zona.on('pointerover', () => pintar(true));
     zona.on('pointerout', () => pintar(false));

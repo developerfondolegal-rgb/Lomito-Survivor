@@ -4,8 +4,6 @@
 // Arriba a la derecha: entrar con Google / salir y el apodo (src/online.js).
 // Arriba a la izquierda se ven los huesitos guardados (src/huesitos.js).
 
-const FUENTE = 'Arial, sans-serif';
-
 // v0.40: carrusel de razas del menú
 const CARRUSEL = {
   GUARDADO: 'lomito_ultima_raza', // última raza elegida (localStorage)
@@ -43,9 +41,8 @@ class MenuScene extends Phaser.Scene {
     crearSprites(this);
     this.anims.resumeAll(); // por si venimos de un Game Over (animaciones en pausa)
 
-    this.add.text(w / 2, 50, 'Lomito Survivor', {
-      fontFamily: FUENTE, fontSize: '48px', color: '#ffe082', fontStyle: 'bold'
-    }).setOrigin(0.5);
+    fondoNeon(this, 0.35); // v0.70 (src/estilo.js)
+    tituloNeon(this, w / 2, 46, 'LOMITO SURVIVOR', 26);
 
     // v0.26.1: la raza se elige solo con clic / toque (la tecla 2 es para el cooperativo)
     // v0.28: en cooperativo eligen los dos, primero J1 y después J2 (ver elegir)
@@ -56,15 +53,13 @@ class MenuScene extends Phaser.Scene {
     }).setOrigin(0.5));
 
     this.add.text(w - 10 - e, this.scale.height - 8 - e, 'Lomito Survivor - v' + VERSION_JUEGO, {
-      fontFamily: FUENTE, fontSize: '13px', color: '#888888'
+      fontFamily: FUENTE, fontSize: '13px', color: '#b5b1de'
     }).setOrigin(1, 1);
 
     this.capaAvisoSesion = []; // ventana "¿Jugar sin guardar?" (v0.26)
     this.seleccion = this.indiceGuardado(); // v0.40: carta del centro del carrusel
     this.crearControlesCarrusel();
     this.crearCartas();
-    // v0.38: cuando termina de bajar la letra Cinzel, se redibujan las cartas (si nadie eligió aún)
-    esperarFuenteCarta(this, () => { if (!this.razaJ1 && this.capaAvisoSesion.length === 0) this.crearCartas(); });
     this.crearBotonAlbum();
     this.dibujarTitulo();
 
@@ -240,11 +235,11 @@ class MenuScene extends Phaser.Scene {
     };
 
     if (!onlineDisponible()) {
-      texto(TEXTO_SOLO_ONLINE.replace(' en la', '\nen la'), cy, '#9e9e9e').setAlign('right'); // en 2 líneas para no tocar el título
+      texto(TEXTO_SOLO_ONLINE.replace(' en la', '\nen la'), cy, '#b5b1de').setAlign('right'); // en 2 líneas para no tocar el título
       return;
     }
     if (ONLINE.cargando) {
-      texto('Conectando...', cy, '#9e9e9e');
+      texto('Conectando...', cy, '#b5b1de');
       return;
     }
     if (!ONLINE.usuario) {
@@ -260,7 +255,7 @@ class MenuScene extends Phaser.Scene {
       capa.push(...botonPantalla(this, derecha - anchoSalir / 2, cy, anchoSalir, 34, 'Salir', 0xef9a9a, () => salirOnline(), 15));
       capa.push(...botonPantalla(this, derecha - anchoSalir - 10 - anchoCambiar / 2, cy, anchoCambiar, 34,
         'Cambiar apodo' + (modoTactil() ? '' : ' (N)'), 0x9ccc65, () => pedirApodo(true), 14));
-      texto('★ ' + ONLINE.apodo, cy + 28, '#ffe082');
+      texto('★ ' + ONLINE.apodo, cy + 28, '#ffe14d');
       return;
     }
     capa.push(...botonPantalla(this, cx, cy, ancho, 34, 'Salir', 0xef9a9a, () => salirOnline(), 15));
@@ -270,7 +265,7 @@ class MenuScene extends Phaser.Scene {
       t.on('pointerdown', () => pedirApodo());
       pedirApodo();
     } else {
-      texto('...', cy + 28, '#9e9e9e');
+      texto('...', cy + 28, '#b5b1de');
     }
   }
 
@@ -324,7 +319,7 @@ class MenuScene extends Phaser.Scene {
     const g = this.add.graphics();
     const pintar = (encima) => {
       g.clear();
-      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : 0xce93d8, encima ? 0x4a3560 : 0x2a1f3a);
+      marcoPixel(g, cx - ancho / 2, cy - alto / 2, ancho, alto, encima ? 0xffffff : 0xce93d8, encima ? 0x2a2070 : 0x120e36);
     };
     pintar(false);
     this.add.text(cx, cy, 'Álbum' + (modoTactil() ? '' : ' (A)') + '   ✦ ' + encontrados, {
@@ -615,7 +610,7 @@ class MenuScene extends Phaser.Scene {
     const ancho = 520;
     const alto = 210;
     const g = this.add.graphics();
-    marcoPixel(g, w / 2 - ancho / 2, h / 2 - alto / 2, ancho, alto, 0xffd54f, 0x2b2333);
+    marcoPixel(g, w / 2 - ancho / 2, h / 2 - alto / 2, ancho, alto, 0xffd54f, 0x120e36);
     capa.push(g);
     capa.push(this.add.text(w / 2, h / 2 - 70, '⚠ No has iniciado sesión', {
       fontFamily: FUENTE, fontSize: '22px', color: '#ffd54f', fontStyle: 'bold'
