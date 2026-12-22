@@ -37,7 +37,8 @@ function recolectarProgreso() {
     noches: { ...datosDesbloqueo().noches },
     mejores: leerGuardadoNube(GUARDADO_MEJOR) || {},
     logros: { cuentas: { ...l.cuentas }, razas: { ...l.razas }, logrados: { ...l.logrados } },
-    diario: { ...datosDiario() }
+    diario: { ...datosDiario() },
+    refugio: JSON.parse(JSON.stringify(datosRefugio())) // v0.77 (src/refugio.js)
   };
 }
 
@@ -54,12 +55,14 @@ function aplicarProgreso(p) {
   guardarEnNavegadorNube(GUARDADO_MEJOR, p.mejores || {});
   guardarEnNavegadorNube(CONFIG.LOGROS.GUARDADO, p.logros || {});
   guardarEnNavegadorNube(CONFIG.DIARIO.GUARDADO, p.diario || {});
+  guardarEnNavegadorNube(CONFIG.REFUGIO.GUARDADO, limpiarRefugio(p.refugio));
   // Que cada archivo lo vuelva a leer (y a revisar) del navegador
   HUESITOS_EN_MEMORIA = null;
   COLECCION_EN_MEMORIA = null;
   ARBOL_EN_MEMORIA = null;
   LOGROS_EN_MEMORIA = null;
   DIARIO_EN_MEMORIA = null;
+  REFUGIO_EN_MEMORIA = null;
 }
 
 function leerGuardadoNube(clave) {
@@ -140,7 +143,8 @@ function juntarProgreso(nube, aqui, base) {
     noches: juntarMapa(nube.noches, aqui.noches, b ? mapaNube(b.noches) : undefined, juntarSuma),
     mejores: juntarMapa(nube.mejores, aqui.mejores, undefined, juntarMayor),
     logros: { cuentas, razas: { ...mapaNube(ln.razas), ...mapaNube(la.razas) }, logrados: { ...mapaNube(la.logrados), ...mapaNube(ln.logrados) } },
-    diario: { ultimo: nuevo.ultimo || '', racha: numeroNube(nuevo.racha), mejorRacha: juntarMayor(dn.mejorRacha, da.mejorRacha), total: juntarMayor(dn.total, da.total) }
+    diario: { ultimo: nuevo.ultimo || '', racha: numeroNube(nuevo.racha), mejorRacha: juntarMayor(dn.mejorRacha, da.mejorRacha), total: juntarMayor(dn.total, da.total) },
+    refugio: juntarRefugio(nube.refugio, aqui.refugio, b ? b.refugio : undefined)
   };
 }
 
@@ -157,7 +161,7 @@ function momentoParaNube() {
   if (typeof game === 'undefined' || !game || !game.scene) return false;
   const g = game.scene.getScene('GameScene');
   if (g && (g.scene.isActive() || g.scene.isPaused()) && !g.gameOver) return false;
-  return !['ArbolScene', 'AlbumScene', 'ApuestasScene'].some((n) => game.scene.isActive(n));
+  return !['ArbolScene', 'AlbumScene', 'ApuestasScene', 'RefugioScene'].some((n) => game.scene.isActive(n));
 }
 
 function sincronizarNube() {

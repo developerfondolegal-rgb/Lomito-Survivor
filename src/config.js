@@ -2034,6 +2034,31 @@ const CONFIG = {
   },
 
   // ---------------------------------------------------------------
+  //  EL REFUGIO (v0.77): precios en huesitos. Una noche completa deja cerca de 190.
+  //  Qué hazaña pide cada cosa está en src/refugio.js
+  // ---------------------------------------------------------------
+  REFUGIO: {
+    GUARDADO: 'lomitoSurvivor_refugio', // nombre del guardado en el navegador (no lo cambies o se pierde la casa)
+    // Lo que cuesta cada una de las 3 etapas de cada pieza
+    OBRAS: {
+      trofeos: [60, 250, 600],
+      patio: [150, 450, 1000],
+      cocina: [300, 800, 1500],
+      dormitorio: [450, 1100, 2000],
+      bano: [700, 1600, 2800],
+      taller: [1000, 2200, 4000]
+    },
+    // Lo que cuesta cada adorno (los que vienen por partes: lo que cuesta armarlos)
+    ADORNOS: {
+      plato: 40, cojin: 60, cardenal: 80, ampolleta: 70, volantin: 90, calendario: 80, silla_playa: 120, neumatico: 140,
+      guirnalda: 180, cama_cajon: 220, lampara: 250, alfombra: 280, gomero: 200, retrato: 300, reloj: 350, cajones: 260, tendedero: 160,
+      tele: 600, sillon: 700, radio: 450, letrero_micro: 650, espejo: 550, lampara_lagrimas: 900, parrilla: 800, piscina: 750,
+      ropero: 1400, piano: 1800, mural: 1600, pileta: 2200, trono: 2500,
+      victrola: 800, bicicleta: 1000, neon: 1500, estatua: 3000
+    }
+  },
+
+  // ---------------------------------------------------------------
   //  ÁRBOL DE HABILIDADES (src/arbol.js y src/scenes/ArbolScene.js)
   //  Mejoras permanentes por raza que se compran con huesitos guardados.
   //  Cada raza tiene 3 ramas con 4 mejoras. Para comprar una mejora hay

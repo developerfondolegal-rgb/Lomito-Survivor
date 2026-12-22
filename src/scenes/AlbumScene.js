@@ -179,13 +179,14 @@ class AlbumScene extends Phaser.Scene {
     if (this.capaConfirmar.length > 0) return;
     dialogoNoche(this, this.capaConfirmar, { // src/estilo.js
       titulo: '¿Borrar todo tu progreso?',
-      texto: 'Se perderán todos tus coleccionables, sus copias y niveles, tus huesitos guardados y el árbol de habilidades de todas las razas' +
+      texto: 'Se perderán todos tus coleccionables, sus copias y niveles, tus huesitos guardados, el árbol de habilidades de todas las razas y tu refugio' +
         (ONLINE.usuario ? ', también en tu cuenta.' : '.') + '\nNo se puede deshacer.',
       si: 'Sí, borrar', no: modoTactil() ? 'Cancelar' : 'Cancelar (Esc)',
       alSi: () => {
         borrarColeccion();
         borrarHuesitos(); // src/huesitos.js
         borrarArbol();    // src/arbol.js
+        borrarRefugio();  // src/refugio.js
         this.cerrarConfirmar();
         this.dibujar();
         avisoBreve(this, this.scale.width / 2, this.scale.height / 2, 'Progreso borrado');
